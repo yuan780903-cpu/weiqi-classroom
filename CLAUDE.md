@@ -2,6 +2,14 @@
 
 給完全沒學過圍棋的小朋友用的互動教室，單一網頁 App。原本以 Claude artifact 形式發佈，主要在文石 Boox Go 10.3 電子紙閱讀器上使用（也要能在手機直向使用）。
 
+## 線上網址與部署
+
+- 正式網址（GitHub Pages）：https://yuan780903-cpu.github.io/weiqi-classroom/
+- Repo：https://github.com/yuan780903-cpu/weiqi-classroom （帳號 yuan780903-cpu，main 分支根目錄直接發佈）
+- 更新上線：改完先跑 `cd tests && npm test`，再 `git add -A && git commit -m "說明" && git push`，約 1 分鐘後生效。改到 `kata.js`、圖示或快取規則記得把 `sw.js` 的 `V` 加一。
+- 舊的 Claude artifact 版本（https://claude.ai/artifact/PBnckve8AM3SVJu8xEp8wG）不會自動同步。
+- 注意：Claude App 內建瀏覽器不讓外部網站註冊 service worker，驗證離線功能要用一般的 Chrome。
+
 ## 檔案
 
 | 路徑 | 說明 |
