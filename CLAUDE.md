@@ -1,0 +1,72 @@
+# 圍棋小教室（weiqi-classroom）
+
+給完全沒學過圍棋的小朋友用的互動教室，單一網頁 App。原本以 Claude artifact 形式發佈，主要在文石 Boox Go 10.3 電子紙閱讀器上使用（也要能在手機直向使用）。
+
+## 檔案
+
+| 路徑 | 說明 |
+|---|---|
+| `index.html` | 整個 App：樣式、資料、邏輯都在這一個檔（未打包、未壓縮，直接編輯） |
+| `kata.js` | 神經網路引擎資料（約 8 MB）：`window.KATA={arch,wasm,w}`，選到人物／機器人角色或按「AI 深度講解」時才動態載入 |
+| `tests/` | Node 與瀏覽器測試（見下） |
+| `nn/` | 產生 `kata.js` 的工具與和官方 KataGo 比對的腳本 |
+
+## index.html 的結構（由上而下）
+
+1. `<style>`：色票與共用樣式在最上面的 `:root`；之後每個區塊的樣式緊接在該區塊 HTML 前。`.fs` 開頭的規則是「全螢幕／放大版面」。
+2. `#v-home`：首頁四個分頁（home／lessons／videos／levels），`#v-app`：課程、題目、對戰、播放器、紀錄、匯出都畫在 `#app` 裡。底部 `nav.tabs` 是固定的模式列。
+3. `<script>` 內 `// ===CORE-START===` 到 `// ===CORE-END===` 是**不碰 DOM 的核心**，測試會直接 `eval` 這一段：
+   - 規則引擎：`parse`、`move`（回傳新盤面或錯誤字串）、`group`、`territory`
+   - 讀棋：`kills`（征子／門吃／撲的判定）、`attempt`、`solutions`、`tfPuzzle`（題目翻轉旋轉）
+   - AI：`aiMove`（吃子棋規則式）、`mcSearch`／`estimate`（圍地棋蒙地卡羅）、`teachTip`（教學提示）、`commentary`（逐手講解）
+   - 神經網路：`nnInit`、`nnFeatures`（22 平面＋19 全域特徵）、`nnForward`、`nnEval`、`nnCands`、`nnSample`、`nnScore`
+   - 資料：`LESSONS`（8 課）、`POOL`（35 題技巧題）、`VIDEOS`（7 支棋盤示範）
+4. 核心之後是 UI：角色美術（`ART`、`HUM`、`ROBO`）、`OPP`（30 位對手）、`lvCfg`（100 關設定）、存檔（`SAVE`／`store`）、雲端同步、音效與背景音樂、各 `render*` 函式、`route()` 與事件處理。
+
+## 離線 App（PWA）與版面
+
+- `manifest.webmanifest`、`sw.js`、`icon-192.png`／`icon-512.png`／`icon-180.png`：讓安卓、Mac（Chrome／Edge／Safari）、iPhone 能「安裝」成 App，離線也能用。
+- `sw.js`：`index.html` 先上網拿新的（3 秒沒回應或離線才用快取）；`kata.js`、圖示、字型用快取優先。**改了 `kata.js`、圖示或快取規則時，把 `sw.js` 裡的 `V` 加一**；只改 `index.html` 不用動。
+- service worker 只在一般網站（https 或 localhost）註冊，在 Claude artifact 裡不註冊。註冊後 10 秒，若不是省流量／行動網路，會在背景先把 `kata.js` 存進快取。
+- `saveFile`：不在 Claude artifact 時改用瀏覽器下載（`<a download>`），匯出的 SGF／GIF／MP4 會存到裝置的「下載」資料夾。
+- 版面（`<style>` 最後的「版面最佳化」區塊）：直向時棋盤頁左右只留 8px；橫向（寬高比 ≥ 5:4 且寬 ≥ 900px）時棋盤在左邊佔滿高度，說明與按鈕在右欄；手機（≤600px）模式列分兩排。
+- 本機預覽：`python3 -m http.server 8765`，開 `http://localhost:8765/`。
+
+## 重要慣例
+
+- **畫面切換**：用 `location.hash`（`#home #lessons #videos #levels #practice #play #daily #adapt #records #lesson-N #video-N #level-N`）。`VIEW` 變數記錄目前在 `#app` 裡的是哪一種畫面，棋盤點擊靠它分派。
+- **一屏版面**：`html,body{height:100%;overflow:hidden}`，棋盤容器 `.bw` 用 flex 吃掉剩餘高度。新增元件後請確認 930×1240（Boox 直向）不需捲動。
+- **電子紙**：不要加 CSS 轉場或動畫（最上面有全域關閉）；資訊不能只靠顏色區分，要有形狀（虛線圈、叉、方塊、三角）。
+- **存檔**：localStorage key `weiqi-classroom-v2`，`SAVE={cur,profiles:{名字:{L,P,lv,all,mute,bgm,daily,pl,hc,log}}}`。改結構時要能讀舊資料。
+- **Claude artifact 能力**：`claude.use('db'|'user'|'downloads')` 只有在 artifact 環境、且開啟者有登入與權限時才有；在一般網站（例如 GitHub Pages）會是沒有的，程式已處理成「只存本機／不能存檔」。搬到自己的主機若要雲端存檔與下載，需改寫 `cloudInit`、`cloudPush`、`saveFile`。
+- **用語**：台灣繁體中文、對象是小朋友；課文與提示用短句。
+- **誠實標示**：角色的「教室級位／段位」是依設定強弱排的估計值，沒有檢定。請不要改成宣稱正式段位。
+
+## 測試
+
+```bash
+cd tests && npm install
+npm test                       # 規則、題目答案唯一性、影片手順、教學提示、UI 流程（jsdom）
+python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每日題、讓子、算地、講解、匯出、紀錄
+```
+
+`core.test.js` 會列出每一題的解；新增題目後請確認只有預期的解、且 `bad= 0`。題目若用 `kill` 類型，答案由 `kills` 讀棋判定，不是寫死的座標。
+
+## 神經網路引擎（nn/）
+
+- 權重：開源 KataGo `g170e-b10c128-s1141046784-d204142634`（10 個區塊、128 通道），來源
+  `https://github.com/lightvector/KataGo/releases/download/v1.3/g170e-b10c128-s1141046784-d204142634.txt.gz`
+- `kgmodel.py`：解析權重檔，並有 numpy 版前向計算可對照。
+- `conv.c` → `conv.wasm`：卷積核心。編譯：
+  `clang --target=wasm32 -O3 -msimd128 -ffast-math -fno-builtin -nostdlib -Wl,--no-entry -Wl,--export-memory -Wl,--initial-memory=2097152 -Wl,-z,stack-size=65536 -o conv.wasm conv.c`
+- `export.py`：把權重（半精度）與 wasm 打包成 `kata.js`。需要先把上面的權重檔下載成 `b10.txt.gz`。
+- `verify-katago.js`：把同一批盤面交給官方 KataGo（GTP 的 `kata-raw-nn`，規則 chinese、komi 0）和這裡的 `nnEval` 比較。上次結果：9／13／19 路、含征子與虛手，落點機率差距都在千分之二以內。需要自行準備 KataGo 執行檔，並把腳本裡的路徑改成你的位置。
+- `nn_part.js`：引擎原始片段（已併入 `index.html` 的核心區，改引擎時以 `index.html` 為準）。
+
+## 已知限制與待辦
+
+- 題庫 35 題，尚缺接不歸、定石，對殺與官子各只有一題。
+- 「影片教學」是棋盤自動播放的示範，不是錄影。
+- MP4 匯出依賴瀏覽器的 MediaRecorder；不支援時只能用 GIF。
+- 圍地棋不貼目；動物角色的終局與算地是蒙地卡羅估算，死子判斷偶有誤差。
+- 沒有在 Boox 實機上測過效能與音效。

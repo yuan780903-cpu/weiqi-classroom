@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圍棋小教室</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f2f8ec">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="claude:search" content="給完全沒學過圍棋的小朋友用的彩色互動教室。黑貓老師帶八堂課，技巧題庫涵蓋吃子、雙叫吃、征子、門吃、撲、連接切斷、死活、打劫與佈局，另有像影片一樣自動播放的棋盤示範。闖關模式共一百關，每關先答一題技巧題，再和二十位守關者對戰，從九路吃子棋一路到十九路圍地棋，下完可以看逐手講解。也可自由選九、十三、十九路棋盤對戰。介面像 App：底部固定六個模式按鈕切換，不用捲長網頁，另有全螢幕按鈕，以及可開關的互動音效與背景音樂。可用名字登入多位玩家，各自存檔。自由對戰有三十位對手，其中二十位人物與機器人使用開源 KataGo 小型神經網路。又稱圍棋入門、兒童圍棋教學、Go tutorial for kids。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;900&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 森林棋院：淺草綠的紙、松綠的字、榧木色棋盤、柿子紅只給「下一步」。直書書名當書脊；無轉場動畫，深色粗框讓電子紙上也清楚。 */
+:root{--bg:#f2f8ec;--card:#fff;--ink:#1f2a24;--soft:#51605a;--pine:#1f6b52;--kaki:#e4572e;--sun:#ffd23f;--wood:#f3cd82;
+--display:'Noto Serif TC','Songti TC','PMingLiU',serif;
+--body:'LXGW WenKai TC','BiauKai','DFKai-SB','Kaiti TC','Noto Serif TC',serif;color-scheme:light}
+*,*::before,*::after{box-sizing:border-box;animation:none!important;transition:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 21px/1.75 var(--body)}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column}
+.page{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#v-home,#v-app{max-width:900px;margin:0 auto;padding:16px 20px}
+#v-app{height:100%}
+#app{height:100%;display:flex;flex-direction:column}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(6,1fr) auto auto auto;background:var(--card);border-top:4px solid var(--pine)}
+.tabs a{display:grid;place-items:center;min-height:62px;font:900 20px/1 var(--display);text-decoration:none;border-right:1.5px solid var(--ink)}
+.tabs button{border:0;border-right:1.5px solid var(--ink);background:var(--sun);font:900 18px/1.15 var(--display);padding:0 14px;min-height:62px}
+.tabs button:active{background:var(--pine);color:#fff}
+.tabs a.on{background:var(--pine);color:#fff}
+@media(max-width:600px){.tabs a{font-size:15px;min-height:56px}.tabs button{font-size:13px;min-height:56px;padding:0 4px}}
+h1,h2,h3{font-family:var(--display);font-weight:900;margin:0;text-wrap:balance;line-height:1.25}
+a{color:inherit}
+button,select{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid var(--kaki);outline-offset:3px}
+[hidden]{display:none!important}
+.btn{background:var(--card);border:2.5px solid var(--ink);border-radius:14px;padding:10px 22px;min-height:56px;font-weight:700;box-shadow:0 4px 0 var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:active,.btn.on{background:var(--pine);color:#fff}
+.btn.pri{background:var(--kaki);color:#fff}
+.btn[disabled]{box-shadow:none;border-style:dashed;color:var(--soft);cursor:default;background:var(--bg)}
+.board{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.stamp{display:inline-grid;place-items:center;width:74px;height:74px;border:3.5px solid var(--kaki);color:var(--kaki);font:900 25px/1.05 var(--display);transform:rotate(-7deg);border-radius:10px;text-align:center;flex:none;background:#fff}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ───────── 首頁 ───────── -->
+<main id="v-home">
+<style>
+.hero{display:grid;grid-template-columns:auto auto 1fr;gap:20px;align-items:stretch;border-bottom:6px solid var(--pine);padding-bottom:18px}
+.spine{writing-mode:vertical-rl;font:900 clamp(48px,10vw,88px)/1.05 var(--display);letter-spacing:.06em;margin:0;color:var(--pine)}
+.spine2{writing-mode:vertical-rl;font:500 19px/1.6 var(--display);letter-spacing:.4em;border-left:2px solid var(--pine);padding-left:12px}
+.heroR{display:flex;flex-direction:column;gap:16px;justify-content:space-between;min-width:0}
+.heroR .lead{font-size:23px;margin:0;max-width:17em}
+.heroB{max-width:210px;width:100%;align-self:flex-end}
+.cast{list-style:none;margin:16px 0 0;padding:0 0 6px;display:flex;gap:10px;overflow-x:auto}
+.cast li{flex:none;width:128px;background:var(--card);border:2.5px solid var(--ink);border-radius:16px;padding:12px;display:grid;gap:2px;align-content:start}
+.cast svg{width:64px;height:64px}
+.cast b{font:900 20px/1.3 var(--display)}
+.cast span{font-size:15.5px;line-height:1.45;color:var(--soft)}
+.sec{padding:4px 0 8px;border-bottom:6px solid var(--pine);margin-bottom:16px}
+.prog{font-size:19px;font-weight:700;margin:2px 0 0}
+.saves{margin-top:14px;background:var(--card);border:2.5px solid var(--ink);border-radius:16px;padding:12px 16px;display:grid;gap:8px}
+.sv1{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+.sv1 b{font:900 24px var(--display)}
+.sv1 span{font-size:16px;color:var(--soft)}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slots button{border:2.5px solid var(--ink);border-radius:999px;background:var(--bg);padding:4px 14px;min-height:44px;font-weight:700}
+.slots button.on{background:var(--pine);color:#fff}
+#newP{display:flex;gap:10px}
+#newP input{flex:1;min-width:0;border:2.5px solid var(--ink);border-radius:12px;padding:6px 12px;font:inherit;min-height:48px;background:#fff;color:var(--ink)}
+#newP .btn{min-height:48px;box-shadow:none}
+.pick{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:4px}
+.pick button{border:2.5px solid var(--ink);border-radius:12px;background:var(--card);padding:4px;display:grid;place-items:center}
+.pick button svg{width:100%;max-width:52px;height:auto}
+.pick button.on{background:var(--sun);outline:4px solid var(--kaki);outline-offset:1px}
+.note summary{font:900 21px var(--display);cursor:pointer}
+.note[open] summary{margin-bottom:8px}
+.sec h2{font-size:34px}
+.sec p{margin:2px 0 0;color:var(--soft);font-size:19px}
+.rows{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.rows a{display:grid;grid-template-columns:76px 1fr auto;gap:18px;align-items:center;padding:14px 16px;border:2.5px solid var(--ink);border-radius:16px;background:var(--card);text-decoration:none;min-height:88px}
+.rows a:active{background:var(--pine);color:#fff}
+.rows .k{font:500 19px/1.2 var(--display);letter-spacing:.1em;color:var(--pine)}
+.rows .t{font:900 26px/1.25 var(--display)}
+.rows .d{font-size:18px;color:var(--soft);display:block;margin-top:2px}
+.rows a:active .d,.rows a:active .k{color:#fff}
+.rows .go{font:900 26px var(--display);color:var(--kaki)}
+.rows .stamp{width:58px;height:58px;font-size:19px}
+.two{grid-template-columns:1fr 1fr}
+.two a{grid-template-columns:1fr auto;min-height:76px}
+.cta{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0 0}
+.tier{display:grid;grid-template-columns:64px 1fr;gap:6px 14px;align-items:center;background:var(--card);border:2.5px solid var(--ink);border-radius:18px;padding:14px 16px;margin-top:12px}
+.tier svg{width:64px;height:64px}
+.tier b{font:900 22px/1.2 var(--display)}
+.tier small{font-size:17px;color:var(--soft);margin-left:10px}
+.lv{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.lv a,.lv span{display:grid;place-items:center;height:50px;border:2.5px solid var(--ink);border-radius:10px;font:900 18px var(--display);text-decoration:none;font-variant-numeric:tabular-nums;background:#fff}
+.lv .ok{background:var(--pine);color:#fff}
+.lv .now{background:var(--sun)}
+.lv .no{border-style:dashed;color:#9aa59f;background:var(--bg)}
+.note{margin-top:14px;border:2.5px solid var(--ink);border-radius:18px;background:var(--card);padding:20px 24px;font-size:19px}
+.note ul{margin:0;padding-left:1.2em}
+@media(max-width:600px){.hero{grid-template-columns:auto 1fr}.spine2{display:none}.pick{grid-template-columns:repeat(5,1fr)}.rows a{grid-template-columns:52px 1fr auto;gap:12px}.two{grid-template-columns:1fr}.two a{grid-template-columns:1fr auto}}
+</style>
+<div class="tab" data-tab="home">
+<section class="hero">
+  <h1 class="spine">圍棋小教室</h1>
+  <div class="spine2">從零開始・闖一百關</div>
+  <div class="heroR">
+    <div style="display:flex;gap:16px;align-items:flex-start;justify-content:space-between">
+      <p class="lead">黑貓墨墨老師帶你學圍棋。用下面的按鈕切換：上課、技巧、影片、闖關、對戰。</p>
+      <span class="stamp">入門</span>
+    </div>
+    <div class="heroB" id="heroBoard"></div>
+  </div>
+</section>
+<section class="saves" aria-label="玩家存檔">
+  <div class="sv1"><b id="who"></b><span id="cloud">存檔在這台裝置</span></div>
+  <p class="prog" id="homeProg"></p>
+  <div class="slots" id="slots"></div>
+  <form id="newP"><input id="pname" maxlength="8" autocomplete="off" placeholder="輸入名字：登入、新增或改名" aria-label="玩家名字"><button class="btn" type="submit">登入</button><button class="btn" type="button" id="renameP">改名</button></form>
+</section>
+<div class="cta"><a class="btn pri" id="goOn" href="#lessons">開始上課 →</a><a class="btn" id="goDaily" href="#daily">今日三題</a><a class="btn" id="goAdapt" href="#adapt">程度挑戰</a><a class="btn" href="#records">對戰紀錄</a></div>
+<ul class="cast" id="cast" aria-label="教室裡的動物朋友"></ul>
+<details class="note">
+  <summary>給爸媽的說明</summary>
+  <ul>
+    <li>闖關共一百關、二十位守關者，每位五關。前十關是「吃子棋」（先吃到指定顆數的人獲勝，兒童入門最常用），第十一關起是數地盤的圍地棋，第五十一關起由神經網路角色守關。</li>
+    <li>圍地棋對 AI 輸了，下一盤會自動多讓你一子，贏了就少讓一子；可以在選角畫面關掉。</li>
+    <li>每一盤下完都會記在這台裝置的「對戰紀錄」，最多保留一百盤，可以重看、請 AI 講解，或匯出棋譜、GIF 動畫、MP4 影片。</li>
+    <li>動物棋友的 AI 在這一頁裡直接運算，棋力會一關比一關強，但最高只到入門後段，並不是段位水準。棋盤越大、關卡越高，AI 想得越久。</li>
+    <li>十位動物（教室 30 級到 16 級）用的是這一頁自己的簡單 AI，棋力在入門範圍。</li>
+    <li>二十位人物與機器人（教室 15 級到七段）用的是開源圍棋 AI「KataGo」公開的小型神經網路，第一次選到時要下載約 8 MB。網路本身的計算和官方引擎比對過，結果一致；15 級到二段是故意讓它下得比較亂來降低難度。</li>
+    <li>所有「教室級位、段位」都是依設定強弱排的估計值，沒有經過棋院檢定，也沒有和真人對局量測，不等於正式的級位或段位。</li>
+    <li>圍地棋不貼目，終局由電腦估算雙方的棋子與地盤，死子判斷偶爾會有誤差。</li>
+    <li>「影片」是棋盤自動播放的示範，不是錄影。朗讀需要裝置有中文語音。</li>
+    <li>畫面沒有轉場動畫，深色粗線在電子紙上也看得清楚；彩色在黑白螢幕會變成灰階。</li>
+    <li>每位小朋友可以用自己的名字登入，各有一份進度，最多八位，不需要密碼。</li>
+    <li>進度存在這台裝置的瀏覽器裡。用有權限的 Claude 帳號登入後開啟，才會另外同步到雲端、換裝置也能接續；沒登入就只存在這台裝置。</li>
+  </ul>
+</details>
+</div>
+
+<div class="tab" data-tab="lessons" hidden>
+<header class="sec"><h2>上課</h2><p id="lessonProg">八堂課，每堂二到五個小關卡</p></header>
+<ol class="rows two" id="lessonList"></ol>
+</div>
+
+<div class="tab" data-tab="videos" hidden>
+<header class="sec"><h2>影片教學</h2><p>棋盤自己一步一步下給你看，可以暫停、倒退、朗讀</p></header>
+<ol class="rows two" id="videoList"></ol>
+</div>
+
+<div class="tab" data-tab="levels" hidden>
+<header class="sec"><h2>闖關一百關</h2><p id="lvProg">每一關：先答一題技巧題，再和動物棋友對戰</p></header>
+<div class="pick" id="tierPick" role="group" aria-label="選擇守關的動物"></div>
+<div id="tiers"></div>
+<div class="cta"><button class="btn" id="unlock" type="button">家長：全部解鎖</button></div>
+</div>
+</main>
+
+<!-- ───────── 上課／做題／影片／對戰 ───────── -->
+<main id="v-app" hidden>
+<style>
+.bar{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;border-bottom:6px solid var(--pine);padding-bottom:10px;flex:none}
+.bar a,.bar button{font-weight:700;text-decoration:none;border:2.5px solid var(--ink);border-radius:12px;padding:6px 14px;min-height:48px;display:inline-flex;align-items:center;background:var(--card)}
+.bar a:active,.bar button:active{background:var(--pine);color:#fff}
+.bar h2{font-size:28px}
+.bar .k{font:500 17px var(--display);letter-spacing:.12em;display:block;color:var(--pine)}
+.bar .pg{font:900 24px var(--display);font-variant-numeric:tabular-nums}
+.say{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:start;margin:12px 0 10px}
+.say svg{width:64px;height:64px}
+.say p{margin:0;font-size:22px;line-height:1.5;background:var(--card);border:2.5px solid var(--ink);border-radius:4px 18px 18px 18px;padding:8px 14px;min-height:64px}
+.bw{flex:1 1 0;min-height:230px;position:relative;width:100%}
+.bw .board{position:absolute;inset:0;width:100%;height:100%}
+.fb{min-height:56px;margin:10px 0 0;padding:8px 16px;border:2.5px solid var(--ink);border-radius:14px;background:var(--card);font-size:22px;font-weight:700;display:flex;gap:12px;align-items:center}
+.fb.empty{border-style:dashed;font-weight:400;color:var(--soft);background:transparent}
+.fb.ok{background:var(--pine);color:#fff}
+.fb .m{font:900 26px var(--display);flex:none}
+.opts,.ctl{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.opts .btn{min-width:120px;font-size:24px}
+.opts .btn.x{text-decoration:line-through;box-shadow:none;border-style:dashed}
+.ctl{justify-content:space-between}
+.ctl .l{display:flex;gap:14px;flex-wrap:wrap}
+.fin{padding:24px 0}
+.fin .stamp{width:150px;height:150px;font-size:46px;border-width:6px;margin-bottom:22px}
+.fin h2{font-size:44px}
+.set{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;margin:8px 0 0;align-items:end}
+.set .btn{min-height:52px;box-shadow:none;padding:6px 14px}
+.fs #app[data-view=game] .say.tip{display:grid}
+.pick.opp{grid-template-columns:repeat(5,1fr);gap:7px;margin-top:4px}
+.grp{font:900 17px var(--display);color:var(--pine);margin:10px 0 2px}
+.pick.opp button{grid-template-columns:auto 1fr;justify-items:start;gap:0 8px;padding:4px 8px;text-align:left;min-height:60px}
+.pick.opp button svg{grid-row:1/3;width:44px}
+.pick.opp b{font:900 17px/1.15 var(--display);align-self:end;white-space:nowrap}
+.pick.opp small{align-self:start;color:var(--soft)}
+.pick.opp .on small{color:var(--ink)}
+.go{margin-top:12px;display:grid;grid-template-columns:auto 1fr;gap:12px}
+.go .btn{font-size:20px;min-height:64px}
+.go .btn.pri{font-size:26px}
+
+.pick small{font:900 13px/1.2 var(--display);white-space:nowrap}
+.set label{display:grid;gap:4px;font-size:17px;font-weight:700;color:var(--pine)}
+.set select{border:2.5px solid var(--ink);border-radius:12px;background:var(--card);min-height:52px;padding:6px 10px;font-size:20px;color:var(--ink)}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;font-size:19px;font-weight:700;margin:8px 0 6px;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding:5px;flex:none}
+.recs{list-style:none;margin:8px 0 0;padding:0 2px 6px;display:grid;gap:8px;flex:1 1 0;min-height:120px;overflow-y:auto;align-content:start}
+.recs button{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;border:2.5px solid var(--ink);border-radius:14px;background:var(--card);padding:8px 12px;min-height:60px}
+.recs .k{font:500 15px var(--display);color:var(--pine);white-space:nowrap}
+.recs b{font:900 19px/1.25 var(--display);display:block}
+.recs small{font-size:15px;color:var(--soft)}
+.recs .res{font:900 19px var(--display);border:2.5px solid var(--ink);border-radius:10px;padding:2px 10px}
+.recs .res.w{background:var(--pine);color:#fff}
+.xl{display:block;font-weight:700;color:var(--pine);margin:14px 0 4px;font-size:17px}
+#sgf{width:100%;border:2.5px solid var(--ink);border-radius:12px;padding:8px 10px;font:15px/1.4 ui-monospace,Menlo,Consolas,monospace;background:#fff;color:var(--ink);resize:none}
+.xn{font-size:17px;color:var(--soft);margin:12px 0 0}
+.dots button{flex:none;width:44px;height:44px;border:2.5px solid var(--ink);border-radius:10px;background:var(--card);font:900 18px var(--display);padding:0}
+.dots button.s{background:var(--pine);color:#fff}
+.dots button.c{outline:4px solid var(--kaki);outline-offset:3px}
+.fs #v-app{max-width:none;padding:8px 10px}
+.fs .bar{padding-bottom:6px;border-bottom-width:4px;gap:10px}
+.fs .bar h2{font-size:19px}
+.fs .bar .k{font-size:15px}
+.fs .bar .pg{font-size:18px}
+.fs .bar a,.fs .bar button{font-size:17px}
+.fs .bar .k{display:inline;margin-right:10px}
+.fs .bar a,.fs .bar button{min-height:38px;padding:2px 10px}
+.fs .say{grid-template-columns:1fr;margin:6px 0}
+.fs .say svg{display:none}
+.fs .say p{min-height:0;font-size:18px;line-height:1.4;padding:5px 12px;border-radius:12px}
+.fs #app[data-view=game] .say{display:none}
+.score .face svg{width:38px;height:38px;display:block}
+#app[data-view=game] .ctl,#app[data-view=game] .ctl .l{flex-wrap:nowrap;gap:8px}
+#app[data-view=game] .ctl .btn{padding:6px 14px;white-space:nowrap}
+.fs .score{margin:5px 0 3px;font-size:16px}
+.fs .score .face svg{width:28px;height:28px}
+.fs .fb{min-height:38px;margin-top:5px;padding:3px 12px;font-size:17px}
+.fs .fb .m{font-size:19px}
+.fs .opts,.fs .ctl{margin-top:6px;gap:8px}
+.fs .opts .btn{font-size:19px}
+.fs #v-app .btn{min-height:42px;padding:3px 14px;font-size:17px;box-shadow:0 3px 0 var(--ink)}
+.fs .dots{margin-top:4px}
+.fs .tabs a,.fs .tabs button{min-height:40px;font-size:16px}
+.fs .tabs{border-top-width:3px}
+@media(max-width:600px){.say{grid-template-columns:48px 1fr}.say svg{width:48px;height:48px}.say p{font-size:19px;min-height:48px}.bar h2{font-size:21px}.set{grid-template-columns:1fr 1fr}.set select{font-size:16px;padding:4px}.pick.opp{grid-template-columns:repeat(2,1fr)}.btn{min-height:46px;padding:6px 12px}#app[data-view=game] .ctl .btn{padding:4px 9px;font-size:16px;min-height:44px;box-shadow:0 3px 0 var(--ink)}.score{font-size:16px;gap:2px 10px;margin:6px 0 4px}.score .face svg{width:30px;height:30px}.fb{font-size:17px;min-height:46px;padding:5px 10px}#v-home,#v-app{padding:10px 12px}.say.tip{grid-template-columns:1fr;margin:6px 0}.say.tip svg{display:none}.say.tip p{font-size:16px;line-height:1.4;padding:5px 10px;min-height:0}.bar{padding-bottom:6px}.bar a,.bar button{min-height:42px;padding:4px 10px}.bar .k{font-size:14px}}
+
+/* ===版面最佳化：棋盤盡量大、不拉伸（2026-12）=== */
+/* 直向（Boox、手機）：左右留白縮小、上下間距收緊，讓棋盤吃到最多空間 */
+@media (max-aspect-ratio:5/4){
+  #v-app:has(.bw){max-width:none;padding:10px 8px 8px}
+  #app:has(>.bw) .say{margin:6px 0}
+  #app:has(>.bw) .fb{margin-top:6px}
+  #app:has(>.bw) .opts,#app:has(>.bw) .ctl{margin-top:8px}
+  #app:has(>.bw) .dots{margin-top:6px}
+}
+/* 手機：六個模式按鈕一排（每顆約 62px 寬），音樂／音效／全螢幕放第二排，按起來不擠 */
+@media (max-width:600px){
+  .tabs{grid-template-columns:repeat(6,1fr)}
+  .tabs a{min-height:52px;font-size:17px}
+  .tabs a:nth-child(6){border-right:0}
+  .tabs button{grid-column:span 2;min-height:38px;font-size:15px;border-top:1.5px solid var(--ink)}
+  .tabs button:last-child{border-right:0}
+}
+/* 橫向（電腦、平板橫放）：棋盤在左邊佔滿高度，說明與按鈕在右邊一欄 */
+@media (min-aspect-ratio:5/4) and (min-width:900px){
+  #v-app:has(.bw){max-width:min(100%,calc(100dvh + 400px));padding:12px 20px}
+  #app:has(>.bw){display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);grid-template-rows:repeat(9,auto) 1fr;column-gap:24px;align-content:stretch}
+  #app:has(>.bw)>*{grid-column:2;min-width:0}
+  #app:has(>.bw)>.bw{grid-column:1;grid-row:1/-1;min-height:0;height:auto}
+  #app:has(>.bw)>.bar{flex-wrap:wrap}
+  #app:has(>.bw) .ctl,#app:has(>.bw) .ctl .l{flex-wrap:wrap!important}
+  #app:has(>.bw) .say{margin:10px 0 4px}
+  #app:has(>.bw) .dots{flex-wrap:wrap;overflow:visible}
+}
+</style>
+<div id="app"></div>
+</main>
+</div>
+<nav class="tabs" id="tabs" aria-label="模式切換"><a href="#home" data-t="home">首頁</a><a href="#lessons" data-t="lessons">上課</a><a href="#practice" data-t="practice">技巧</a><a href="#videos" data-t="videos">影片</a><a href="#levels" data-t="levels">闖關</a><a href="#play" data-t="play">對戰</a><button type="button" id="bgm" aria-pressed="true">音樂開</button><button type="button" id="snd" aria-pressed="true">音效開</button><button type="button" id="fs" aria-pressed="false">全螢幕</button></nav>
+
+<script>
+// ===CORE-START===
+const E=0,B=1,W=2;
+function parse(rows){const n=rows.length,g=[];for(const r of rows)for(const ch of r)g.push(ch==='X'?B:ch==='O'?W:E);
+  if(g.length!==n*n)throw new Error('bad board '+rows.join('/'));return{n,g,ko:-1,caps:{1:0,2:0},last:-1,captured:[]}}
+function empty(n){return parse(Array.from({length:n},()=>'.'.repeat(n)))}
+function nb(n,i){const x=i%n,y=(i/n)|0,r=[];if(x>0)r.push(i-1);if(x<n-1)r.push(i+1);if(y>0)r.push(i-n);if(y<n-1)r.push(i+n);return r}
+function group(s,i){const c=s.g[i],st=[i],seen=new Set([i]),libs=new Set();
+  while(st.length){const p=st.pop();for(const q of nb(s.n,p)){if(s.g[q]===E)libs.add(q);else if(s.g[q]===c&&!seen.has(q)){seen.add(q);st.push(q)}}}
+  return{stones:[...seen],libs:[...libs]}}
+// 回傳新局面；不合法回傳字串原因
+function move(s,i,c){
+  if(s.g[i]!==E)return'occupied';
+  if(i===s.ko)return'ko';
+  const t={n:s.n,g:s.g.slice(),ko:-1,caps:{1:s.caps[1],2:s.caps[2]},last:i,captured:[]};
+  t.g[i]=c;
+  for(const q of nb(s.n,i))if(t.g[q]===3-c){const gr=group(t,q);if(!gr.libs.length)for(const p of gr.stones){t.g[p]=E;t.captured.push(p)}}
+  const me=group(t,i);
+  if(!me.libs.length)return'suicide';
+  if(t.captured.length===1&&me.stones.length===1&&me.libs.length===1)t.ko=t.captured[0];
+  t.caps[c]+=t.captured.length;return t}
+const WHY={occupied:'這裡已經有棋子了。',ko:'這是「打劫」：剛被吃掉的地方不能馬上吃回來，先下別的地方。',suicide:'這裡下進去一口氣都沒有，是禁著點，不能下。'};
+function territory(s){const own=new Array(s.n*s.n).fill(0),seen=new Set();
+  for(let i=0;i<s.g.length;i++){if(s.g[i]!==E||seen.has(i))continue;const reg=[i],st=[i];seen.add(i);let m=0;
+    while(st.length){const p=st.pop();for(const q of nb(s.n,p)){if(s.g[q]===E){if(!seen.has(q)){seen.add(q);reg.push(q);st.push(q)}}else m|=s.g[q]}}
+    if(m===B||m===W)for(const p of reg)own[p]=m}
+  return own}
+function count(s,c){return territory(s).filter(v=>v===c).length}
+const ix=(s,p)=>p[0]+p[1]*s.n;
+
+// 讀棋：c 能不能吃掉 a 這塊棋（征子、門吃、撲都靠它判定）
+function sideGroups(s,g,c){const seen=new Set(),out=[];for(const p of g.stones)for(const q of nb(s.n,p))if(s.g[q]===c&&!seen.has(q)){const h=group(s,q);h.stones.forEach(z=>seen.add(z));out.push(h)}return out}
+function kills(s,a,c,tm,d,ctr){
+  if(s.g[a]!==3-c)return true;
+  if(++ctr.n>60000)return false;
+  const g=group(s,a),L=g.libs.length;
+  if(L>=3||d<=0)return false;
+  const mv=new Set(g.libs);
+  if(tm===c){for(const h of sideGroups(s,g,c))if(h.libs.length===1)mv.add(h.libs[0]);
+    for(const i of mv){const t=move(s,i,c);if(typeof t!=='string'&&kills(t,a,c,3-c,d-1,ctr))return true}
+    return false}
+  for(const h of sideGroups(s,g,c))if(h.libs.length<=2)h.libs.forEach(z=>mv.add(z));
+  for(const i of mv){const t=move(s,i,3-c);if(typeof t!=='string'&&!kills(t,a,c,c,d-1,ctr))return false}
+  return kills(s,a,c,c,d-1,ctr)}
+
+// 關卡判定
+function attempt(task,s,i){const c=task.color||B,t=move(s,i,c);
+  if(typeof t==='string')return{bad:t};
+  if(task.type==='point')return{t,ok:task.pts.some(p=>ix(s,p)===i)};
+  if(task.type==='capture')return{t,ok:t.captured.length>=(task.min||1)};
+  if(task.type==='double'){const seen=new Set();let k=0;for(let j=0;j<t.g.length;j++)if(t.g[j]===3-c&&!seen.has(j)){const g=group(t,j);g.stones.forEach(z=>seen.add(z));if(g.libs.length===1)k++}
+    return{t,ok:k>=2&&group(t,i).libs.length>=2}}
+  if(task.type==='connect')return{t,ok:group(t,ix(s,task.a)).stones.includes(ix(s,task.b))};
+  const a=ix(s,task.at);
+  if(task.type==='kill')return{t,ok:kills(t,a,c,3-c,task.d||12,{n:0})};
+  if(task.type==='escape')return{t,ok:t.g[a]===c&&group(t,a).libs.length>=2};
+  if(task.type==='atari')return{t,ok:t.g[a]!==E&&group(t,a).libs.length===1&&group(t,i).libs.length>=2};
+  return{t,ok:false}}
+function solutions(task,s){const r=[];for(let i=0;i<s.g.length;i++){const a=attempt(task,s,i);if(a.ok)r.push(i)}return r}
+// 把題目翻轉、旋轉，讓同一個技巧看起來是新的一題
+function symPt(k,n,p){let x=p[0],y=p[1];if(k&1)x=n-1-x;if(k&2)y=n-1-y;if(k&4){const t=x;x=y;y=t}return[x,y]}
+function tfPuzzle(pz,k){if(!k)return pz;const n=pz.board.length,g=Array.from({length:n},()=>Array(n).fill('.'));
+  pz.board.forEach((r,y)=>[...r].forEach((ch,x)=>{const q=symPt(k,n,[x,y]);g[q[1]][q[0]]=ch}));
+  const t=Object.assign({},pz.task),f=p=>symPt(k,n,p);
+  for(const key of['at','a','b'])if(t[key])t[key]=f(t[key]);if(t.pts)t.pts=t.pts.map(f);
+  return Object.assign({},pz,{board:g.map(r=>r.join('')),task:t,mark:pz.mark&&pz.mark.map(f)})}
+
+// 吃子棋 AI（規則式）。level 0–2，nz 是失誤程度
+function inAtari(s,c){let k=0;const seen=new Set();for(let i=0;i<s.g.length;i++){if(s.g[i]!==c||seen.has(i))continue;const g=group(s,i);g.stones.forEach(p=>seen.add(p));if(g.libs.length===1)k+=g.stones.length}return k}
+function bestCapture(s,c){let b=0,at=-1;for(let i=0;i<s.g.length;i++){if(s.g[i]!==E)continue;const t=move(s,i,c);if(typeof t!=='string'&&t.captured.length>b){b=t.captured.length;at=i}}return{b,at}}
+function aiMove(s,c,level,nz){const n=s.n,o=3-c,before=inAtari(s,c),all=[];if(nz==null)nz=1;
+  for(let i=0;i<n*n;i++){if(s.g[i]!==E)continue;const t=move(s,i,c);if(typeof t==='string')continue;
+    const libs=group(t,i).libs.length,cap=t.captured.length;
+    let sc=Math.random()*(level===0?4+22*nz:level===1?2+5*nz:1.5);
+    sc+=cap*(level===0&&Math.random()<.4*nz?0:100);
+    if(before)sc+=(before-inAtari(t,c))*(level===0?12:40);
+    if(libs===1)sc-=cap?20:(level===0?15:70);
+    let pr=0;for(const q of nb(n,i))if(t.g[q]===o){const L=group(t,q).libs.length;pr=Math.max(pr,L===1?32:L===2?9:3)}
+    if(libs>=2)sc+=pr;
+    sc+=Math.min(libs,4)*1.5;
+    const x=i%n,y=(i/n)|0;sc-=(Math.abs(x-(n-1)/2)+Math.abs(y-(n-1)/2))*.7*9/n;
+    if(x===0||y===0||x===n-1||y===n-1)sc-=4;
+    all.push({i,t,sc})}
+  if(!all.length)return null;
+  all.sort((a,b)=>b.sc-a.sc);
+  if(level===2){const top=all.slice(0,12);for(const m of top)m.sc-=bestCapture(m.t,o).b*85;top.sort((a,b)=>b.sc-a.sc);return top[0]}
+  return all[0]}
+
+// 圍地棋 AI：蒙地卡羅模擬（快速棋盤，外圈是牆）
+let MW=0,MD=[1,-1,0,0],DG=[0,0,0,0],MK=new Int32Array(1),ST=new Int32Array(1),FP=new Int8Array(1),PTS=[],STAMP=1;
+const MO={ko:-1};
+function mcSetup(n){const w=n+2;if(MW===w)return;MW=w;MD=[1,-1,w,-w];DG=[w+1,w-1,-w+1,-w-1];MK=new Int32Array(w*w);ST=new Int32Array(w*w);FP=new Int8Array(w*w);PTS=[];for(let y=1;y<=n;y++)for(let x=1;x<=n;x++)PTS.push(y*w+x)}
+function mcFrom(s){mcSetup(s.n);const b=new Int8Array(MW*MW).fill(3);for(let i=0;i<s.g.length;i++)b[PTS[i]]=s.g[i];return b}
+function mcDead(b,p){const c=b[p];STAMP++;let top=0,len=0;ST[len++]=p;MK[p]=STAMP;
+  while(top<len){const q=ST[top++];for(let k=0;k<4;k++){const r=q+MD[k],v=b[r];if(v===0)return 0;if(v===c&&MK[r]!==STAMP){MK[r]=STAMP;ST[len++]=r}}}
+  return len}
+function mcPlay(b,p,c){if(b[p]!==0||p===MO.ko)return false;b[p]=c;const e=3-c;let cap=0,cp=-1;
+  for(let k=0;k<4;k++){const r=p+MD[k];if(b[r]===e){const len=mcDead(b,r);if(len){for(let j=0;j<len;j++)b[ST[j]]=0;cap+=len;cp=r}}}
+  if(!cap&&mcDead(b,p)){b[p]=0;return false}
+  let ko=-1;if(cap===1){let own=0,em=0;for(let k=0;k<4;k++){const v=b[p+MD[k]];if(v===c)own++;else if(v===0)em++}if(!own&&em===1)ko=cp}
+  MO.ko=ko;return true}
+function mcEye(b,p,c){let edge=0;for(let k=0;k<4;k++){const v=b[p+MD[k]];if(v===3)edge=1;else if(v!==c)return false}
+  let bad=0;for(let k=0;k<4;k++){const v=b[p+DG[k]];if(v===3-c)bad++;else if(v===3)edge=1}
+  return edge?bad===0:bad<=1}
+function mcPlayout(b,c,own){const m=PTS.length,max=m*3;let pass=0;
+  for(let t=0;t<max&&pass<2;t++){const st=(Math.random()*m)|0;let ok=false;
+    for(let i=0;i<m;i++){const p=PTS[(st+i)%m];if(b[p]!==0||mcEye(b,p,c))continue;if(mcPlay(b,p,c)){if(!FP[p])FP[p]=c;ok=true;break}}
+    if(ok)pass=0;else{pass++;MO.ko=-1}c=3-c}
+  let d=0;for(let i=0;i<m;i++){const p=PTS[i];let v=b[p];
+    if(v===0){let hb=0,hw=0;for(let k=0;k<4;k++){const u=b[p+MD[k]];if(u===1)hb=1;else if(u===2)hw=1}v=hb&&!hw?1:hw&&!hb?2:0}
+    if(v===1){d++;if(own)own[i]++}else if(v===2)d--}
+  return d}
+// 終局估算：多下幾盤模擬，看每個點最後多半是誰的
+function estimate(s,toMove,K){const base=mcFrom(s),ko0=s.ko<0?-1:PTS[s.ko],acc=new Float32Array(s.n*s.n);
+  for(let k=0;k<K;k++){const b=base.slice();MO.ko=ko0;mcPlayout(b,toMove,acc)}
+  const own=[];let bs=0,ws=0;for(let i=0;i<acc.length;i++){const f=acc[i]/K,v=f>.6?B:f<.4?W:0;own.push(v);if(v===B)bs++;else if(v===W)ws++}
+  return{own,b:bs,w:ws}}
+function mcCands(s,c){const n=s.n,o=3-c,before=inAtari(s,c),b=mcFrom(s),out=[];
+  for(let i=0;i<n*n;i++){if(s.g[i]!==E||mcEye(b,PTS[i],c))continue;const t=move(s,i,c);if(typeof t==='string')continue;
+    const libs=group(t,i).libs.length,cap=t.captured.length,x=i%n,y=(i/n)|0,d=Math.min(x,y,n-1-x,n-1-y);
+    let pr=.5;if(cap)pr+=.2+Math.min(cap,4)*.03;if(before&&inAtari(t,c)<before)pr+=.2;
+    if(libs===1)pr-=cap?.1:.38;
+    let at=0;for(const q of nb(n,i))if(t.g[q]===o&&group(t,q).libs.length===1)at=1;if(at&&libs>=2)pr+=.12;
+    let near=0;for(let dy=-2;dy<=2&&!near;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<n&&yy<n&&s.g[xx+yy*n]){near=1;break}}
+    if(d===0)pr-=near?.12:.3;else if(d===1)pr-=near?.02:.15;else if(d<=3)pr+=.06;
+    out.push({i,p:PTS[i],t,pr:Math.max(.05,Math.min(.95,pr)),n:0,w:0,an:0,aw:0})}
+  const good=out.filter(k=>k.pr>.2);return good.length?good:out}
+function mcValue(k,ex){const q=k.w/k.n;if(!k.an)return q+ex;const beta=k.an/(k.an+k.n+k.an*k.n/300);return(1-beta)*q+beta*k.aw/k.an+ex}
+function mcSearch(s,c,P,ms,cb){const cs=mcCands(s,c);if(!cs.length)return cb(null);
+  const base=mcFrom(s),ko0=s.ko<0?-1:PTS[s.ko],V=8,t0=Date.now();for(const k of cs){k.n=V;k.w=k.pr*V}
+  let T=0;
+  (function chunk(){const tc=Date.now();
+    while(T<P&&Date.now()-tc<40){const lg=Math.log(T+2);let best=cs[0],bv=-1;
+      for(const k of cs){const v=mcValue(k,.3*Math.sqrt(lg/k.n));if(v>bv){bv=v;best=k}}
+      const b=base.slice();MO.ko=ko0;FP.fill(0);mcPlay(b,best.p,c);FP[best.p]=c;
+      const d=mcPlayout(b,3-c,null),win=d===0?.5:(c===B?d>0:d<0)?1:0;
+      best.n++;best.w+=win;for(const k of cs)if(FP[k.p]===c){k.an++;k.aw+=win}
+      T++}
+    if(T<P&&Date.now()-t0<ms)return setTimeout(chunk,0);
+    let best=cs[0],bv=-1;for(const k of cs){const v=mcValue(k,0);if(v>bv){bv=v;best=k}}
+    cb({i:best.i,t:best.t,wr:bv,T})})()}
+
+// 教學模式：輪到你下的時候，看看盤面上用得到哪一個技巧
+function teachTip(s,c,goal,moveNo){const o=3-c,n=s.n,me=c===B?'黑':'白',op=c===B?'白':'黑';
+  const bc=bestCapture(s,c);if(bc.b){const kt=move(s,bc.at,c);
+    if(kt.ko>=0)return{tag:'打劫',at:bc.at,msg:`打劫：下在虛線圈可以吃掉一顆${op}子，而且對方不能馬上吃回來，要先到別的地方下一手。`};
+    return{tag:'吃子',at:bc.at,msg:`吃子：有 ${bc.b} 顆${op}子只剩一口氣，下在虛線圈就能吃掉。`}}
+  const seen=new Set(),mine=[],theirs=[];
+  for(let i=0;i<s.g.length;i++){if(!s.g[i]||seen.has(i))continue;const g=group(s,i);g.stones.forEach(z=>seen.add(z));g.at=i;(s.g[i]===c?mine:theirs).push(g)}
+  const weak=mine.filter(g=>g.libs.length===1).sort((a,b)=>b.stones.length-a.stones.length)[0];
+  if(weak){const t=move(s,weak.libs[0],c);if(typeof t!=='string'&&group(t,weak.at).libs.length>=2)return{tag:'逃跑',at:weak.libs[0],msg:`逃跑：你的${me}子被叫吃了！往虛線圈長出去，氣就變多。`};
+    return{tag:'棄子',at:-1,msg:`你有${me}子被叫吃了，而且逃不掉。別再救它，去下別的大地方。`}}
+  if(s.ko>=0)return{tag:'打劫',at:-1,tri:[s.ko],msg:`打劫：三角形的位置剛剛被吃，你不能馬上吃回來。先到別的地方下一手厲害的棋，下一輪再回來吃。`};
+  // 死活：找被同一種顏色完全圍住的 3 到 5 個空點，看要點在哪裡
+  {const done=new Set();for(let i=0;i<s.g.length;i++){if(s.g[i]!==E||done.has(i))continue;const reg=[i],st=[i];done.add(i);let col=0;const edge=new Set();
+    while(st.length){const p=st.pop();for(const q of nb(n,p)){if(s.g[q]===E){if(!done.has(q)){done.add(q);reg.push(q);st.push(q)}}else{col|=s.g[q];edge.add(q)}}}
+    if(reg.length<3||reg.length>5||(col!==B&&col!==W))continue;
+    const rs=new Set(reg);let out=0;const gs=new Set();for(const q of edge){const g=(col===c?mine:theirs).find(z=>z.stones.includes(q));if(g&&!gs.has(g)){gs.add(g);out+=g.libs.filter(z=>!rs.has(z)).length}}
+    if(out>1)continue;
+    const deg=reg.map(p=>nb(n,p).filter(q=>rs.has(q)).length),hi=reg.filter((p,k)=>deg[k]>=(reg.length===3?2:3));
+    if(hi.length!==1)continue;const v=hi[0],t=move(s,v,c);if(typeof t==='string')continue;
+    if(col===c)return{tag:'做眼',at:v,msg:`死活・做眼：你這塊${me}棋被包圍了。下在虛線圈這個要點，就能分出兩隻眼，活棋！`};
+    return{tag:'點眼',at:v,msg:`死活・點眼：${op}棋裡面的空點還沒分成兩隻眼。下在虛線圈這個要點，它就活不了。`}}}
+  const cand=[];for(let i=0;i<s.g.length;i++)if(s.g[i]===E&&nb(n,i).some(q=>s.g[q]===o))cand.push(i);
+  if(cand.length<=60)for(const i of cand)if(attempt({type:'double',color:c},s,i).ok)return{tag:'雙叫吃',at:i,msg:`雙叫吃：下在虛線圈，同時叫吃兩塊${op}棋，對方只能救一邊。`};
+  const two=theirs.filter(g=>g.libs.length===2).slice(0,6);
+  for(const g of two)for(const i of g.libs){const t=move(s,i,c);if(typeof t!=='string'&&!t.captured.length&&group(t,i).libs.length===1&&kills(t,g.at,c,o,6,{n:58000}))return{tag:'撲',at:i,msg:`撲：故意送一顆到虛線圈給${op}棋吃。它吃完以後反而只剩一口氣，你再下一手就全部吃掉。`}}
+  for(const g of two)for(const i of g.libs){const t=move(s,i,c);if(typeof t!=='string'&&group(t,i).libs.length>=2&&kills(t,g.at,c,o,24,{n:52000}))return{tag:'征子',at:i,msg:`征子：從虛線圈叫吃，${op}子每逃一步你就再叫吃，一路趕到邊上吃掉。`}}
+  for(const g of two){const net=new Set();for(const l of g.libs)for(const q of nb(n,l))if(s.g[q]===E&&!g.libs.includes(q))net.add(q);
+    for(const i of net){const t=move(s,i,c);if(typeof t!=='string'&&group(t,i).libs.length>=2&&kills(t,g.at,c,o,10,{n:58000}))return{tag:'門吃',at:i,msg:`門吃：不用叫吃，下在虛線圈把門關上，${op}子往哪邊都逃不掉。`}}}
+  for(const g of two)for(const i of g.libs){const t=move(s,i,c);if(typeof t!=='string'&&group(t,i).libs.length>=3)return{tag:'叫吃',at:i,msg:`叫吃：下在虛線圈，${op}子就只剩一口氣。先想想它會往哪邊逃。`}}
+  for(let i=0;i<s.g.length;i++){if(s.g[i]!==E)continue;const own=new Set();let en=0;for(const q of nb(n,i)){if(s.g[q]===c)own.add(mine.findIndex(g=>g.stones.includes(q)));else if(s.g[q]===o)en++}
+    if(own.size>=2&&en>=1){const t=move(s,i,c);if(typeof t!=='string')return{tag:'連接',at:i,msg:`連接：虛線圈是你的斷點，${op}棋下在這裡就會把你切開。先把它連起來。`}}}
+  if(!goal&&moveNo<6){const h=n>=13?3:2;for(const p of[[h,h],[n-1-h,h],[h,n-1-h],[n-1-h,n-1-h]]){const i=p[0]+p[1]*n;let free=s.g[i]===E;for(let dy=-2;dy<=2&&free;dy++)for(let dx=-2;dx<=2;dx++){const x=p[0]+dx,y=p[1]+dy;if(s.g[x+y*n]){free=false;break}}
+    if(free)return{tag:'佈局',at:i,msg:'佈局：金角、銀邊、草肚皮。開局先佔還空著的角落，最容易圍到地盤。'}}}
+  return null}
+
+// 逐手講解
+function commentary(recs,nameB,nameW){const fr=[];if(!recs.length)return fr;
+  fr.push({s:recs[0].before,cap:'我們從頭看這盤棋。按「播放」或「下一步」。'});
+  recs.forEach((r,k)=>{const who=r.c===B?nameB:nameW,o=3-r.c,no=`第 ${k+1} 手，${who}：`;
+    if(r.i<0)return fr.push({s:r.after,cap:no+'虛手，這一手不下。'});
+    const t=r.after,cap=t.captured.length,libs=group(t,r.i).libs.length,was=inAtari(r.before,r.c),now=inAtari(t,r.c),bc=bestCapture(r.before,r.c);
+    let m='',hint=[];
+    if(cap)m=`吃掉了 ${cap} 顆！`;
+    else if(was&&now<was)m='把被叫吃的棋子救出來了，好棋。';
+    else if(inAtari(t,o)>inAtari(r.before,o))m='叫吃！對方有棋子只剩一口氣。';
+    else if(k<4)m='先佔一塊地方。';
+    else m='穩穩的一手。';
+    if(libs===1&&!cap)m+='可是這顆棋自己只剩一口氣，很危險。';
+    if(bc.b>cap){m+=`其實這時候下在虛線圈的位置，可以吃掉 ${bc.b} 顆。`;hint=[bc.at]}
+    else if(was&&now>=was&&!cap)m+='有棋子被叫吃了，卻沒有去救。';
+    fr.push({s:t,cap:no+m,hint,ghosts:t.captured})});
+  return fr}
+
+// ───────── 神經網路棋力引擎（開源 KataGo g170e-b10c128 權重；特徵與前向計算依其公開規格重寫）─────────
+const NN={ready:false,loading:null,mem:null,conv:null,bnrelu:null,off:null,arch:null,P:null};
+function nnHalf(u16,out){for(let i=0;i<u16.length;i++){const h=u16[i],e=(h>>10)&31,f=h&1023;let v=e===0?f*5.9604644775390625e-8:e===31?Infinity:(1+f/1024)*Math.pow(2,e-15);out[i]=h&32768?-v:v}}
+function nnConvJS(m,ip,wp,op,H,W,IC,OC,k){const p=k>>1;m.fill(0,op,op+H*W*OC);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=op+(y*W+x)*OC;
+    for(let dy=0;dy<k;dy++){const yy=y+dy-p;if(yy<0||yy>=H)continue;
+      for(let dx=0;dx<k;dx++){const xx=x+dx-p;if(xx<0||xx>=W)continue;const ib=ip+(yy*W+xx)*IC,wb=wp+(dy*k+dx)*IC*OC;
+        for(let ic=0;ic<IC;ic++){const v=m[ib+ic];if(v===0)continue;const ww=wb+ic*OC;for(let oc=0;oc<OC;oc++)m[o+oc]+=v*m[ww+oc]}}}}}
+function nnBnJS(m,ip,ap,bp,op,HW,C){for(let i=0;i<HW;i++)for(let c=0;c<C;c++){const v=m[ip+i*C+c]*m[ap+c]+m[bp+c];m[op+i*C+c]=v>0?v:0}}
+async function nnInit(K){const A=K.arch,bin=atob(K.w),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  const u16=new Uint16Array(u8.buffer),nW=u16.length,HWmax=361,bufF=HWmax*A.C,need=nW+HWmax*22+bufF*5+4096;let base=0,mem=null;
+  try{const wb=atob(K.wasm),w8=new Uint8Array(wb.length);for(let i=0;i<wb.length;i++)w8[i]=wb.charCodeAt(i);
+    const inst=(await WebAssembly.instantiate(w8,{})).instance,ex=inst.exports,old=ex.memory.buffer.byteLength;ex.memory.grow(Math.ceil(need*4/65536)+1);
+    mem=new Float32Array(ex.memory.buffer);base=old/4;NN.conv=(a,b,c,H,W,IC,OC,k)=>ex.conv(a*4,b*4,c*4,H,W,IC,OC,k);NN.bnrelu=(a,b,c,d,HW,C)=>ex.bnrelu(a*4,b*4,c*4,d*4,HW,C);NN.wasm=true}
+  catch(e){mem=new Float32Array(need);base=0;NN.conv=(a,b,c,H,W,IC,OC,k)=>nnConvJS(mem,a,b,c,H,W,IC,OC,k);NN.bnrelu=(a,b,c,d,HW,C)=>nnBnJS(mem,a,b,c,d,HW,C);NN.wasm=false}
+  nnHalf(u16,mem.subarray(base,base+nW));
+  // 權重在記憶體裡的位置（順序與匯出檔一致）
+  let p=base;const take=n=>{const q=p;p+=n;return q},C=A.C,o={blocks:[]};
+  o.conv1=take(A.k1*A.k1*22*C);o.ginput=take(19*C);
+  for(const kind of A.kinds){const b={kind,bn1a:take(C),bn1b:take(C)};
+    if(kind===0)b.c1=take(9*C*C);else{b.c1a=take(9*C*A.reg);b.c1b=take(9*C*A.gp);b.ga=take(A.gp);b.gb=take(A.gp);b.c1r=take(3*A.gp*A.reg)}
+    const mid=kind===0?C:A.reg;b.mid=mid;b.bn2a=take(mid);b.bn2b=take(mid);b.c2=take(9*mid*C);o.blocks.push(b)}
+  o.ta=take(C);o.tb=take(C);o.p1=take(C*32);o.g1=take(C*32);o.g1a=take(32);o.g1b=take(32);o.g2=take(96*32);o.p1a=take(32);o.p1b=take(32);o.p2=take(32);o.ppass=take(96);
+  o.v1=take(C*32);o.v1a=take(32);o.v1b=take(32);o.v2=take(96*80);o.v2b=take(80);o.v3=take(240);o.v3b=take(3);o.sv3=take(320);o.sv3b=take(4);o.own=take(32);
+  if(p-base!==A.n)throw new Error('weights layout mismatch');
+  NN.P={in:take(HWmax*22),x:take(bufF),a:take(bufF),r:take(bufF),t:take(bufF),g:take(bufF)};NN.mem=mem;NN.off=o;NN.arch=A;NN.ready=true}
+function nnPool(m,p,HW,C,n,value){const out=new Float32Array(3*C),d=Math.sqrt(HW)-14;
+  for(let c=0;c<C;c++){let s=0,mx=-1e30;for(let i=0;i<HW;i++){const v=m[p+i*C+c];s+=v;if(v>mx)mx=v}const mean=s/HW;out[c]=mean;out[C+c]=mean*d*.1;out[2*C+c]=value?mean*(d*d*.01-.1):mx}
+  return out}
+function nnMat(m,vec,wp,IC,OC){const out=new Float32Array(OC);for(let ic=0;ic<IC;ic++){const v=vec[ic];if(v===0)continue;for(let oc=0;oc<OC;oc++)out[oc]+=v*m[wp+ic*OC+oc]}return out}
+// sp: Float32Array(n*n*22)（HWC），gl: Float32Array(19)。回傳 {pol[n*n], pass, val[3], own[n*n]}（都是「輪到下的一方」的視角）
+function nnForward(sp,gl,n){const m=NN.mem,o=NN.off,P=NN.P,A=NN.arch,C=A.C,HW=n*n;
+  m.set(sp,P.in);NN.conv(P.in,o.conv1,P.x,n,n,22,C,A.k1);
+  const g0=nnMat(m,gl,o.ginput,19,C);for(let i=0;i<HW;i++)for(let c=0;c<C;c++)m[P.x+i*C+c]+=g0[c];
+  for(const b of o.blocks){NN.bnrelu(P.x,b.bn1a,b.bn1b,P.a,HW,C);
+    if(b.kind===0)NN.conv(P.a,b.c1,P.r,n,n,C,C,3);
+    else{NN.conv(P.a,b.c1a,P.r,n,n,C,A.reg,3);NN.conv(P.a,b.c1b,P.g,n,n,C,A.gp,3);NN.bnrelu(P.g,b.ga,b.gb,P.t,HW,A.gp);
+      const bias=nnMat(m,nnPool(m,P.t,HW,A.gp,n,false),b.c1r,3*A.gp,A.reg);for(let i=0;i<HW;i++)for(let c=0;c<A.reg;c++)m[P.r+i*A.reg+c]+=bias[c]}
+    NN.bnrelu(P.r,b.bn2a,b.bn2b,P.a,HW,b.mid);NN.conv(P.a,b.c2,P.r,n,n,b.mid,C,3);
+    for(let i=0,e=HW*C;i<e;i++)m[P.x+i]+=m[P.r+i]}
+  NN.bnrelu(P.x,o.ta,o.tb,P.a,HW,C);
+  NN.conv(P.a,o.p1,P.r,n,n,C,32,1);NN.conv(P.a,o.g1,P.g,n,n,C,32,1);NN.bnrelu(P.g,o.g1a,o.g1b,P.t,HW,32);
+  const pg=nnPool(m,P.t,HW,32,n,false),pb=nnMat(m,pg,o.g2,96,32);for(let i=0;i<HW;i++)for(let c=0;c<32;c++)m[P.r+i*32+c]+=pb[c];
+  NN.bnrelu(P.r,o.p1a,o.p1b,P.t,HW,32);NN.conv(P.t,o.p2,P.g,n,n,32,1,1);
+  const pol=Float32Array.from(m.subarray(P.g,P.g+HW)),pass=nnMat(m,pg,o.ppass,96,1)[0];
+  NN.conv(P.a,o.v1,P.r,n,n,C,32,1);NN.bnrelu(P.r,o.v1a,o.v1b,P.t,HW,32);
+  const v2=nnMat(m,nnPool(m,P.t,HW,32,n,true),o.v2,96,80);for(let i=0;i<80;i++){const v=v2[i]+m[o.v2b+i];v2[i]=v>0?v:0}
+  const val=nnMat(m,v2,o.v3,80,3);for(let i=0;i<3;i++)val[i]+=m[o.v3b+i];
+  NN.conv(P.t,o.own,P.g,n,n,32,1,1);const own=Float32Array.from(m.subarray(P.g,P.g+HW));
+  return{pol,pass,val,own}}
+// 棋盤特徵：22 個平面 + 19 個全域值。hist: [{c,i,before,after}]，s: 目前盤面，c: 輪到誰
+function nnLadder(s,mark,work,opp){const n=s.n,seen=new Set();
+  for(let i=0;i<s.g.length;i++){if(!s.g[i]||seen.has(i))continue;const g=group(s,i);g.stones.forEach(z=>seen.add(z));const L=g.libs.length;if(L!==1&&L!==2)continue;
+    const def=s.g[i],att=3-def;let lad=false;const wm=[];
+    if(L===1)lad=kills(s,i,att,def,40,{n:56000});
+    else for(const l of g.libs){const t=move(s,l,att);if(typeof t!=='string'&&kills(t,i,att,def,40,{n:57000})){lad=true;wm.push(l)}}
+    if(lad){for(const z of g.stones)mark(z);if(work&&def===opp&&L>1)for(const l of wm)work(l)}}}
+function nnFeatures(s,c,hist){const n=s.n,HW=n*n,sp=new Float32Array(HW*22),gl=new Float32Array(19),o=3-c,seen=new Set();
+  for(let i=0;i<HW;i++){sp[i*22]=1;const v=s.g[i];if(!v)continue;sp[i*22+(v===c?1:2)]=1}
+  for(let i=0;i<HW;i++){if(!s.g[i]||seen.has(i))continue;const g=group(s,i),L=g.libs.length;for(const z of g.stones){seen.add(z);if(L>=1&&L<=3)sp[z*22+2+L]=1}}
+  if(s.ko>=0)sp[s.ko*22+6]=1;
+  const own=territory(s);for(let i=0;i<HW;i++){const v=s.g[i]||own[i];if(v===c)sp[i*22+18]=1;else if(v===o)sp[i*22+19]=1}
+  const last=hist[hist.length-1],endPass=!!(last&&last.i<0&&last.c===o);   // 對手剛虛手：比照官方「保守虛手」，不給歷史、也不告訴網路虛手會結束
+  let inc=0;if(!endPass)for(let k=1;k<=5;k++){const m=hist[hist.length-k];if(!m||m.c!==(k%2?o:c))break;inc=k;if(m.i<0)gl[k-1]=1;else sp[m.i*22+8+k]=1}
+  nnLadder(s,z=>sp[z*22+14]=1,z=>sp[z*22+17]=1,o);
+  const p1=inc<1?s:hist[hist.length-1].before,p2=inc<2?p1:hist[hist.length-2].before;
+  nnLadder(p1,z=>sp[z*22+15]=1,null,o);nnLadder(p2,z=>sp[z*22+16]=1,null,o);
+  return{sp,gl}}
+function nnEval(s,c,hist){const f=nnFeatures(s,c,hist),r=nnForward(f.sp,f.gl,s.n),n=s.n,HW=n*n,legal=[];let mx=r.pass;
+  for(let i=0;i<HW;i++){const ok=s.g[i]===E&&typeof move(s,i,c)!=='string';legal.push(ok);if(ok&&r.pol[i]>mx)mx=r.pol[i]}
+  const pr=new Float32Array(HW+1);let sum=0;for(let i=0;i<HW;i++){if(legal[i]){pr[i]=Math.exp(r.pol[i]-mx);sum+=pr[i]}}pr[HW]=Math.exp(r.pass-mx);sum+=pr[HW];for(let i=0;i<=HW;i++)pr[i]/=sum;
+  const m=Math.max(r.val[0],r.val[1],r.val[2]),e=[Math.exp(r.val[0]-m),Math.exp(r.val[1]-m),Math.exp(r.val[2]-m)],win=e[0]/(e[0]+e[1]+e[2]);
+  return{pr,win,own:r.own.map(v=>Math.tanh(v)),legal}}
+// 神經網路角色選點：T 是取樣溫度（越高越亂）、cut 是候選門檻、K 是多看幾手再比較
+function nnCands(s,c,e){const n=s.n,HW=n*n,b=mcFrom(s),out=[];let maxp=0;
+  for(let i=0;i<HW;i++){if(!e.legal[i]||mcEye(b,PTS[i],c))continue;out.push(i);if(e.pr[i]>maxp)maxp=e.pr[i]}
+  return{list:out,maxp}}
+function nnScore(e,s,c){const own=[];let bs=0,ws=0;for(let i=0;i<e.own.length;i++){const v=e.own[i],o=v>.15?c:v<-.15?3-c:0;own.push(o);if(o===B)bs++;else if(o===W)ws++}return{own,b:bs,w:ws}}
+function nnSample(e,cands,cfg){const T=cfg.T,lim=cands.maxp*(cfg.cut||.01);let sum=0;const ws=[];
+  for(const i of cands.list){const w=e.pr[i]>=lim?Math.pow(e.pr[i],1/T):0;ws.push(w);sum+=w}
+  let r=Math.random()*sum;for(let k=0;k<ws.length;k++){r-=ws[k];if(r<=0)return cands.list[k]}return cands.list[0]}
+
+const LESSONS=[
+{t:'棋盤和棋子',d:'棋子下在交叉點，黑棋先下',steps:[
+ {say:'圍棋的棋盤上有很多線。棋子要下在線和線交叉的點上，不是下在格子裡。請你點一個交叉點，放下第一顆黑子。',board:['.....','.....','.....','.....','.....'],task:{type:'place',k:1},ok:'很好！黑子穩穩站在交叉點上。'},
+ {say:'下棋要輪流：黑棋下一顆，白棋下一顆。請你幫黑棋和白棋輪流各下兩顆。',board:['.....','.....','.....','.....','.....'],task:{type:'place',k:4,alt:true},ok:'黑、白、黑、白，輪流下就對了。下好的棋子不能再移動。'},
+ {say:'考考你：一盤棋開始的時候，誰先下？',board:['.....','.....','.....','.....','.....'],task:{type:'choice',opts:['黑棋','白棋'],ans:0},ok:'答對了，黑棋先下。',no:'再想想，剛才第一顆放的是什麼顏色？'}]},
+{t:'棋子的氣',d:'旁邊的空點是棋子的呼吸',steps:[
+ {say:'棋子上、下、左、右直線連出去的空點，叫做「氣」。氣就像棋子的呼吸。請把這顆黑子的氣全部點出來。',board:['.....','.....','..X..','.....','.....'],task:{type:'libs',at:[2,2]},ok:'中間的棋子有 4 口氣。'},
+ {say:'這顆黑子站在棋盤的邊上。它有幾口氣？點點看。',board:['..X..','.....','.....','.....','.....'],task:{type:'libs',at:[2,0]},ok:'邊上的棋子只有 3 口氣。'},
+ {say:'這顆黑子躲在角落。它的氣在哪裡？',board:['X....','.....','.....','.....','.....'],task:{type:'libs',at:[0,0]},ok:'角落只有 2 口氣，最容易被包圍。'},
+ {say:'白子站到黑子旁邊，擋住了一口氣。黑子還剩下哪些氣？',board:['.....','.....','..XO.','.....','.....'],task:{type:'libs',at:[2,2]},ok:'被擋住一口，只剩 3 口氣。'},
+ {say:'那麼，斜角的空點算不算氣？',board:['.....','.....','..X..','.....','.....'],mark:[[1,1],[3,1],[1,3],[3,3]],task:{type:'choice',opts:['算','不算'],ans:1},ok:'對，斜的不算。只有直線相連的空點才是氣。',no:'氣只算上、下、左、右，再選一次。'}]},
+{t:'吃子',d:'把氣全部堵住，就能吃掉',steps:[
+ {say:'把對方棋子的氣全部堵住，就能把它吃掉，從棋盤上拿走。這顆白子只剩一口氣，請下一顆黑子吃掉它。',board:['.....','..X..','.XOX.','.....','.....'],task:{type:'capture'},ok:'吃掉了！被吃的棋子要拿出棋盤。'},
+ {say:'白子靠在邊上，氣比較少。找到它最後一口氣，吃掉它。',board:['.XOX.','.....','.....','.....','.....'],task:{type:'capture'},ok:'邊上的棋子，三顆黑子就能吃掉。'},
+ {say:'角落的白子只有兩口氣，已經被堵住一口。',board:['OX...','.....','.....','.....','.....'],task:{type:'capture'},ok:'角落的棋子，兩顆黑子就能吃掉。'},
+ {say:'棋盤上有兩顆白子。哪一顆只剩一口氣？把它吃掉。',board:['.X...','XOX..','.....','...O.','.....'],task:{type:'capture'},ok:'你找到了只剩一口氣的那一顆。'}]},
+{t:'手牽手',d:'連在一起的棋子，氣一起算',steps:[
+ {say:'同顏色的棋子直線相連，就像手牽手，變成一家人，氣要一起算。請點出這兩顆黑子全部的氣。',board:['.....','.....','.XX..','.....','.....'],task:{type:'libs',at:[1,2]},ok:'兩顆手牽手，一共有 6 口氣，比一顆多。'},
+ {say:'這兩顆黑子有沒有連在一起？',board:['.....','.X...','..X..','.....','.....'],task:{type:'choice',opts:['有','沒有'],ans:1},ok:'沒有。斜斜的不算連，要直線相鄰才算。',no:'它們是斜的，不是直線相鄰。'},
+ {say:'連在一起的白子，也會一起被吃掉。這兩顆白子只剩一口氣了。',board:['.....','.XX..','XOO..','.XX..','.....'],task:{type:'capture'},ok:'一次吃掉兩顆！'},
+ {say:'三顆白子手牽手躲在角落。找到最後一口氣。',board:['OOX..','OX...','.....','.....','.....'],task:{type:'capture'},ok:'三顆一起吃掉了。'}]},
+{t:'叫吃和逃跑',d:'只剩一口氣時，快點逃',steps:[
+ {say:'棋子只剩一口氣的時候，叫做被「叫吃」，再不逃就會被吃掉。黑子被叫吃了！請幫它往有氣的方向長出去。',board:['.....','..O..','.OXO.','.....','.....'],task:{type:'escape',at:[2,2]},ok:'逃出來了。兩顆連在一起，氣變多了。'},
+ {say:'現在換你叫吃白子：下一顆黑子，讓白子只剩一口氣。',board:['.....','..X..','.XO..','.....','.....'],task:{type:'atari',at:[2,2]},ok:'叫吃！白子只剩一口氣了。'},
+ {say:'黑子又被叫吃了。這次有兩個辦法：長出去逃跑，或是把叫吃你的白子吃掉。',board:['.....','.XOX.','.OXO.','.....','.....'],task:{type:'escape',at:[2,2]},ok:'安全了！逃跑和吃掉對方，都是好辦法。'}]},
+{t:'不能下的地方',d:'沒有氣的點是禁著點',steps:[
+ {say:'三角形的點四面都是白子，黑棋下進去一口氣都沒有。黑棋可以下這裡嗎？',board:['.....','..O..','.O.O.','..O..','.....'],mark:[[2,2]],task:{type:'choice',opts:['可以','不可以'],ans:1},ok:'不可以。沒有氣的地方不能下，這叫做「禁著點」。',no:'下進去沒有氣，馬上就沒辦法呼吸了。'},
+ {say:'但是有例外！如果下進去能把對方吃掉，就可以下。請吃掉角落的兩顆白子。',board:['.OX..','OX...','X....','.....','.....'],task:{type:'capture'},ok:'吃掉白子以後，黑子就有氣了，所以這一手可以下。'}]},
+{t:'兩隻眼',d:'有兩隻眼的棋吃不掉',steps:[
+ {say:'黑棋在下面圍出兩個小空點，叫做「眼」。白棋下進任何一隻眼都沒有氣。白棋吃得掉這塊黑棋嗎？',board:['.....','.....','OOOOO','XXXXX','.X.XX'],task:{type:'choice',opts:['吃得掉','吃不掉'],ans:1},ok:'吃不掉。有兩隻眼的棋是「活棋」，永遠不會被吃。',no:'兩隻眼都是白棋的禁著點，白棋下不進去。'},
+ {say:'這塊黑棋只有一隻眼。現在你來當白棋，下進眼裡，把黑棋全部吃掉！',board:['.....','.....','OOOOO','XXXXX','.XXXX'],task:{type:'capture',color:W},ok:'全部吃掉了。只有一隻眼不夠，要兩隻眼才能活。'},
+ {say:'黑棋裡面有三個空點連成一排。請下一顆黑子，把它變成兩隻眼。',board:['.......','.......','.......','OOOOOOO','OXXXXXO','OX...XO','OXXXXXO'],task:{type:'point',pts:[[3,5]]},ok:'下在正中間，一隻大眼變成兩隻眼，活了！',no:'這樣白棋下在正中間，你就只剩一隻眼了。試試正中間。'}]},
+{t:'誰贏了',d:'地盤大的人獲勝',steps:[
+ {say:'圍棋比的是誰圍的地盤大。被自己棋子圍起來的空點，就是你的地盤。數數看，黑棋圍了幾個空點？',board:['..XO.','..XO.','..XO.','..XO.','..XO.'],task:{type:'count',color:B,opts:[8,10,12]},ok:'黑棋圍了 10 個空點，圍棋叫做 10 目。',no:'一格一格數左邊的空點，再試一次。'},
+ {say:'那白棋圍了幾個空點？',board:['..XO.','..XO.','..XO.','..XO.','..XO.'],task:{type:'count',color:W,opts:[3,5,7]},ok:'白棋圍了 5 目。',no:'數數右邊那一排空點。'},
+ {say:'黑棋 10 目，白棋 5 目。誰贏了？',board:['..XO.','..XO.','..XO.','..XO.','..XO.'],task:{type:'choice',opts:['黑棋','白棋'],ans:0},ok:'黑棋贏。你已經學會圍棋的基本規則，可以去闖關了！',no:'地盤比較大的人獲勝。'}]}
+];
+// 技巧題庫：闖關的每一關會依序抽一題（並翻轉、旋轉）
+const POOL=[
+ {tag:'吃子',say:'黑棋下一手，吃掉白子。',board:['.....','..X..','.XOX.','.....','.....'],task:{type:'capture'}},
+ {tag:'吃子',say:'白子在邊上。黑棋下一手吃掉它。',board:['..XOX','.....','.....','.....','.....'],task:{type:'capture'}},
+ {tag:'吃子',say:'兩顆白子手牽手。找到最後一口氣。',board:['.....','.XX..','XOOX.','.X...','.....'],task:{type:'capture'}},
+ {tag:'吃子',say:'角落的兩顆白子，還剩哪一口氣？',board:['OX...','O....','X....','.....','.....'],task:{type:'capture'}},
+ {tag:'吃子',say:'有兩顆白子，只有一顆能馬上吃掉。',board:['.......','.XO....','.......','....X..','...XOX.','.......','.......'],task:{type:'capture'}},
+ {tag:'吃子',say:'三顆白子排在邊上。',board:['.......','.......','.......','.......','.......','..XXX..','.XOOO..'],task:{type:'capture'}},
+ {tag:'吃子',say:'白子彎成 L 形，最後一口氣藏在轉角。',board:['.......','.......','...XX..','..XOOX.','....OX.','....X..','.......'],task:{type:'capture'}},
+ {tag:'逃跑',say:'黑子被叫吃了，幫它逃跑。',board:['.......','.......','.......','..OXO..','...O...','.......','.......'],task:{type:'escape',at:[3,3]}},
+ {tag:'吃子',say:'白子貼在邊上。黑棋下一手吃掉它們。',board:['.......','.......','X......','OX.....','OX.....','.......','.......'],task:{type:'capture'}},
+ {tag:'吃子',say:'這個點看起來沒有氣，但是下進去能吃子。',board:['.......','...X...','..XOX..','..O.O..','...O...','.......','.......'],task:{type:'capture'}},
+ {tag:'逃跑',say:'黑子被叫吃了。逃跑，或是吃掉叫吃你的白子。',board:['.......','.......','.......','..OXO..','..XOX..','.......','.......'],task:{type:'escape',at:[3,3]}},
+ {tag:'吃子',say:'厲害的一手：一次吃掉兩顆白子。',board:['.......','.......','..X.X..','.XO.OX.','..X.X..','.......','.......'],task:{type:'capture',min:2}},
+ {tag:'雙叫吃',say:'雙叫吃：下一手棋，同時叫吃兩顆白子，白棋只能救一邊。',board:['.......','...X...','..XO...','.XO....','.......','.......','.......'],task:{type:'double'},ok:'兩顆白子都只剩一口氣，白棋救不完！',no:'要讓兩顆白子同時只剩一口氣，而且自己不能被叫吃。'},
+ {tag:'雙叫吃',say:'在邊上也能雙叫吃。小心，不要下在自己只剩一口氣的地方。',board:['.XO....','...OX..','...X...','.......','.......','.......','.......'],task:{type:'double'},ok:'雙叫吃成功！',no:'要讓兩顆白子同時只剩一口氣，而且自己不能被叫吃。'},
+ {tag:'雙叫吃',say:'兩塊白棋中間有一個共同的空點。',board:['.......','.......','.XOXX..','.XO.OX.','..XXOX.','.......','.......'],task:{type:'double'},ok:'一手棋叫吃兩塊，漂亮！',no:'找兩塊白棋共用的那一口氣。'},
+ {tag:'往邊上趕',say:'叫吃的方向很重要。要把白子往邊上趕，它才逃不掉。',board:['.......','.......','.......','.......','...X...','..XO...','.......'],task:{type:'kill',at:[3,5],d:10},ok:'白子被趕到邊上，氣越來越少，逃不掉了。',no:'這樣叫吃，白子會往寬的地方逃走。換一邊試試。'},
+ {tag:'征子',say:'征子：一路叫吃，把白子像爬樓梯一樣趕到邊上。第一手要從哪邊叫吃？',board:['.........','.........','...X.....','..XO.....','..X......','.........','.........','.........','.........'],task:{type:'point',pts:[[4,3]]},ok:'對！白子每逃一步都只剩兩口氣，你再叫吃，最後在邊上全部吃掉。',no:'從這邊下，白子逃出去就有三口氣，追不到了。'},
+ {tag:'征子',say:'征子的路上，多了一顆三角形的白子在接應。黑棋還能用征子吃掉白子嗎？',board:['.........','.........','...X.....','..XO.....','..X......','.........','......O..','.........','.........'],mark:[[6,6]],task:{type:'choice',opts:['可以','不行'],ans:1},ok:'不行。白子逃到同伴旁邊就連起來了。征子之前，要先看路上有沒有對方的棋子。',no:'白子一路逃，會碰到那顆接應的白子。'},
+ {tag:'門吃',say:'門吃：不用叫吃，先下一手把門關上，白子往哪邊都逃不掉。',board:['.......','.......','...XX..','..XO...','..X....','.....O.','.......'],task:{type:'kill',at:[3,3],d:10},ok:'門關上了！白子往哪邊逃都會被擋住。',no:'這樣白子逃得掉。試試斜對角，把出口罩住。'},
+ {tag:'撲',say:'撲：故意送一顆棋子進去給對方吃，吃完以後對方反而沒氣。請撲進白棋的眼裡。',board:['.......','.......','.......','.......','..XXXXX','.XOOOOX','.XO..OX'],task:{type:'point',pts:[[3,6],[4,6]],chk:[2,6]},ok:'白棋吃掉你一顆以後只剩一口氣，再下一手就全部吃掉。',no:'要下進白棋圍住的空點裡。'},
+ {tag:'撲',say:'角落的白棋圍了兩個空點。用「撲」把它吃掉。',board:['.......','.......','.......','.......','XXX....','OOOX...','..OX...'],task:{type:'point',pts:[[0,6],[1,6]],chk:[2,6]},ok:'撲進去，白棋的眼就破了。',no:'要下進白棋圍住的空點裡。'},
+ {tag:'連接',say:'白棋想從中間把你的兩顆黑子切斷。請把它們連起來。',board:['.......','.......','...O...','..X.X..','...O...','.......','.......'],task:{type:'connect',a:[2,3],b:[4,3]},ok:'連起來了，變成一家人就不怕被切斷。',no:'這樣兩顆黑子還是分開的。'},
+ {tag:'連接',say:'兩顆黑子是斜的，還沒連上。白子正盯著斷點，快把它補起來。',board:['.......','.......','..XO...','...X...','.......','.......','.......'],task:{type:'connect',a:[2,2],b:[3,3]},ok:'斷點補好了。',no:'要下在能把兩顆黑子直線連起來的點。'},
+ {tag:'切斷',say:'兩顆白子是斜的，中間有斷點。下在哪裡可以把它們切開？',board:['.......','.......','..O....','..XO...','.......','.......','.......'],task:{type:'point',pts:[[3,2]]},ok:'切斷了！白棋變成兩塊，各自都變弱了。',no:'找兩顆白子都碰得到的那個空點。'},
+ {tag:'死活',say:'點眼：白棋裡面有三個空點排成一排。下在哪裡，白棋就做不出兩隻眼？',board:['.......','.......','.......','.......','XXXXXXX','XOOOOOX','XO...OX'],task:{type:'point',pts:[[3,6]]},ok:'下在正中間，白棋只剩一隻眼，活不了。',no:'這樣白棋下在正中間就有兩隻眼了。'},
+ {tag:'死活',say:'角落的白棋有三個空點彎在一起。要點在哪裡？',board:['.......','.......','.......','XX.....','OOX....','.OOX...','..OX...'],task:{type:'point',pts:[[0,6]]},ok:'彎三的要點在轉彎的地方。',no:'找三個空點中間、轉彎的那一點。'},
+ {tag:'死活',say:'黑棋裡面有四個空點，排成「丁」字形。下在哪裡可以做出很多眼？',board:['.......','.......','.......','..OOO..','OOXXXOO','OXX.XXO','OX...XO'],task:{type:'point',pts:[[3,6]]},ok:'下在丁字的中心，一下子有三隻眼！',no:'如果白棋先下在丁字的中心，黑棋就死了。那裡才是要點。'},
+ {tag:'死活',say:'黑棋裡面是四個空點排成正方形。就算黑棋先下，能做出兩隻眼嗎？',board:['.......','.......','.......','OOOOO..','OXXXXO.','OX..XO.','OX..XO.'],task:{type:'choice',opts:['可以','不行'],ans:1},ok:'不行。正方形的四個空點叫「方四」，怎麼下都只有一隻眼。',no:'黑棋下一手，白棋就下在斜對面，黑棋還是只有一隻眼。'},
+ {tag:'死活',say:'黑棋裡面有四個空點排成一直線。白棋先下，吃得掉黑棋嗎？',board:['.......','.......','.......','.......','OOOOOOO','XXXXXXO','X....XO'],task:{type:'choice',opts:['吃得掉','吃不掉'],ans:1},ok:'吃不掉。「直四」中間有兩個要點，白棋下一個，黑棋下另一個，就有兩隻眼。',no:'白棋點一邊，黑棋就下另一邊。'},
+ {tag:'打劫',say:'黑棋剛剛吃掉了三角形位置的一顆白子。白棋可以馬上下回三角形，把黑子吃回來嗎？',board:['.......','..XO...','.X.XO..','..XO...','.......','.......','.......'],mark:[[2,2]],task:{type:'choice',opts:['可以','不可以'],ans:1},ok:'不可以。這叫「打劫」，要先下別的地方一手，才能吃回來。',no:'如果可以馬上吃回來，兩邊就會吃來吃去、永遠下不完。'},
+ {tag:'佈局',say:'「金角、銀邊、草肚皮」：開局先佔角落最划算。請在角落附近下第一手。',board:['.........','.........','.........','.........','.........','.........','.........','.........','.........'],task:{type:'point',pts:[[2,2],[3,2],[2,3],[3,3],[5,2],[6,2],[5,3],[6,3],[2,5],[3,5],[2,6],[3,6],[5,5],[6,5],[5,6],[6,6]]},ok:'角落有兩條邊幫忙，用最少的棋子就能圍到地盤。',no:'離角落近一點，在從邊邊數進來第三、第四條線的地方。'},
+ {tag:'佈局',say:'圍一樣大的地盤，在哪裡用的棋子最少？',board:['.........','.........','.........','.........','.........','.........','.........','.........','.........'],task:{type:'choice',opts:['角落','邊上','中間'],ans:0},ok:'角落最省，邊上第二，中間最費力，所以說「金角、銀邊、草肚皮」。',no:'想想哪裡有最多條棋盤的邊可以幫忙圍。'},
+ {tag:'往邊上趕',say:'白子在第二線。從哪一邊叫吃，才能把它趕到邊上吃掉？',board:['.......','.......','.......','.......','..X....','..OX...','.......'],task:{type:'kill',at:[2,5],d:10},ok:'往邊上趕，白子的氣只會越來越少。',no:'這樣叫吃，白子會逃向寬的地方。換一邊試試。'},
+ {tag:'對殺',say:'對殺：黑白兩塊棋互相包圍，各有兩口氣。黑棋先下，要從哪裡緊白棋的氣，才能搶先吃掉它？',board:['.XXXOOO..','..OOXX...','.........','.........','.........','.........','.........','.........','.........'],task:{type:'kill',at:[4,0],d:12},ok:'從外面緊氣，白棋逃不出去，黑棋快一步吃掉它。',no:'這樣白棋會逃出去，或是先吃掉你。想想從哪一邊緊氣，白棋就沒有路可逃。'},
+ {tag:'官子',say:'官子：棋快下完了，黑白的邊界還有一個缺口。黑棋下在哪裡，白棋就衝不進來？',board:['...XO..','...XO..','...XO..','....O..','...XO..','...XO..','...XO..'],task:{type:'point',pts:[[3,3]]},ok:'缺口補起來，地盤就守住了。收官就是把邊界一個一個封好。',no:'缺口還在，白棋下一手就會衝進你的地盤。'}
+];
+// 影片教學：[顏色, x, y, 字幕]
+const VIDEOS=[
+ {t:'氣和吃子',d:'把四口氣都堵住',board:['.......','.......','.......','.......','.......','.......','.......'],intro:'棋子的上下左右有空點，就是它的氣。',steps:[[B,3,3,'黑子下在中間，有四口氣。'],[W,4,3,'白子靠過來，擋住黑子一口氣。'],[B,4,2,'黑棋也去堵白子的氣。'],[W,1,1,'白棋下到別的地方去了。'],[B,4,4,'黑棋再堵一口。白子只剩一口氣，這叫「叫吃」。'],[W,1,5,'白棋沒有逃。'],[B,5,3,'最後一口氣也堵住，白子被吃掉了！']]},
+ {t:'叫吃和逃跑',d:'只剩一口氣，快長出去',board:['.......','.......','...O...','..OX...','.......','.......','.......'],intro:'黑子被白子包圍了兩邊。',steps:[[W,4,3,'白棋叫吃！黑子只剩下面一口氣。'],[B,3,4,'黑棋往下長一顆，手牽手，氣變成三口。'],[W,3,5,'白棋繼續追。'],[B,4,4,'黑棋再長，氣越來越多，安全了。']]},
+ {t:'雙叫吃',d:'一手棋叫吃兩邊',board:['.......','...X...','..XO...','.XO....','.......','.......','.......'],intro:'兩顆白子各自只有兩口氣，而且共用一個空點。',steps:[[B,3,3,'黑棋下在共用的空點，同時叫吃兩顆白子！'],[W,4,2,'白棋只能救一顆。'],[B,2,4,'另一顆就被黑棋吃掉了。']]},
+ {t:'征子',d:'像爬樓梯一樣追到邊上',board:['.........','.........','...X.....','..XO.....','..X......','.........','.........','.........','.........'],intro:'白子只有兩口氣。黑棋要從對的方向叫吃。',steps:[[B,4,3,'叫吃！'],[W,3,4,'白棋逃，可是逃完還是只有兩口氣。'],[B,3,5,'再叫吃。'],[W,4,4,'再逃。'],[B,5,4,'叫吃。'],[W,4,5,'逃。棋子排成樓梯的樣子。'],[B,4,6,'叫吃。'],[W,5,5,'逃。'],[B,6,5,'叫吃。'],[W,5,6,'逃。快到邊上了。'],[B,5,7,'叫吃。'],[W,6,6,'逃。'],[B,7,6,'叫吃。'],[W,6,7,'逃。'],[B,6,8,'叫吃。'],[W,7,7,'逃。'],[B,8,7,'叫吃。'],[W,7,8,'已經到邊上，沒有路了。'],[B,8,8,'全部吃掉！這就是征子。']]},
+ {t:'門吃',d:'先把門關上',board:['.......','.......','...XX..','..XO...','..X....','.....O.','.......'],intro:'這顆白子用征子吃不到，因為遠處有白子接應。',steps:[[B,4,4,'黑棋不叫吃，下在斜對角，把門關上。'],[W,4,3,'白棋想往旁邊逃。'],[B,5,3,'擋住，叫吃。'],[W,3,4,'往另一邊逃。'],[B,3,5,'還是被擋住，三顆一起吃掉！']]},
+ {t:'撲',d:'送一顆，吃一串',board:['.......','.......','.......','.......','..XXXXX','.XOOOOX','.XO..OX'],intro:'白棋圍了兩個空點，外面的氣都被黑棋堵住了。',steps:[[B,3,6,'黑棋故意送一顆進去，這叫「撲」。'],[W,4,6,'白棋把它吃掉。'],[B,3,6,'可是白棋吃完只剩一口氣。黑棋再下一次，全部吃掉！']]},
+ {t:'做眼活棋',d:'下在要點，做出兩隻眼',board:['.......','.......','.......','..OOO..','OOXXXOO','OXX.XXO','OX...XO'],intro:'黑棋被包圍了，裡面有四個空點排成丁字形。',steps:[[B,3,6,'黑棋下在丁字的中心。'],[W,3,2,'現在黑棋有三隻眼，白棋每一隻都下不進去，只好下別的地方。黑棋活了！']]}
+];
+// ===CORE-END===
+
+// ───────── 動物角色 ─────────
+const OL='stroke="#3a2f2a" stroke-width="2.5"';
+const EYES=(y,c)=>`<circle cx="23" cy="${y}" r="4" fill="${c||'#2a2320'}"/><circle cx="41" cy="${y}" r="4" fill="${c||'#2a2320'}"/><circle cx="24.4" cy="${y-1.4}" r="1.3" fill="#fff"/><circle cx="42.4" cy="${y-1.4}" r="1.3" fill="#fff"/>`;
+const ART={
+cat:`<path d="M10 28L11 5l16 11M54 28L53 5 37 16" fill="#2b2b33" ${OL} stroke-linejoin="round"/><circle cx="32" cy="37" r="24" fill="#2b2b33" ${OL}/><circle cx="23" cy="34" r="5.5" fill="#ffd84d"/><circle cx="41" cy="34" r="5.5" fill="#ffd84d"/><ellipse cx="23" cy="34" rx="2" ry="4.5" fill="#1d1d24"/><ellipse cx="41" cy="34" rx="2" ry="4.5" fill="#1d1d24"/><path d="M29.5 42h5l-2.5 3z" fill="#ff8fa3"/><path d="M12 42h8M52 42h-8M13 48l7-2M51 48l-7-2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
+chick:`<path d="M32 14q-8-9-1-11q4 4 1 11q9-8 8-1" fill="#f08a24" ${OL} stroke-linecap="round"/><circle cx="32" cy="37" r="24" fill="#ffd23f" ${OL}/>${EYES(32)}<circle cx="16" cy="40" r="4" fill="#ff9d6c"/><circle cx="48" cy="40" r="4" fill="#ff9d6c"/><path d="M26 40h12l-6 8z" fill="#f08a24" ${OL} stroke-linejoin="round"/>`,
+rabbit:`<ellipse cx="22" cy="15" rx="7" ry="13" fill="#fff" ${OL}/><ellipse cx="42" cy="15" rx="7" ry="13" fill="#fff" ${OL}/><ellipse cx="22" cy="16" rx="3" ry="8.5" fill="#ffb3c1"/><ellipse cx="42" cy="16" rx="3" ry="8.5" fill="#ffb3c1"/><circle cx="32" cy="40" r="21" fill="#fff" ${OL}/>${EYES(38)}<circle cx="18" cy="45" r="3.5" fill="#ffc9d4"/><circle cx="46" cy="45" r="3.5" fill="#ffc9d4"/><path d="M30 43h4l-2 2.5z" fill="#ff8fa3"/><path d="M28 48q4 3 8 0" fill="none" stroke="#3a2f2a" stroke-width="2" stroke-linecap="round"/>`,
+squirrel:`<path d="M12 24L16 8l10 10M52 24L48 8 38 18" fill="#c9772f" ${OL} stroke-linejoin="round"/><circle cx="32" cy="37" r="24" fill="#c9772f" ${OL}/><ellipse cx="32" cy="45" rx="15" ry="12" fill="#f7e3c4"/>${EYES(33)}<ellipse cx="32" cy="41" rx="3" ry="2.2" fill="#3a2f2a"/><rect x="29.5" y="46" width="5" height="5" rx="1" fill="#fff" stroke="#3a2f2a" stroke-width="1.5"/>`,
+frog:`<circle cx="19" cy="19" r="10" fill="#58b947" ${OL}/><circle cx="45" cy="19" r="10" fill="#58b947" ${OL}/><ellipse cx="32" cy="39" rx="27" ry="21" fill="#58b947" ${OL}/><circle cx="19" cy="19" r="6" fill="#fff"/><circle cx="45" cy="19" r="6" fill="#fff"/><circle cx="19" cy="19" r="3" fill="#2a2320"/><circle cx="45" cy="19" r="3" fill="#2a2320"/><path d="M15 42q17 13 34 0" fill="none" stroke="#3a2f2a" stroke-width="2.5" stroke-linecap="round"/><circle cx="13" cy="38" r="3.5" fill="#ffb09a"/><circle cx="51" cy="38" r="3.5" fill="#ffb09a"/>`,
+penguin:`<circle cx="32" cy="35" r="26" fill="#2d3a5c" ${OL}/><path d="M32 22c-9-8-20 0-17 14c2 12 10 20 17 20s15-8 17-20c3-14-8-22-17-14z" fill="#fff"/>${EYES(34)}<path d="M26 41h12l-6 7z" fill="#f5a623" ${OL} stroke-linejoin="round"/><circle cx="17" cy="43" r="3.5" fill="#ffc9d4"/><circle cx="47" cy="43" r="3.5" fill="#ffc9d4"/>`,
+fox:`<path d="M9 30L10 4l18 14M55 30L54 4 36 18" fill="#f07f2e" ${OL} stroke-linejoin="round"/><path d="M12 12l-1-6 6 5zM52 12l1-6-6 5z" fill="#3a2f2a"/><circle cx="32" cy="37" r="24" fill="#f07f2e" ${OL}/><path d="M9.5 42q10 4 22.5-6q12.500 10 22.500 6q-4 18-22.500 18.500q-18.500-.5-22.500-18.500z" fill="#fff"/>${EYES(32)}<ellipse cx="32" cy="44" rx="3.2" ry="2.4" fill="#2a2320"/><path d="M27 50q5 3 10 0" fill="none" stroke="#3a2f2a" stroke-width="2" stroke-linecap="round"/>`,
+panda:`<circle cx="13" cy="16" r="9" fill="#2a2320"/><circle cx="51" cy="16" r="9" fill="#2a2320"/><circle cx="32" cy="37" r="24" fill="#fff" ${OL}/><ellipse cx="22" cy="35" rx="6.5" ry="8" fill="#2a2320" transform="rotate(18 22 35)"/><ellipse cx="42" cy="35" rx="6.5" ry="8" fill="#2a2320" transform="rotate(-18 42 35)"/><circle cx="23" cy="34" r="2.4" fill="#fff"/><circle cx="41" cy="34" r="2.4" fill="#fff"/><ellipse cx="32" cy="45" rx="3.2" ry="2.3" fill="#2a2320"/><path d="M27 50q5 3 10 0" fill="none" stroke="#3a2f2a" stroke-width="2" stroke-linecap="round"/>`,
+tiger:`<circle cx="13" cy="17" r="8" fill="#f5a623" ${OL}/><circle cx="51" cy="17" r="8" fill="#f5a623" ${OL}/><circle cx="32" cy="37" r="24" fill="#f5a623" ${OL}/><path d="M32 14v9M25 15l2 7M39 15l-2 7M9 34h7M9 41h6M55 34h-7M55 41h-6" stroke="#2a2320" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="32" cy="47" rx="12" ry="9" fill="#fff"/>${EYES(33)}<path d="M29 43h6l-3 3.500z" fill="#e4572e"/><path d="M32 46.500v3M27 52q5 2 10 0" fill="none" stroke="#3a2f2a" stroke-width="2" stroke-linecap="round"/>`,
+owl:`<path d="M11 24L13 6l13 9M53 24L51 6 38 15" fill="#9a6b47" ${OL} stroke-linejoin="round"/><circle cx="32" cy="37" r="24" fill="#9a6b47" ${OL}/><ellipse cx="32" cy="40" rx="18" ry="16" fill="#f3dfc1"/><circle cx="22" cy="34" r="9" fill="#fff" stroke="#1f6b52" stroke-width="3"/><circle cx="42" cy="34" r="9" fill="#fff" stroke="#1f6b52" stroke-width="3"/><path d="M31 34h2" stroke="#1f6b52" stroke-width="3"/><circle cx="22" cy="34" r="3.6" fill="#2a2320"/><circle cx="42" cy="34" r="3.6" fill="#2a2320"/><path d="M28.500 44h7l-3.500 6z" fill="#ffd23f" ${OL} stroke-linejoin="round"/>`,
+dragon:`<path d="M17 20L11 3l12 9M47 20L53 3 41 12" fill="#ffd23f" ${OL} stroke-linejoin="round"/><circle cx="32" cy="35" r="24" fill="#1fa58a" ${OL}/><ellipse cx="32" cy="46" rx="16" ry="11" fill="#8fe0cb" ${OL}/><circle cx="27" cy="44" r="2" fill="#2a2320"/><circle cx="37" cy="44" r="2" fill="#2a2320"/>${EYES(30)}<path d="M17 23l9 3M47 23l-9 3" stroke="#3a2f2a" stroke-width="3" stroke-linecap="round"/><path d="M16 46q-9-2-10 6M48 46q9-2 10 6" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/><path d="M26 51q6 4 12 0" fill="none" stroke="#3a2f2a" stroke-width="2" stroke-linecap="round"/>`};
+function HUM(o){const sk=o.sk||'#ffdcb8',hc=o.h||'#2a2320',st=o.st||'short';let s='';
+  if(st==='long')s+=`<path d="M9 36q0-28 23-28t23 28v18q-5 6-11 6H20q-6 0-11-6z" fill="${hc}" ${OL}/>`;
+  if(st==='pig')s+=`<circle cx="9" cy="40" r="8" fill="${hc}" ${OL}/><circle cx="55" cy="40" r="8" fill="${hc}" ${OL}/>`;
+  if(st==='buns')s+=`<circle cx="15" cy="13" r="8" fill="${hc}" ${OL}/><circle cx="49" cy="13" r="8" fill="${hc}" ${OL}/>`;
+  if(st==='bun'||st==='top')s+=`<circle cx="32" cy="9" r="${st==='top'?6:8}" fill="${hc}" ${OL}/>`;
+  if(st==='pony')s+=`<path d="M50 20q14 4 10 26q-6-6-10-10z" fill="${hc}" ${OL} stroke-linejoin="round"/>`;
+  s+=`<circle cx="32" cy="37" r="22" fill="${sk}" ${OL}/>`;
+  if(st==='bald')s+=`<path d="M10.5 34q-3-8 3-14M53.5 34q3-8-3-14" fill="none" stroke="${hc}" stroke-width="5" stroke-linecap="round"/>`;
+  else if(st==='spiky')s+=`<path d="M11 33L13 16l6 7 3-11 6 9 4-11 4 11 6-9 3 11 6-7 2 17q-10-9-21-9t-21 9z" fill="${hc}" ${OL} stroke-linejoin="round"/>`;
+  else if(st==='cap')s+=`<path d="M10.5 31q1-20 21.5-20t21.5 20z" fill="${o.cap||'#3b7dd8'}" ${OL}/><path d="M32 31h30q-4-7-12-7" fill="${o.cap||'#3b7dd8'}" ${OL} stroke-linejoin="round"/>`;
+  else s+=`<path d="M10.3 34q0-23 21.7-23t21.7 23q-6-10-13-11q-3 5-9 5t-11-4q-6 2-10.4 10z" fill="${hc}"/>`;
+  if(o.band)s+=`<path d="M10.5 30q21.5-9 43 0" fill="none" stroke="${o.band}" stroke-width="5"/>`;
+  if(o.brow)s+=`<path d="M16 31q5-5 11-1M37 30q6-4 11 1" fill="none" stroke="${o.brow}" stroke-width="4" stroke-linecap="round"/>`;
+  s+=EYES(38)+`<circle cx="17" cy="45" r="3.5" fill="#ffb3a8"/><circle cx="47" cy="45" r="3.5" fill="#ffb3a8"/>`;
+  if(o.gl)s+=`<circle cx="23" cy="38" r="7.5" fill="none" stroke="#3a2f2a" stroke-width="2.5"/><circle cx="41" cy="38" r="7.5" fill="none" stroke="#3a2f2a" stroke-width="2.5"/><path d="M30.5 38h3" stroke="#3a2f2a" stroke-width="2.5"/>`;
+  if(o.beard)s+=`<path d="M17 46q15 8 30 0q${o.beard==='long'?'-2 20-15 22q-13-2-15-22':'-3 12-15 12q-12 0-15-12'}z" fill="#fff" ${OL} stroke-linejoin="round"/>`;
+  if(o.must)s+=`<path d="M22 47q5-4 10 0q5-4 10 0q-5 3-10 1q-5 2-10-1z" fill="${o.must}" stroke="#3a2f2a" stroke-width="1.5"/>`;
+  s+=`<path d="M27 ${o.beard?50:48}q5 4 10 0" fill="none" stroke="#3a2f2a" stroke-width="2.2" stroke-linecap="round"/>`;
+  if(o.flower)s+=`<circle cx="49" cy="20" r="6" fill="#ff7aa2" ${OL}/><circle cx="49" cy="20" r="2" fill="#ffd23f"/>`;
+  if(o.crown)s+=`<path d="M22 13l4-9 6 6 6-6 4 9z" fill="#ffd23f" ${OL} stroke-linejoin="round"/>`;
+  return s}
+const ROBO=(c,eye)=>`<path d="M32 12V4" stroke="#3a2f2a" stroke-width="3"/><circle cx="32" cy="4" r="3.5" fill="${eye}" ${OL}/><rect x="10" y="14" width="44" height="42" rx="10" fill="${c}" ${OL}/><rect x="16" y="24" width="32" height="15" rx="7" fill="#1d1d24"/><circle cx="24" cy="31.5" r="4" fill="${eye}"/><circle cx="40" cy="31.5" r="4" fill="${eye}"/><path d="M24 46h16" stroke="#3a2f2a" stroke-width="3" stroke-linecap="round"/><rect x="4" y="28" width="6" height="14" rx="3" fill="${c}" ${OL}/><rect x="54" y="28" width="6" height="14" rx="3" fill="${c}" ${OL}/>`;
+Object.assign(ART,{
+ p1:HUM({st:'pig',h:'#7a4a2a'}),p2:HUM({st:'cap',cap:'#3b7dd8'}),p3:HUM({flower:1}),p4:HUM({gl:1,h:'#4a3a2a'}),p5:ROBO('#ffd23f','#7fe0ff'),
+ p6:HUM({st:'pony',h:'#c9772f'}),p7:HUM({st:'spiky',h:'#2a2320'}),p8:HUM({st:'buns',h:'#3a2a4a'}),p9:ROBO('#6fb6e8','#ffe066'),p10:HUM({st:'bun',h:'#b8b8b8',gl:1,sk:'#f6d2b0'}),
+ p11:HUM({st:'long',h:'#3a2a20',gl:1}),p12:HUM({st:'bald',h:'#d8d8d8',must:'#fff',sk:'#f0c8a0'}),p13:HUM({st:'top',h:'#2a2320',band:'#e4572e'}),p14:HUM({st:'short',h:'#2a2320',band:'#1f6b52',brow:'#2a2320'}),p15:HUM({st:'long',h:'#1d1d24',brow:'#1d1d24'}),
+ p16:HUM({st:'short',h:'#4a3a2a',brow:'#4a3a2a',must:'#4a3a2a',sk:'#eec39a'}),p17:HUM({st:'pony',h:'#2a2320',brow:'#2a2320'}),p18:HUM({st:'top',h:'#f2f2f2',brow:'#fff',beard:'short',sk:'#f0c8a0'}),p19:ROBO('#3a3f4a','#ff5a4a'),p20:HUM({st:'long',h:'#fff',brow:'#fff',beard:'long',crown:1,sk:'#f6d2b0'})});
+const ANI=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${ART[k]}</svg>`;
+const OPP=[
+ {a:'chick',n:'啾啾',rank:'30 級',d:'小雞｜第 1–10 關｜9 路吃子棋',hi:'我是啾啾，才剛學棋，請多指教！'},
+ {a:'rabbit',n:'糰子',rank:'28 級',d:'白兔｜第 11–20 關｜9 路吃子棋',hi:'我是糰子。小心，我看到叫吃就會吃喔。'},
+ {a:'squirrel',n:'栗栗',rank:'26 級',d:'松鼠｜第 21–30 關｜9 路圍地棋',hi:'我是栗栗。我們來比誰圍的地盤大！'},
+ {a:'frog',n:'呱吉',rank:'24 級',d:'青蛙｜第 31–40 關｜9 路圍地棋',hi:'呱！我會跳進你的地盤搗蛋喔。'},
+ {a:'penguin',n:'波波',rank:'22 級',d:'企鵝｜第 41–50 關｜9 路圍地棋',hi:'我是波波。慢慢下，不要急。'},
+ {a:'fox',n:'小橘',rank:'20 級',d:'狐狸｜第 51–60 關｜9 路圍地棋',hi:'我是小橘。你的斷點，我都看到了。'},
+ {a:'panda',n:'圓圓',rank:'19 級',d:'貓熊｜第 61–70 關｜13 路圍地棋',hi:'我是圓圓。棋盤變大了，先佔角落吧。'},
+ {a:'tiger',n:'阿虎',rank:'18 級',d:'老虎｜第 71–80 關｜13 路圍地棋',hi:'吼！我是阿虎，我可不會讓你。'},
+ {a:'owl',n:'咕咕博士',rank:'17 級',d:'貓頭鷹｜第 81–90 關｜19 路圍地棋',hi:'我是咕咕博士。十九路的大棋盤，歡迎你。'},
+ {a:'dragon',n:'小青龍',rank:'16 級',d:'小龍｜第 91–100 關｜19 路圍地棋',hi:'我是小青龍，最後十關的守關者！'},
+ // 以下二十位用神經網路引擎，只下圍地棋；級位、段位是依設定強弱排的估計值
+ {a:'p1',n:'小安',rank:'15 級',d:'小女孩',hi:'我是小安，我們一起慢慢下！',nn:{T:1.6,cut:.002}},
+ {a:'p2',n:'阿哲',rank:'14 級',d:'小男孩',hi:'我是阿哲，下完要去打球喔。',nn:{T:1.5,cut:.002}},
+ {a:'p3',n:'米米',rank:'13 級',d:'小女孩',hi:'我是米米，我最喜歡圍大大的地盤。',nn:{T:1.4,cut:.003}},
+ {a:'p4',n:'小宇',rank:'12 級',d:'小男孩',hi:'我是小宇。等一下，讓我想一想。',nn:{T:1.3,cut:.003}},
+ {a:'p5',n:'豆豆',rank:'11 級',d:'機器人',hi:'嗶嗶，我是豆豆，開始運算。',nn:{T:1.2,cut:.004}},
+ {a:'p6',n:'柚子',rank:'10 級',d:'小女孩',hi:'我是柚子，我下棋很快喔。',nn:{T:1.1,cut:.005}},
+ {a:'p7',n:'阿丹',rank:'9 級',d:'小男孩',hi:'我是阿丹，我要吃掉你的棋！',nn:{T:1,cut:.005}},
+ {a:'p8',n:'小晴',rank:'8 級',d:'小女孩',hi:'我是小晴，請多指教。',nn:{T:.9,cut:.007}},
+ {a:'p9',n:'阿布',rank:'7 級',d:'機器人',hi:'我是阿布，資料庫裡有很多定石。',nn:{T:.8,cut:.01}},
+ {a:'p10',n:'秀英阿嬤',rank:'6 級',d:'阿嬤',hi:'阿嬤下棋下了三十年，來，坐。',nn:{T:.7,cut:.01}},
+ {a:'p11',n:'林老師',rank:'5 級',d:'老師',hi:'我是林老師，這盤當作上課。',nn:{T:.6,cut:.015}},
+ {a:'p12',n:'金水阿公',rank:'4 級',d:'阿公',hi:'少年仔，角落先佔起來。',nn:{T:.5,cut:.02}},
+ {a:'p13',n:'小師妹',rank:'3 級',d:'道場學生',hi:'師父說，下棋要先看自己的氣。',nn:{T:.42,cut:.02}},
+ {a:'p14',n:'大師兄',rank:'2 級',d:'道場學生',hi:'我是大師兄，手下不留情。',nn:{T:.34,cut:.03}},
+ {a:'p15',n:'小嵐',rank:'1 級',d:'院生',hi:'我是小嵐，目標是入段。',nn:{T:.26,cut:.03}},
+ {a:'p16',n:'陳教練',rank:'初段',d:'教練',hi:'我是陳教練，下完我幫你看哪裡可以更好。',nn:{T:.18,cut:.05}},
+ {a:'p17',n:'雲姊',rank:'二段',d:'棋手',hi:'我是雲姊，放輕鬆，好好下。',nn:{T:.1,cut:.08}},
+ {a:'p18',n:'白眉道長',rank:'三段',d:'老棋士',hi:'貧道在山上下了一輩子棋。請。',nn:{T:0}},
+ {a:'p19',n:'鐵心',rank:'五段',d:'機器人',hi:'我是鐵心。每一手我會多算幾步。',nn:{K:4}},
+ {a:'p20',n:'棋仙',rank:'七段',d:'傳說中的棋士',hi:'小朋友，能和老夫下完一盤，就很了不起了。',nn:{K:8}}];
+const ANIMALS=10;
+const LV_OPP=[0,1,2,3,4,5,6,7,8,9,10,12,14,16,18,20,22,24,27,29];
+function lvCfg(L){const T=(L-1)/5|0,k=(L-1)%5,opp=LV_OPP[T];
+  if(T===0)return{n:9,goal:k<3?1:3,ai:{h:0,nz:1-k*.15},opp};
+  if(T===1)return{n:9,goal:k<3?3:5,ai:{h:k<3?1:2,nz:1-k*.15},opp};
+  if(T<10)return{n:T<6?9:T<8?13:19,goal:0,ai:{P:Math.round([0,0,40,150,500,1500,300,1500,300,1500][T]*Math.pow(1.3,k))},opp};
+  return{n:T<14?9:T<17?13:19,goal:0,ai:{nn:OPP[opp].nn},opp}}
+const lvDesc=T=>{const c=lvCfg(T*5+1);return`第 ${T*5+1}–${T*5+5} 關｜${c.n} 路${c.goal?'吃子棋':'圍地棋'}`};
+const SYMS=[0,1,6,3,5];
+const lvPuzzle=L=>tfPuzzle(POOL[(L-1)%POOL.length],SYMS[((L-1)/POOL.length|0)%SYMS.length]);
+
+// ───────── 畫面共用 ─────────
+const NUM=['一','二','三','四','五','六','七','八','九','十','十一','十二'];
+const KEY='weiqi-classroom-v1',KEY2='weiqi-classroom-v2';
+const fresh=()=>({L:{},P:{},lv:0,all:false});
+let SAVE={cur:'小棋手',profiles:{}};
+try{const r=JSON.parse(localStorage.getItem(KEY2)||'null');if(r&&r.profiles)SAVE=r;
+  else{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.L&&o.P)SAVE.profiles[SAVE.cur]=Object.assign(fresh(),o)}}catch(e){}
+if(!SAVE.profiles[SAVE.cur])SAVE.profiles[SAVE.cur]=fresh();
+let store=SAVE.profiles[SAVE.cur];
+function save(){try{localStorage.setItem(KEY2,JSON.stringify(SAVE))}catch(e){}cloudPush()}
+// 雲端存檔：開啟的人有登入 Claude、而且有權限時，才會同步；否則只存在這台裝置
+const CLOUD={ref:null,ready:false,busy:false,dirty:false,last:'',state:'local'};
+const CLOUDTXT={local:'存檔在這台裝置（沒有登入 Claude，或這個帳號不能雲端存檔）',wait:'正在讀取雲端存檔…',ok:'雲端存檔已同步',fail:'雲端存不進去，先存在這台裝置',offline:'讀不到雲端，先存在這台裝置'};
+function cloudLabel(s){CLOUD.state=s;const e=document.getElementById('cloud');if(e)e.textContent=CLOUDTXT[s]}
+function mergeSave(b){for(const n of Object.keys(b.profiles||{})){const p=b.profiles[n],q=SAVE.profiles[n];if(!p||typeof p!=='object')continue;
+  if(!q){SAVE.profiles[n]=Object.assign(fresh(),{L:p.L||{},P:p.P||{},lv:+p.lv||0,all:!!p.all,mute:!!p.mute,bgm:p.bgm,daily:p.daily,pl:+p.pl||1,hc:p.hc||{},log:Array.isArray(p.log)?p.log.slice(-100):[]});continue}
+  Object.assign(q.L,p.L||{});Object.assign(q.P,p.P||{});q.lv=Math.max(q.lv||0,+p.lv||0);q.all=q.all||!!p.all;q.pl=Math.max(q.pl||1,+p.pl||1);
+  if(p.daily&&(!q.daily||String(p.daily.d)>String(q.daily.d)))q.daily=p.daily;
+  if(Array.isArray(p.log)){const seen=new Set((q.log||[]).map(e=>e.t));q.log=(q.log||[]).concat(p.log.filter(e=>e&&!seen.has(e.t))).sort((x,y)=>x.t-y.t).slice(-100)}}}
+function cloudPush(){if(!CLOUD.ready)return;if(CLOUD.busy){CLOUD.dirty=true;return}
+  const json=JSON.stringify({profiles:SAVE.profiles});if(json===CLOUD.last)return;CLOUD.busy=true;
+  CLOUD.ref.set({json,at:Date.now()}).then(()=>{CLOUD.last=json;cloudLabel('ok')},()=>cloudLabel('fail')).then(()=>{CLOUD.busy=false;if(CLOUD.dirty){CLOUD.dirty=false;cloudPush()}})}
+async function cloudInit(){try{if(!window.claude||!window.claude.use)return;cloudLabel('wait');
+  const t=setTimeout(()=>{if(CLOUD.state==='wait')cloudLabel('local')},10000);
+  const[user,db]=await Promise.all([window.claude.use('user'),window.claude.use('db')]);
+  if(!user||!db){clearTimeout(t);return cloudLabel('local')}
+  const id=await user.id();if(!id){clearTimeout(t);return cloudLabel('local')}
+  CLOUD.ref=db.doc('data/users/'+id+'/progress');const snap=await CLOUD.ref.get();clearTimeout(t);
+  if(snap.metadata&&snap.metadata.fromCache)return cloudLabel('offline');
+  if(snap.exists){try{mergeSave(JSON.parse(snap.data().json))}catch(e){}}
+  store=SAVE.profiles[SAVE.cur];CLOUD.ready=true;cloudLabel('ok');save();
+  if(!document.getElementById('v-home').hidden)renderHome()}catch(e){cloudLabel('local')}}
+function renameTo(name){name=String(name||'').trim().slice(0,8);if(!name||name===SAVE.cur||SAVE.profiles[name])return false;SAVE.profiles[name]=store;delete SAVE.profiles[SAVE.cur];SAVE.cur=name;save();renderHome();return true}
+function loginAs(name){name=String(name||'').trim().slice(0,8);if(!name)return;
+  if(!SAVE.profiles[name]){if(Object.keys(SAVE.profiles).length>=8)return;SAVE.profiles[name]=fresh()}
+  SAVE.cur=name;store=SAVE.profiles[name];save();sndLabel();bgmLabel();if(store.bgm===false)bgmStop();renderHome()}
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function stars(n){if(n<7)return[(n*n-1)/2];const h=n>=13?3:2,a=[h,n-1-h],m=(n-1)/2,r=[];for(const y of a)for(const x of a)r.push(x+y*n);r.push(m+m*n);if(n>=15)for(const v of a)r.push(v+m*n,m+v*n);return r}
+function boardSVG(s,o={}){const n=s.n,c=100,m=64,S=(n-1)*c+2*m,P=i=>[m+(i%n)*c,m+((i/n)|0)*c],K='#4a3418';
+  let h=`<svg class="board" viewBox="0 0 ${S} ${S}" data-n="${n}" role="img" aria-label="${n} 路棋盤"><rect x="5" y="5" width="${S-10}" height="${S-10}" rx="16" fill="#f3cd82" stroke="${K}" stroke-width="10"/>`;
+  for(let k=0;k<n;k++){const p=m+k*c;h+=`<path d="M${m} ${p}H${S-m}M${p} ${m}V${S-m}" stroke="${K}" stroke-width="${k===0||k===n-1?6:3}" stroke-linecap="square"/>`}
+  for(const i of stars(n)){const[x,y]=P(i);h+=`<circle cx="${x}" cy="${y}" r="10" fill="${K}"/>`}
+  for(const i of o.ghosts||[]){if(s.g[i])continue;const[x,y]=P(i);h+=`<circle cx="${x}" cy="${y}" r="42" fill="none" stroke="${K}" stroke-width="4" stroke-dasharray="7 9"/>`}
+  s.g.forEach((v,i)=>{if(!v)return;const[x,y]=P(i);
+    h+=v===B?`<circle cx="${x}" cy="${y}" r="45" fill="#1d1d24"/><ellipse cx="${x-15}" cy="${y-17}" rx="13" ry="8" fill="#fff" opacity=".28" transform="rotate(-30 ${x-15} ${y-17})"/>`:`<circle cx="${x}" cy="${y}" r="43.500" fill="#fff" stroke="#3a2f2a" stroke-width="4"/>`;
+    if(i===s.last&&o.last)h+=`<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#e4572e" stroke-width="8"/>`});
+  if(o.own)o.own.forEach((v,i)=>{if(!v||s.g[i]===v)return;const[x,y]=P(i);h+=`<rect x="${x-17}" y="${y-17}" width="34" height="34" rx="4" fill="${v===B?'#1d1d24':'#fff'}" stroke="#1d1d24" stroke-width="4"/>`});
+  for(const i of o.libs||[]){const[x,y]=P(i);h+=`<circle cx="${x}" cy="${y}" r="35" fill="#fff" stroke="#1f6b52" stroke-width="6"/><text x="${x}" y="${y+16}" text-anchor="middle" font-size="44" font-weight="700" fill="#1f6b52" font-family="'LXGW WenKai TC','BiauKai',serif">氣</text>`}
+  for(const i of o.hint||[]){const[x,y]=P(i);h+=`<circle cx="${x}" cy="${y}" r="40" fill="none" stroke="#e4572e" stroke-width="8" stroke-dasharray="13 10"/>`}
+  for(const i of o.tri||[]){const[x,y]=P(i);h+=`<path d="M${x} ${y-30}L${x+28} ${y+20}H${x-28}Z" fill="#ffd23f" stroke="#3a2f2a" stroke-width="5" stroke-linejoin="round"/>`}
+  if(o.wrong>=0){const[x,y]=P(o.wrong);h+=`<path d="M${x-24} ${y-24}L${x+24} ${y+24}M${x+24} ${y-24}L${x-24} ${y+24}" stroke="#e4572e" stroke-width="11" stroke-linecap="round"/>`}
+  return h+'</svg>'}
+function tapIndex(svg,ev){const n=+svg.dataset.n,S=(n-1)*100+128;let vx,vy;
+  try{const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse());vx=q.x;vy=q.y}
+  catch(e){const r=svg.getBoundingClientRect();vx=(ev.clientX-r.left)/r.width*S;vy=(ev.clientY-r.top)/r.height*S}
+  const fx=(vx-64)/100,fy=(vy-64)/100,x=Math.round(fx),y=Math.round(fy);
+  if(x<0||y<0||x>=n||y>=n||Math.abs(fx-x)>.49||Math.abs(fy-y)>.49)return-1;return x+y*n}
+const backTo=()=>{const m=/^#(lesson|video|level)-/.exec(location.hash);return m?`<a href="#${m[1]}s">← 返回</a>`:'<a href="#home">← 首頁</a>'};
+const bar=(k,t,pg,back)=>`<header class="bar">${back||backTo()}<h2><span class="k">${k}</span>${t}</h2><span class="pg">${pg||''}</span></header>`;
+const sayBox=(a,t)=>`<div class="say">${ANI(a)}<p>${esc(t)}</p></div>`;
+
+// ───────── 音效：用 Web Audio 即時合成的可愛小聲音 ─────────
+let AC=null;
+function tone(f,t0,dur,type,vol,f2){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+dur+.03)}
+const SFX={
+ put:t=>tone(540,t,.09,'triangle',.26,270),            // 黑子落下：啵
+ put2:t=>tone(400,t,.1,'triangle',.24,200),            // 對手落子：咚
+ cap:t=>[660,880,1320].forEach((f,i)=>tone(f,t+i*.07,.13,'sine',.2,f*1.35)), // 吃子：啵啵啵往上冒泡
+ ok:t=>[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.09,.2,'triangle',.2)),   // 答對：叮叮叮叮
+ no:t=>{tone(330,t,.12,'sine',.18,262);tone(262,t+.14,.17,'sine',.18,208)},   // 答錯：嗯喔
+ win:t=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,t+i*.11,.22,'triangle',.22)),
+ lose:t=>[392,330,262].forEach((f,i)=>tone(f,t+i*.17,.24,'sine',.18)),
+ tap:t=>tone(900,t,.05,'sine',.1,1150)};
+function sfx(k){if(store.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();SFX[k](AC.currentTime+.01)}catch(e){}}
+
+// ───────── 背景音樂：四首原創的五聲音階小曲，即時合成；每首播兩遍就換下一首 ─────────
+const ex=list=>{const m=[];list.forEach(([n,d])=>{m.push([n,d]);for(let i=1;i<d;i++)m.push(null)});return m};
+const SONGS=[
+ {name:'棋盤上的早晨',bpm:104,wave:'triangle',bass:[48,45,41,43,48,45,41,43],mel:ex([[64,1],[67,1],[69,1],[67,2],[64,1],[62,2], [60,1],[62,1],[64,1],[67,2],[64,3], [69,1],[67,1],[64,1],[62,2],[64,1],[67,2], [62,2],[64,1],[62,1],[60,4],
+  [67,1],[69,1],[72,1],[69,2],[67,1],[64,2], [62,1],[64,1],[67,1],[69,2],[67,3], [72,1],[69,1],[67,1],[64,2],[62,1],[64,2], [67,2],[64,1],[62,1],[60,4]])},
+ {name:'森林散步',bpm:92,wave:'sine',bass:[43,40,48,50,43,40,50,43],mel:ex([[74,2],[71,1],[74,1],[76,2],[74,2], [71,1],[69,1],[67,2],[69,1],[71,1],[74,2], [76,2],[74,1],[71,1],[69,2],[71,2], [69,1],[67,1],[69,1],[71,1],[67,4],
+  [67,1],[69,1],[71,1],[74,2],[71,1],[69,2], [71,2],[74,1],[76,1],[74,4], [76,1],[74,1],[71,1],[69,2],[67,1],[69,2], [71,2],[69,2],[67,4]])},
+ {name:'小雞跳跳',bpm:120,wave:'triangle',bass:[41,38,46,48,41,38,48,41],mel:ex([[65,1],[69,1],[72,1],[69,1],[65,1],[69,1],[72,2], [74,1],[72,1],[69,1],[72,1],[74,2],[72,2], [69,1],[67,1],[65,1],[67,1],[69,1],[72,1],[69,2], [67,2],[69,1],[67,1],[65,4],
+  [72,1],[72,1],[74,1],[72,1],[69,2],[65,2], [67,1],[69,1],[72,1],[74,1],[72,2],[69,2], [74,1],[72,1],[69,1],[67,1],[69,1],[72,1],[74,2], [72,2],[69,1],[67,1],[65,4]])},
+ {name:'月亮下的棋局',bpm:80,wave:'sine',bass:[45,41,48,43,45,41,43,45],mel:ex([[69,2],[72,2],[76,4], [74,2],[72,2],[69,4], [67,2],[69,2],[72,2],[74,2], [76,3],[74,1],[72,4],
+  [76,2],[79,2],[76,4], [74,2],[76,2],[72,4], [69,2],[72,2],[74,2],[72,2], [69,8]])}];
+const BGM={timer:0,next:0,step:0,song:0,gain:null};
+function bgmNote(m,t0,dur,type,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(m-69)/12);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.03);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(BGM.gain);o.start(t0);o.stop(t0+dur+.05)}
+function bgmTick(){if(BGM.next<AC.currentTime)BGM.next=AC.currentTime+.05;
+  while(BGM.next<AC.currentTime+.7){const S=SONGS[BGM.song],e=60/S.bpm/2,k=BGM.step%64,m=S.mel[k],bar=k/8|0;
+    if(m)bgmNote(m[0],BGM.next,m[1]*e*.92,S.wave,S.wave==='sine'?.6:.5);
+    if(k%8===0)bgmNote(S.bass[bar],BGM.next,e*3.6,'sine',.7);
+    if(k%8===4)bgmNote(S.bass[bar]+7,BGM.next,e*3.2,'sine',.45);
+    if(k%8===2||k%8===6)bgmNote(S.bass[bar]+24,BGM.next,e*.8,'sine',.16);
+    BGM.next+=e;BGM.step++;
+    if(BGM.step>=128){BGM.step=0;BGM.song=(BGM.song+1)%SONGS.length;BGM.next+=e*4}}}
+function bgmStart(){if(BGM.timer||store.bgm===false)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  if(!BGM.gain){BGM.gain=AC.createGain();BGM.gain.connect(AC.destination)}BGM.gain.gain.value=.07;BGM.next=AC.currentTime+.1;bgmTick();BGM.timer=setInterval(bgmTick,200)}catch(e){}}
+function bgmStop(){if(BGM.timer){clearInterval(BGM.timer);BGM.timer=0}try{if(BGM.gain)BGM.gain.gain.value=0}catch(e){}}
+
+// ───────── 首頁 ─────────
+function renderHome(){
+  $('heroBoard').innerHTML=boardSVG(parse(['.........','..XO.....','..XO..O..','..X.O....','...XO.X..','...XOO...','..X.XO...','....X.O..','.........']));
+  $('cast').innerHTML=`<li>${ANI('cat')}<b>墨墨老師</b><span>黑貓｜教你每一課</span></li>`+OPP.map(c=>`<li>${ANI(c.a)}<b>${c.n}</b><span>${c.d.split('｜')[0]}｜教室 ${c.rank}</span></li>`).join('');
+  $('lessonList').innerHTML=LESSONS.map((L,i)=>`<li><a href="#lesson-${i+1}"><span><span class="k">第${NUM[i]}課</span><span class="t" style="display:block">${L.t}</span><span class="d">${L.d}</span></span>${store.L[i]?'<span class="stamp">完成</span>':'<span class="go">→</span>'}</a></li>`).join('');
+  $('videoList').innerHTML=VIDEOS.map((v,i)=>`<li><a href="#video-${i+1}"><span><span class="t">${v.t}</span><span class="d">${v.d}</span></span><span class="go">▶</span></a></li>`).join('');
+  const dl=LESSONS.filter((_,i)=>store.L[i]).length,dp=POOL.filter((_,i)=>store.P[i]).length,lv=store.lv||0;
+  $('lessonProg').textContent=dl?`已完成 ${dl}／${LESSONS.length} 課`:'八堂課，每堂二到五個小關卡';
+  $('lvProg').textContent=(lv?`已經通過 ${lv} 關｜`:'')+'二十位守關者，每位五關：先答一題技巧題，再對戰';
+  if(curTier<0)curTier=Math.min(19,lv/5|0);
+  $('tierPick').innerHTML=LV_OPP.map((o,T)=>{const c=OPP[o];return`<button type="button" data-tier="${T}" class="${T===curTier?'on':''}" aria-pressed="${T===curTier}" aria-label="${c.n}，教室 ${c.rank}，第 ${T*5+1} 到 ${T*5+5} 關">${ANI(c.a)}<small>${c.rank}</small></button>`}).join('');
+  {const T=curTier,c=OPP[LV_OPP[T]];let b='';for(let k=1;k<=5;k++){const L=T*5+k;b+=L<=lv?`<a class="ok" href="#level-${L}" aria-label="第 ${L} 關，已通過">${L}</a>`:(L===lv+1||store.all)?`<a class="${L===lv+1?'now':''}" href="#level-${L}" aria-label="第 ${L} 關">${L}</a>`:`<span class="no" aria-label="第 ${L} 關，還沒解鎖">${L}</span>`}
+    $('tiers').innerHTML=`<section class="tier">${ANI(c.a)}<div><b>${c.n}</b><small>教室 ${c.rank}｜${lvDesc(T)}${T>=10?'｜神經網路':''}</small><p style="margin:4px 0 0;font-size:19px">${c.hi}</p></div><div class="lv">${b}</div></section>`}
+  {const D=store.daily||{},dn=D.d===today();$('goDaily').textContent=dn?`今日三題 ✓ 連續 ${D.streak||1} 天`:'今日三題';$('goAdapt').textContent=`程度挑戰（等級 ${Math.round(store.pl||1)}）`}
+  $('homeProg').textContent=`上課 ${dl}／${LESSONS.length}　技巧題 ${dp}／${POOL.length}　闖關 ${lv}／100`;
+  $('who').textContent='玩家：'+SAVE.cur;cloudLabel(CLOUD.state);
+  $('slots').innerHTML=Object.keys(SAVE.profiles).map(n=>`<button type="button" data-p="${esc(n)}" class="${n===SAVE.cur?'on':''}" aria-pressed="${n===SAVE.cur}">${esc(n)}・${SAVE.profiles[n].lv||0} 關</button>`).join('');
+  {const g=$('goOn');if(dl<LESSONS.length){g.href='#lessons';g.textContent=dl?'繼續上課 →':'開始上課 →'}else{g.href='#levels';g.textContent=lv>=100?'再闖一次 →':`挑戰第 ${lv+1} 關 →`}}
+  $('unlock').textContent=store.all?'家長：恢復依序解鎖':'家長：全部解鎖'}
+let curTier=-1;
+$('unlock').addEventListener('click',()=>{store.all=!store.all;save();renderHome()});
+$('tierPick').addEventListener('click',ev=>{const b=ev.target.closest('[data-tier]');if(b){curTier=+b.dataset.tier;renderHome()}});
+
+// ───────── 上課、題庫、闖關的技巧題 ─────────
+let deck=null,cur=null;
+function openDeck(kind,arg){
+  if(kind==='lesson')deck={kind,li:arg,title:LESSONS[arg].t,steps:LESSONS[arg].steps,si:0};
+  else if(kind==='practice')deck={kind,steps:POOL,si:Math.max(0,POOL.findIndex((_,i)=>!store.P[i]))};
+  else if(kind==='daily')deck={kind,steps:dailySet(),si:0};
+  else if(kind==='adapt')deck={kind,steps:[pickAdapt()],si:0};
+  else deck={kind,L:arg,steps:[lvPuzzle(arg)],si:0};
+  deck.fin=false;loadStep()}
+function loadStep(){const st=deck.steps[deck.si];cur={s:parse(st.board),marks:new Set(),placed:0,done:false,msg:'',hint:[],wrong:-1,ghosts:[],xo:new Set()};renderDeck()}
+function defNo(t){return t.type==='capture'?'這一步吃不到棋子。找找看對方只剩哪一口氣。':t.type==='escape'?'這樣還是只剩一口氣，會被吃掉。換個方向試試。':t.type==='atari'?'下完以後，白子要剛好只剩一口氣才對。':'不是這裡，再試試看。'}
+function win(st){cur.done=true;cur.hint=[];cur.wrong=-1;cur.msg=st.ok||'答對了！';if(deck.kind==='practice'){store.P[deck.si]=1;save()}
+  if(deck.kind==='adapt'&&!cur.miss){store.pl=Math.min(8,(store.pl||1)+.5);save()}}
+function tapDeck(i){const st=deck.steps[deck.si],t=st.task;if(cur.done||i<0)return;cur.wrong=-1;cur.hint=[];
+  if(t.type==='place'){const c=t.alt&&cur.placed%2?W:B,r=move(cur.s,i,c);if(typeof r==='string'){cur.msg=WHY[r]}else{cur.s=r;cur.placed++;cur.msg=t.k>1?`已經下了 ${cur.placed} 顆，${cur.placed<t.k?'換'+(cur.placed%2?'白':'黑')+'棋。':''}`:'';if(cur.placed>=t.k)win(st)}}
+  else if(t.type==='libs'){const tg=new Set(group(cur.s,ix(cur.s,t.at)).libs);
+    if(cur.s.g[i]!==E)cur.msg='要點空的交叉點喔。';
+    else if(!tg.has(i)){cur.wrong=i;cur.msg='這個點沒有和棋子直線相連，不是氣。'}
+    else{cur.marks.add(i);cur.msg=`找到 ${cur.marks.size} 口氣了，還有嗎？`;if(cur.marks.size===tg.size)win(st)}}
+  else if(t.type==='choice'||t.type==='count'){return}
+  else{const r=attempt(t,cur.s,i);if(r.bad){cur.msg=WHY[r.bad];cur.bad=1}else if(r.ok){cur.s=r.t;cur.ghosts=r.t.captured;win(st)}else{cur.wrong=i;cur.msg=st.no||defNo(t)}}
+  if(cur.wrong>=0)missed();
+  sfx(cur.done?(cur.ghosts.length?'cap':'ok'):cur.wrong>=0||cur.bad?'no':'put');cur.bad=0;
+  if(cur.done&&cur.ghosts.length)setTimeout(()=>sfx('ok'),320);
+  renderDeck()}
+function ansOf(t){return t.type==='count'?t.opts.indexOf(count(cur.s,t.color)):t.ans}
+function pickDeck(k){const st=deck.steps[deck.si];if(cur.done)return;if(k===ansOf(st.task)){win(st);sfx('ok')}else{cur.xo.add(k);cur.msg=st.no||'再想想看。';sfx('no');missed()}renderDeck()}
+function hintDeck(){const st=deck.steps[deck.si],t=st.task;if(cur.done)return;missed();
+  if(t.type==='libs'){cur.hint=group(cur.s,ix(cur.s,t.at)).libs.filter(i=>!cur.marks.has(i));cur.msg='虛線圈起來的地方都是氣，點點看。'}
+  else if(t.type==='place')cur.msg='點任何一個線和線交叉的地方。';
+  else if(t.type==='choice'||t.type==='count')cur.msg=st.no||'再仔細看看棋盤。';
+  else{cur.hint=solutions(t,cur.s).slice(0,1);cur.msg='試試虛線圈起來的地方。'}
+  renderDeck()}
+function nextDeck(){
+  if(deck.kind==='level')return launch(lvCfg(deck.L),deck.L);
+  if(deck.kind==='adapt'){deck.steps=[pickAdapt()];return loadStep()}
+  if(deck.kind==='daily'&&deck.si===deck.steps.length-1)dailyDone();
+  if(deck.si<deck.steps.length-1){deck.si++;loadStep()}else{deck.fin=true;if(deck.kind==='lesson'){store.L[deck.li]=1;save()}renderDeck()}}
+function renderDeck(){const d=deck,app=$('app'),st=d.steps[d.si];
+  if(d.fin&&d.kind==='daily'){app.innerHTML=bar('今日三題','完成')+`<section class="fin"><div class="stamp">完成</div><h2>今天的三題做完了！</h2><p>已經連續 ${(store.daily||{}).streak||1} 天。明天再來，題目會換新的。</p><div class="cta"><a class="btn pri" href="#adapt">再做程度挑戰</a><a class="btn" href="#home">回首頁</a></div></section>`;return}
+  const head=d.kind==='daily'?bar('今日三題',esc(st.tag),`${d.si+1}／3`):d.kind==='adapt'?bar('程度挑戰',`等級 ${Math.round(store.pl||1)}・${esc(st.tag)}`,''):d.kind==='lesson'?bar(`第${NUM[d.li]}課`,esc(d.title),`${d.si+1}／${d.steps.length}`):d.kind==='practice'?bar('技巧題庫',esc(st.tag),`${d.si+1}／${d.steps.length}`):bar(`第 ${d.L} 關`,'技巧題・'+esc(st.tag),'1／2');
+  if(d.fin){const last=d.kind==='lesson'&&d.li===LESSONS.length-1;
+    app.innerHTML=bar(d.kind==='lesson'?`第${NUM[d.li]}課`:'技巧題庫',d.kind==='lesson'?esc(d.title):'全部完成')+`<section class="fin"><div class="stamp">完成</div><h2>${d.kind==='lesson'?`第${NUM[d.li]}課學會了！`:'題庫全部做完了！'}</h2><p>${d.kind==='lesson'?(last?'八堂課都上完了。去看影片教學，或是開始闖關吧。':'休息一下，或是繼續上下一課。'):'去闖關，把學到的技巧用出來。'}</p><div class="cta">${d.kind==='lesson'&&!last?`<a class="btn pri" href="#lesson-${d.li+2}">上第${NUM[d.li+1]}課</a>`:`<a class="btn pri" href="#level-${Math.min(100,(store.lv||0)+1)}">去闖關</a>`}<a class="btn" href="#home">回首頁</a></div></section>`;return}
+  const t=st.task,board=boardSVG(cur.s,{libs:[...cur.marks],hint:cur.hint,wrong:cur.wrong,ghosts:cur.ghosts,tri:(st.mark||[]).map(p=>ix(cur.s,p)),last:cur.done&&t.type!=='libs'&&t.type!=='place'});
+  const opts=(t.type==='choice'||t.type==='count')?`<div class="opts">${t.opts.map((o,k)=>`<button class="btn${cur.xo.has(k)?' x':''}${cur.done&&ansOf(t)===k?' on':''}" data-act="pick" data-k="${k}">${esc(o)}${t.type==='count'?' 個':''}</button>`).join('')}</div>`:'';
+  const fb=cur.msg?`<div class="fb${cur.done?' ok':''}" role="status"><span class="m">${cur.done?'○':'！'}</span><span>${esc(cur.msg)}</span></div>`:`<div class="fb empty" role="status">${t.type==='choice'||t.type==='count'?'選一個答案。':'用手指點棋盤。'}</div>`;
+  const dots=d.kind==='practice'?`<div class="dots" aria-label="題號">${d.steps.map((_,k)=>`<button class="${store.P[k]?'s':''}${k===d.si?' c':''}" data-act="goto" data-k="${k}" aria-label="第 ${k+1} 題">${k+1}</button>`).join('')}</div>`:'';
+  const nx=d.kind==='level'?'開始對戰 →':d.kind==='adapt'?'下一題 →':d.si<d.steps.length-1?'下一步 →':'完成 →';
+  app.innerHTML=head+sayBox('cat',st.say)+`<div class="bw">${board}</div>${opts}${fb}<div class="ctl"><div class="l"><button class="btn" data-act="hint"${cur.done?' disabled':''}>提示</button><button class="btn" data-act="redo">重來</button></div><button class="btn pri" data-act="next"${cur.done?'':' disabled'}>${nx}</button></div>${dots}`}
+
+// ───────── 對戰 ─────────
+let G=null,GT=0,F={n:9,goal:3,opp:1,teach:false,hcAuto:true};
+function freeCfg(){const c=freeCfg0();if(c.ai&&!c.goal&&F.hcAuto)c.hc=(store.hc||{})[hcKey()]||0;return c}
+function freeCfg0(){const o=F.opp;if(o>=ANIMALS)return{n:F.n,goal:0,opp:o,free:true,ai:{nn:OPP[o].nn}};return{n:F.n,goal:F.goal,opp:o,free:true,ai:o<0?null:F.goal?{h:o<2?0:o<5?1:2,nz:1-(o%3)*.25}:{P:[40,80,150,300,600,1200,2000,3000,4500,6000][o]}}}
+function startGame(cfg,level){GT++;const s=initBoard(cfg.n,cfg.hc||0),first=(cfg.hc||0)>=2?W:B;G=Object.assign({},cfg,{level:level||0,s,init:s,turn:first,recs:[],passes:0,over:'',win:0,msg:'',ghosts:[],own:null,busy:false});renderGame();if(first===W&&G.ai)aiTurn(false)}
+function launch(cfg,level){LOADMSG='';if(cfg.ai&&cfg.ai.nn&&!NN.ready){renderLoading(OPP[cfg.opp]);nnLoad().then(()=>{if(VIEW==='loading')startGame(cfg,level)},()=>{if(VIEW!=='loading')return;if(level){loadStep();cur.msg='棋力引擎載入失敗，請確認網路後再按一次。';renderDeck()}else{LOADMSG='棋力引擎載入失敗，請確認網路後再按一次開始。';renderSetup()}})}else startGame(cfg,level)}
+const oppName=()=>G.ai?OPP[G.opp].n:'白棋';
+function gOver(win,text){if(G.free&&G.ai&&!G.goal&&F.hcAuto&&win){const H=store.hc||(store.hc={}),k=G.opp+':'+G.n,cur0=H[k]||0,nx=win===B?(cur0<=2?0:cur0-1):Math.min(hcMax(G.n),cur0?cur0+1:2);H[k]=nx;if(nx!==cur0)text+=` 下一盤${nx?`讓你 ${nx} 子`:'不讓子'}。`}
+  G.over=text;G.win=win;setTimeout(()=>sfx(win===W&&G.ai?'lose':'win'),350);if(G.level&&win===B&&G.level>(store.lv||0))store.lv=G.level;logGame(win,text);save()}
+function checkCap(){if(!G.goal)return false;
+  if(G.s.caps[B]>=G.goal){gOver(B,G.ai?`你贏了！你先吃到 ${G.goal} 顆。`:'黑棋贏了！');return true}
+  if(G.s.caps[W]>=G.goal){gOver(W,G.ai?`${oppName()}贏了這一盤。再挑戰一次吧。`:'白棋贏了！');return true}return false}
+function finish(){const e=G.ai&&G.ai.nn&&NN.ready?nnScore(nnEval(G.s,G.turn,G.recs),G.s,G.turn):estimate(G.s,G.turn,G.n>13?80:160);G.own=e.own;
+  gOver(e.b>e.w?B:e.w>e.b?W:0,`黑棋 ${e.b} 點、白棋 ${e.w} 點。`+(e.b>e.w?(G.ai?'你贏了！':'黑棋贏了！'):e.w>e.b?(G.ai?oppName()+'贏了這一盤。再挑戰一次吧。':'白棋贏了！'):'平手！'))}
+function put(c,i,t){G.recs.push({c,i,before:G.s,after:t||G.s});if(t){G.s=t;G.passes=0}else G.passes++}
+function tapGame(i){if(!G||G.over||G.busy||i<0)return;if(G.ai&&G.turn!==B)return;const c=G.turn,t=move(G.s,i,c);
+  if(typeof t==='string'){G.msg=WHY[t];sfx('no');return renderGame()}
+  put(c,i,t);G.ghosts=t.captured.slice();sfx(t.captured.length?'cap':c===B?'put':'put2');G.own=null;G.msg='';
+  if(checkCap())return renderGame();
+  G.turn=3-c;if(G.ai)aiTurn(false);else{G.msg=(G.turn===B?'黑':'白')+'棋下。';renderGame()}}
+function passGame(){if(G.over||G.busy)return;const c=G.turn;put(c,-1,null);G.ghosts=[];
+  if(G.passes>=2){finish();return renderGame()}
+  G.turn=3-c;if(G.ai)aiTurn(true);else{G.msg=`${c===B?'黑':'白'}棋虛手。對方也虛手，就結束數地盤。`;renderGame()}}
+function aiTurn(humanPassed){const tok=GT;G.busy=true;G.msg=oppName()+'正在想…';renderGame();
+  const done=m=>{if(tok!==GT)return;G.busy=false;
+    if(!m){put(W,-1,null);if(G.passes>=2)finish();else{G.turn=B;G.msg=oppName()+'虛手，這一手不下。你也按「虛手」，就結束數地盤。'}return renderGame()}
+    put(W,m.i,m.t);G.ghosts=G.ghosts.concat(m.t.captured);sfx(m.t.captured.length?'cap':'put2');
+    if(!checkCap()){G.turn=B;G.msg=inAtari(G.s,B)?'小心！你有棋子被叫吃了。':oppName()+'下好了，換你。'}
+    renderGame()};
+  setTimeout(()=>{if(tok!==GT)return;
+    if(G.ai.nn){const cfg=G.ai.nn,s=G.s,hist=G.recs.slice(),e=nnEval(s,W,hist),HW=s.n*s.n,cs=nnCands(s,W,e);
+      if(humanPassed){const sc=nnScore(e,s,W);if(sc.w>sc.b)return done(null)}
+      if(!cs.list.length||e.pr[HW]>cs.maxp)return done(null);
+      const fin=i=>done({i,t:move(s,i,W)});
+      if(cfg.K){const top=cs.list.filter(i=>e.pr[i]>=cs.maxp*.04).sort((a,b)=>e.pr[b]-e.pr[a]).slice(0,cfg.K),t0=Date.now();let best=top[0],bv=-1,k=0;
+        (function next(){if(tok!==GT)return;if(k>=top.length||(k>0&&Date.now()-t0>9000))return fin(best);
+          const i=top[k++],t=move(s,i,W),ev=nnEval(t,B,hist.concat([{c:W,i,before:s,after:t}])),v=1-ev.win+.08*e.pr[i];if(v>bv){bv=v;best=i}setTimeout(next,0)})();return}
+      let pick=cs.list[0];if(cfg.T)pick=nnSample(e,cs,cfg);else for(const i of cs.list)if(e.pr[i]>e.pr[pick])pick=i;
+      return fin(pick)}
+    if(G.ai.P){if(humanPassed){const e=estimate(G.s,W,G.n>13?60:120);if(e.w>e.b)return done(null)}
+      mcSearch(G.s,W,G.ai.P,7000,done)}
+    else done(aiMove(G.s,W,G.ai.h,G.ai.nz))},40)}
+function undoGame(){if(G.busy)return;let k=G.recs.length-1;if(G.ai)while(k>=0&&G.recs[k].c!==B)k--;if(k<0)return;const r=G.recs[k];G.recs.length=k;
+  G.s=r.before;G.turn=r.c;G.over='';G.win=0;G.own=null;G.ghosts=[];G.passes=0;for(let j=G.recs.length-1;j>=0&&G.recs[j].i<0;j--)G.passes++;G.msg='退回上一手。';renderGame()}
+let LOADMSG='';
+function renderSetup(){const sel=(id,lab,list,v,dis)=>`<label for="${id}">${lab}<select id="${id}" data-set="${id}"${dis?' disabled':''}>${list.map(([x,l])=>`<option value="${x}"${x===v?' selected':''}>${l}</option>`).join('')}</select></label>`;
+  const c=F.opp>=0?OPP[F.opp]:null,nn=F.opp>=ANIMALS,card=(o,i)=>`<button type="button" data-act="opp" data-k="${i}" class="${i===F.opp?'on':''}" aria-pressed="${i===F.opp}">${ANI(o.a)}<b>${o.n}</b><small>${o.rank}</small></button>`;
+  $('app').innerHTML=bar('自由對戰','選好對手，按開始')+
+  `<h3 class="grp">動物棋友｜入門，吃子棋和圍地棋都能下</h3><div class="pick opp" role="group" aria-label="動物棋友">${OPP.slice(0,ANIMALS).map(card).join('')}</div>
+  <h3 class="grp">人物與機器人｜神經網路引擎，只下圍地棋</h3><div class="pick opp" role="group" aria-label="人物與機器人">${OPP.slice(ANIMALS).map((o,k)=>card(o,k+ANIMALS)).join('')}</div>
+  <div class="set">${sel('f-goal','玩法',nn?[[0,'圍地棋']]:[[1,'先吃 1 顆'],[3,'先吃 3 顆'],[5,'先吃 5 顆'],[0,'圍地棋']],nn?0:F.goal,nn)}${sel('f-n','棋盤',[9,13,19].map(v=>[v,v+' 路']),F.n)}${sel('f-hc','讓子',[[1,'自動'+(c&&(nn||!F.goal)?`（目前 ${(store.hc||{})[hcKey()]||0} 子）`:'')],[0,'不讓子']],F.hcAuto?1:0,!c||(!nn&&!!F.goal))}<button type="button" class="btn${F.teach?' on':''}" data-act="teach" aria-pressed="${F.teach}">教學${F.teach?'：開':'：關'}</button></div>
+  <div class="go"><button type="button" class="btn two${F.opp<0?' on':''}" data-act="opp" data-k="-1" aria-pressed="${F.opp<0}">兩人對下</button><button type="button" class="btn pri" data-act="start">開始對戰 →</button></div>
+  <p class="score"><span>${c?`對手：${c.n}（教室 ${c.rank}）`:'兩人對下'}</span><span>${nn||!F.goal?'圍地棋':`先吃到 ${F.goal} 顆的人贏`}</span><span>${F.n} 路</span>${LOADMSG?`<span>${esc(LOADMSG)}</span>`:''}</p>`+
+  sayBox(c?c.a:'cat',c?c.hi:'兩個人輪流點棋盤，黑棋先下。')}
+function nnLoad(){if(!NN.loading)NN.loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='kata.js';s.onload=()=>nnInit(window.KATA).then(res,rej);s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)}).catch(e=>{NN.loading=null;throw e});return NN.loading}
+function renderLoading(c){$('app').innerHTML=bar('自由對戰','準備中')+sayBox(c.a,`${c.n}正在暖身…第一次要下載棋力引擎（約 8 MB），請等一下。`)+'<div class="fb" role="status"><span class="m">…</span><span>正在載入神經網路棋力引擎</span></div>'}
+const startFree=()=>launch(freeCfg());
+function renderGame(){const who=G.ai?['你（黑棋）',oppName()]:['黑棋','白棋'];
+  const head=G.level?bar(`第 ${G.level} 關`,`對戰・${oppName()}（教室 ${OPP[G.opp].rank}）`,'2／2'):bar('自由對戰',(G.ai?`對戰・${oppName()}（教室 ${OPP[G.opp].rank}）`:'兩人對下'),G.n+' 路','<button data-act="setup">← 重選</button>');
+  const myTurn=!G.over&&!G.busy&&(!G.ai||G.turn===B),tip=G.free&&F.teach&&myTurn?teachTip(G.s,G.turn,G.goal,G.recs.length):null;
+  const say=G.free&&F.teach?`<div class="say tip">${ANI('cat')}<p>${esc(G.over?'這盤下完了。按「看講解」，我陪你一手一手再看一次。':G.busy?'換對手想了，你也猜猜看它會下哪裡。':tip?tip.msg:'這一手沒有馬上能用的技巧。找寬一點的地方下，下之前先數數自己的氣。')}</p></div>`:'';
+  const rule=G.goal?`先吃到 ${G.goal} 顆的人贏。`:'比誰的棋子加地盤多。下完了就按「虛手」。';
+  const fb=G.over?`<div class="fb ok" role="status"><span class="m">○</span><span>${esc(G.over)}</span></div>`:G.msg?`<div class="fb" role="status"><span class="m">${G.busy?'…':'！'}</span><span>${esc(G.msg)}</span></div>`:`<div class="fb empty" role="status">${G.ai&&!G.recs.length?esc(OPP[G.opp].hi)+' ':''}${G.hc>=2?'':'黑棋先下。'}${rule}</div>`;
+  const end=G.over?`<button class="btn" data-act="review">看講解</button><button class="btn" data-act="export">匯出</button>${G.level&&G.win===B&&G.level<100?`<a class="btn pri" href="#level-${G.level+1}">下一關 →</a>`:`<button class="btn pri" data-act="again">再一盤</button>`}`:`<button class="btn" data-act="again">重來</button>`;
+  $('app').innerHTML=head+say+
+  `<p class="score">${G.ai?`<span class="face">${ANI(OPP[G.opp].a)}</span>`:''}<span>● ${G.ai?'你':'黑'}吃 ${G.s.caps[B]}</span><span>○ ${G.ai?oppName():'白'}吃 ${G.s.caps[W]}</span>${G.goal?`<span>目標 ${G.goal} 顆</span>`:`<span>圍地棋${G.hc>=2?`・讓 ${G.hc} 子`:''}</span>`}</p>
+  <div class="bw">${boardSVG(G.s,{last:true,ghosts:G.ghosts,own:G.own,hint:tip&&tip.at>=0?[tip.at]:[],tri:tip&&tip.tri||[]})}</div>${fb}
+  <div class="ctl"><div class="l"><button class="btn" data-act="undo"${G.recs.some(r=>!G.ai||r.c===B)&&!G.busy?'':' disabled'}>悔棋</button>${G.goal?'':`<button class="btn" data-act="pass"${G.over||G.busy?' disabled':''}>虛手</button><button class="btn" data-act="count"${G.busy?' disabled':''}>算地</button>`}${G.free?`<button class="btn${F.teach?' on':''}" data-act="teach" aria-pressed="${F.teach}">教學${F.teach?'開':'關'}</button>`:''}</div><div class="l">${end}</div></div>`}
+
+// ───────── 播放器：影片教學與講解共用 ─────────
+let PL=null;
+function stopPL(){if(PL&&PL.timer){clearInterval(PL.timer);PL.timer=0}try{speechSynthesis.cancel()}catch(e){}}
+function openVideo(k){const v=VIDEOS[k];let s=parse(v.board);const fr=[{s,cap:v.intro}];let cap=v.intro;
+  for(const[c,x,y,t]of v.steps){const r=move(s,x+y*s.n,c);if(typeof r==='string')break;s=r;cap=t||cap;fr.push({s,cap,ghosts:r.captured})}
+  PL={kind:'video',k:`影片教學 ${k+1}`,title:v.t,frames:fr,fi:0,timer:0,speak:false,a:'cat'};renderPL()}
+function openReview(src,back){src=src||srcOfGame();PL={kind:'review',k:'講解',title:src.title,src,back:back||null,frames:commentary(src.recs,src.ai?'你':'黑棋',src.pw),fi:0,timer:0,speak:false,a:'cat'};renderPL()}
+function sayPL(){if(!PL.speak)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(PL.frames[PL.fi].cap);u.lang='zh-TW';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function stepPL(d){const n=PL.frames.length;PL.fi=Math.max(0,Math.min(n-1,PL.fi+d));if(PL.fi===n-1&&PL.timer){clearInterval(PL.timer);PL.timer=0}renderPL();sayPL()}
+function playPL(){if(PL.timer){clearInterval(PL.timer);PL.timer=0}else{if(PL.fi===PL.frames.length-1)PL.fi=0;PL.timer=setInterval(()=>stepPL(1),PL.kind==='video'?3400:2600);sayPL()}renderPL()}
+function renderPL(){const f=PL.frames[PL.fi],n=PL.frames.length,endA=PL.fi===n-1;
+  const back=PL.kind==='review'?`<button data-act="pl-back">← ${PL.back?'紀錄':'回棋局'}</button>`:'';
+  $('app').innerHTML=bar(PL.k,esc(PL.title),`${PL.fi+1}／${n}`,back)+sayBox(PL.a,PL.note||(f?f.cap:'這盤棋還沒有下任何一手。'))+
+  `<div class="bw">${f?boardSVG(f.s,{last:true,ghosts:f.ghosts,hint:f.hint}):''}</div>
+  <div class="ctl"><div class="l"><button class="btn" data-act="pl-prev"${PL.fi?'':' disabled'}>← 上一步</button><button class="btn pri" data-act="pl-play">${PL.timer?'暫停':endA?'重播':'播放'}</button><button class="btn" data-act="pl-next"${endA?' disabled':''}>下一步 →</button></div><div class="l">${PL.kind==='review'&&PL.src&&!PL.src.goal?`<button class="btn" data-act="deep"${PL.busy||PL.deep||!PL.src.recs.length?' disabled':''}>${PL.deep?'AI 已講解':'AI 深度講解'}</button>`:''}${PL.kind==='review'?'<button class="btn" data-act="export">匯出</button>':''}<button class="btn${PL.speak?' on':''}" data-act="pl-speak" aria-pressed="${PL.speak}">朗讀${PL.speak?'開':'關'}</button></div></div>
+  ${PL.kind==='video'&&endA?`<div class="cta">${PL.title&&VIDEOS[+PL.k.slice(-1)]?`<a class="btn" href="#video-${+PL.k.slice(-1)+1}">看下一支</a>`:''}<a class="btn" href="#practice">去做題</a></div>`:''}`}
+
+// ───────── 題目等級、每日三題、程度挑戰 ─────────
+const TAGLV={吃子:1,逃跑:2,佈局:2,連接:3,切斷:3,官子:3,雙叫吃:4,往邊上趕:4,打劫:4,征子:5,門吃:6,撲:6,對殺:6,死活:7};
+const PLV=(()=>{const seen={};return POOL.map(p=>{seen[p.tag]=(seen[p.tag]||0)+1;return(TAGLV[p.tag]||3)+(seen[p.tag]>4?1:0)})})();
+function today(off){const d=new Date(Date.now()-(off||0)*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dailySet(){const d=today();let h=7;for(const ch of d)h=(h*31+ch.charCodeAt(0))%100003;return[0,1,2].map(k=>tfPuzzle(POOL[(h+k*11)%POOL.length],SYMS[(h+k)%SYMS.length]))}
+function dailyDone(){const t=today(),D=store.daily||{};if(D.d===t)return;store.daily={d:t,streak:D.d===today(1)?(D.streak||0)+1:1};save()}
+function pickAdapt(){const L=Math.round(store.pl||1);let c=PLV.map((v,i)=>Math.abs(v-L)<=1?i:-1).filter(i=>i>=0);if(!c.length)c=PLV.map((_,i)=>i);return tfPuzzle(POOL[c[(Math.random()*c.length)|0]],(Math.random()*8)|0)}
+function missed(){if(cur.miss)return;cur.miss=1;if(deck.kind==='adapt'){store.pl=Math.max(1,(store.pl||1)-.5);save()}}
+
+// ───────── 讓子、對局紀錄、棋譜 ─────────
+const AZ='abcdefghijklmnopqrs';
+function hcPoints(n,k){const a=n>=13?3:2,b=n-1-a,m=(n-1)/2,P=(x,y)=>x+y*n,c=[P(b,a),P(a,b),P(b,b),P(a,a)],mid=P(m,m),sd=[P(a,m),P(b,m),P(m,a),P(m,b)];
+  return k<=4?c.slice(0,k):k===5?c.concat([mid]):k===6?c.concat(sd.slice(0,2)):k===7?c.concat(sd.slice(0,2),[mid]):k===8?c.concat(sd):c.concat(sd,[mid])}
+const hcMax=n=>n===9?5:9,hcKey=()=>F.opp+':'+F.n;
+function initBoard(n,hc){const s=empty(n);if(hc>=2)for(const i of hcPoints(n,hc))s.g[i]=B;return s}
+function movesStr(recs,n){return recs.map(r=>(r.c===B?'b':'w')+(r.i<0?'--':AZ[r.i%n]+AZ[(r.i/n)|0])).join('')}
+function logGame(win,text){const L=store.log||(store.log=[]);L.push({t:Date.now(),lv:G.level||0,o:G.ai?G.opp:-1,n:G.n,g:G.goal,w:win,r:text,hc:G.hc||0,m:movesStr(G.recs,G.n)});while(L.length>100)L.shift()}
+function srcOfGame(){return{n:G.n,init:G.init,recs:G.recs,ai:!!G.ai,goal:G.goal,pb:G.ai?SAVE.cur:'黑棋',pw:oppName(),result:G.win===B?'B+':G.win===W?'W+':G.over?'0':'',title:G.level?`第 ${G.level} 關`:'這一盤棋'}}
+function srcOfLog(e){let s=initBoard(e.n,e.hc||0);const init=s,recs=[];
+  for(let k=0;k+2<e.m.length;k+=3){const c=e.m[k]==='b'?B:W,i=e.m[k+1]==='-'?-1:AZ.indexOf(e.m[k+1])+AZ.indexOf(e.m[k+2])*e.n,t=i<0?s:move(s,i,c);if(typeof t==='string')break;recs.push({c,i,before:s,after:t});s=t}
+  return{n:e.n,init,recs,ai:e.o>=0,goal:e.g,pb:e.o>=0?SAVE.cur:'黑棋',pw:e.o>=0?OPP[e.o].n:'白棋',result:e.w===B?'B+':e.w===W?'W+':'0',title:e.lv?`第 ${e.lv} 關`:'自由對戰'}}
+function sgfOf(x){const n=x.n,p=i=>AZ[i%n]+AZ[(i/n)|0],nm=t=>String(t).replace(/[\]\\]/g,'');let s=`(;GM[1]FF[4]CA[UTF-8]SZ[${n}]KM[0]PB[${nm(x.pb)}]PW[${nm(x.pw)}]`;const ab=[];
+  x.init.g.forEach((v,i)=>{if(v===B)ab.push(p(i))});if(ab.length)s+=`HA[${ab.length}]AB`+ab.map(q=>`[${q}]`).join('');if(x.result)s+=`RE[${x.result}]`;
+  for(const r of x.recs)s+=`;${r.c===B?'B':'W'}[${r.i<0?'':p(r.i)}]`;return s+')'}
+function countGame(){if(G.busy||G.goal)return;const e=G.ai&&G.ai.nn&&NN.ready?nnScore(nnEval(G.s,G.turn,G.recs),G.s,G.turn):estimate(G.s,G.turn,G.n>13?80:160);G.own=e.own;
+  G.msg=`算地（估計）：黑棋 ${e.b} 點、白棋 ${e.w} 點，${e.b>e.w?'黑棋領先 '+(e.b-e.w)+' 點':e.w>e.b?'白棋領先 '+(e.w-e.b)+' 點':'一樣多'}。方塊是各自的地盤。`;renderGame()}
+
+// ───────── 紀錄 ─────────
+function renderRecords(){const L=(store.log||[]).slice().reverse(),ai=L.filter(e=>e.o>=0),won=ai.filter(e=>e.w===B).length,D=store.daily||{};
+  const row=(e,k)=>{const d=new Date(e.t),ts=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,who=e.o>=0?'對 '+OPP[e.o].n:'兩人對下',res=e.o>=0?(e.w===B?'贏':e.w===W?'輸':'平手'):(e.w===B?'黑勝':e.w===W?'白勝':'平手');
+    return`<li><button type="button" data-act="rec" data-k="${L.length-1-k}"><span class="k">${ts}</span><span><b>${e.lv?`第 ${e.lv} 關`:'自由對戰'}・${esc(who)}</b><small>${e.n} 路${e.g?`吃子棋（先吃 ${e.g} 顆）`:'圍地棋'}${e.hc?`・讓 ${e.hc} 子`:''}・${(e.m.length/3)|0} 手</small></span><span class="res${e.o>=0&&e.w===B?' w':''}">${res}</span></button></li>`};
+  $('app').innerHTML=bar('紀錄',esc(SAVE.cur))+`<p class="score"><span>對戰 ${L.length} 盤</span><span>對 AI ${won} 勝 ${ai.length-won} 負${ai.length?`（勝率 ${Math.round(won/ai.length*100)}%）`:''}</span><span>闖關 ${store.lv||0}／100</span><span>今日三題連續 ${D.d===today()||D.d===today(1)?D.streak||0:0} 天</span><span>題目等級 ${Math.round(store.pl||1)}</span></p>`+
+  (L.length?`<ol class="recs">${L.map(row).join('')}</ol>`:'<div class="fb empty" role="status">還沒有對戰紀錄。去闖關或自由對戰，下完一盤就會記在這裡。</div>')}
+
+// ───────── 匯出：棋譜、GIF 動畫、MP4 影片 ─────────
+let XS=null,XMSG='',XBACK=null,XBUSY=false,DL=null;
+function openExport(src,back){XS=src;XBACK=back;XMSG='';XBUSY=false;renderExport();if(DL===null&&window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d||false},()=>{DL=false})}
+function mp4Type(){try{for(const t of['video/mp4;codecs=avc1.42E01E','video/mp4'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t}catch(e){}return''}
+function renderExport(){const mp=mp4Type();
+  $('app').innerHTML=bar('匯出',esc(XS.title),`${XS.recs.length} 手`,'<button data-act="x-back">← 返回</button>')+
+  `<label class="xl" for="sgf">棋譜（SGF 格式，可貼到其他圍棋 App）</label><textarea id="sgf" readonly rows="5">${esc(sgfOf(XS))}</textarea>
+  <div class="opts"><button class="btn" data-act="x-copy"${XBUSY?' disabled':''}>複製棋譜</button><button class="btn" data-act="x-txt"${XBUSY?' disabled':''}>存成文字檔</button><button class="btn pri" data-act="x-gif"${XBUSY?' disabled':''}>做成 GIF 動畫</button><button class="btn pri" data-act="x-mp4"${XBUSY||!mp?' disabled':''}>錄成 MP4 影片</button></div>
+  <div class="fb${XMSG?'':' empty'}" role="status">${esc(XMSG||(mp?'GIF 和 MP4 都能傳到 LINE。MP4 是邊播邊錄，要等一下。':'這個瀏覽器不能錄 MP4，請用 GIF 動畫，一樣能傳到 LINE。'))}</div>
+  <p class="xn">存好檔案後，到 LINE 聊天室按「＋」選這個檔案就能傳出去。${hasClaude()?'存檔要用有權限的 Claude 帳號開啟；用公開連結開的話只能複製棋譜。':'檔案會存到裝置的「下載」資料夾。'}</p>`}
+function hasClaude(){return !!(window.claude&&window.claude.use)}
+async function saveFile(filename,data){try{if(!hasClaude()){const blob=data instanceof Blob?data:new Blob([data],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);XMSG='已經下載：'+filename+'（在裝置的「下載」資料夾）';return}
+    if(DL===null)DL=(window.claude&&window.claude.use?await window.claude.use('downloads'):null)||false;
+    if(!DL){XMSG='這個畫面不能存檔：請用有權限的 Claude 帳號開啟。棋譜可以先用「複製棋譜」。';return}
+    await DL.save({filename,data});XMSG='已經交給裝置存檔：'+filename}
+  catch(e){const c=e&&e.code;XMSG=c==='declined'?'已取消存檔。':c==='host_unavailable'?'這個 App 不能存檔，請改用瀏覽器開啟這一頁。':c==='rate_limited'?'存檔視窗還開著，處理完再按一次。':'存檔沒有成功，請再試一次。'}}
+function xFrames(x){const fr=[{s:x.init,label:`${x.pb}（黑） 對 ${x.pw}（白）・${x.n} 路`}];x.recs.forEach((r,k)=>fr.push({s:r.after,label:`第 ${k+1} 手・${r.c===B?'黑':'白'}${r.i<0?'虛手':''}`}));return fr}
+function drawFrame(ctx,s,S,label,bar){const n=s.n,m=S*.07,c=(S-2*m)/(n-1);ctx.fillStyle='#f3cd82';ctx.fillRect(0,0,S,S);ctx.strokeStyle='#4a3418';ctx.lineWidth=Math.max(1,S/360);ctx.beginPath();
+  for(let k=0;k<n;k++){const p=Math.round(m+k*c)+.5;ctx.moveTo(m,p);ctx.lineTo(S-m,p);ctx.moveTo(p,m);ctx.lineTo(p,S-m)}ctx.stroke();
+  ctx.fillStyle='#4a3418';for(const i of stars(n)){ctx.beginPath();ctx.arc(m+(i%n)*c,m+((i/n)|0)*c,Math.max(2,c*.09),0,7);ctx.fill()}
+  s.g.forEach((v,i)=>{if(!v)return;const x=m+(i%n)*c,y=m+((i/n)|0)*c;ctx.beginPath();ctx.arc(x,y,c*.46,0,7);ctx.fillStyle=v===B?'#1d1d24':'#ffffff';ctx.fill();if(v===W){ctx.strokeStyle='#4a3418';ctx.stroke()}
+    if(i===s.last){ctx.beginPath();ctx.arc(x,y,c*.2,0,7);ctx.fillStyle='#e4572e';ctx.fill()}});
+  ctx.fillStyle='#1f6b52';ctx.fillRect(0,S,S,bar);ctx.fillStyle='#ffffff';ctx.font=`bold ${Math.round(bar*.5)}px sans-serif`;ctx.textBaseline='middle';ctx.fillText(label,S*.04,S+bar/2)}
+const GPAL=[[243,205,130],[74,52,24],[29,29,36],[255,255,255],[228,87,46],[31,107,82],[158,128,77],[142,142,146]];
+function gifLzw(idx,min,out){const clear=1<<min,eoi=clear+1;let size=min+1,next=eoi+1,dict=new Map(),buf=0,bits=0,blk=[];
+  const flush=()=>{out.push(blk.length);for(const b of blk)out.push(b);blk=[]},put=c=>{buf|=c<<bits;bits+=size;while(bits>=8){blk.push(buf&255);buf>>>=8;bits-=8;if(blk.length===255)flush()}};
+  put(clear);let p=idx[0];
+  for(let i=1;i<idx.length;i++){const k=idx[i],key=p*256+k,v=dict.get(key);
+    if(v!==undefined){p=v;continue}
+    put(p);if(next>=(1<<size)&&size<12)size++;
+    if(next<4096)dict.set(key,next++);else{put(clear);dict=new Map();size=min+1;next=eoi+1}
+    p=k}
+  put(p);put(eoi);if(bits>0)blk.push(buf&255);if(blk.length)flush();out.push(0)}
+async function makeGif(x,onp){const S=360,bar=36,H=S+bar,cv=document.createElement('canvas');cv.width=S;cv.height=H;const ctx=cv.getContext('2d',{willReadFrequently:true}),fr=xFrames(x),out=[],w16=v=>out.push(v&255,v>>8),delay=fr.length>120?35:60;
+  for(const ch of'GIF89a')out.push(ch.charCodeAt(0));w16(S);w16(H);out.push(0xF2,0,0);for(const c of GPAL)out.push(c[0],c[1],c[2]);
+  out.push(0x21,0xFF,11);for(const ch of'NETSCAPE2.0')out.push(ch.charCodeAt(0));out.push(3,1,0,0,0);
+  const cache=new Map(),near=(r,g,b)=>{const key=(r<<16)|(g<<8)|b;let v=cache.get(key);if(v===undefined){let bd=1e9;for(let k=0;k<8;k++){const c=GPAL[k],d=(c[0]-r)**2+(c[1]-g)**2+(c[2]-b)**2;if(d<bd){bd=d;v=k}}cache.set(key,v)}return v};
+  for(let f=0;f<fr.length;f++){drawFrame(ctx,fr[f].s,S,fr[f].label,bar);const px=ctx.getImageData(0,0,S,H).data,idx=new Uint8Array(S*H);for(let i=0,j=0;i<idx.length;i++,j+=4)idx[i]=near(px[j],px[j+1],px[j+2]);
+    const d=f===fr.length-1?300:f===0?150:delay;out.push(0x21,0xF9,4,0,d&255,d>>8,0,0,0x2C);w16(0);w16(0);w16(S);w16(H);out.push(0,3);gifLzw(idx,3,out);
+    if(f%4===0){onp(f,fr.length);await new Promise(r=>setTimeout(r,0))}}
+  out.push(0x3B);return new Blob([new Uint8Array(out)],{type:'image/gif'})}
+async function makeMp4(x,onp){const S=720,bar=72,cv=document.createElement('canvas');cv.width=S;cv.height=S+bar;const ctx=cv.getContext('2d'),fr=xFrames(x),type=mp4Type(),rec=new MediaRecorder(cv.captureStream(30),{mimeType:type,videoBitsPerSecond:1500000}),chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const done=new Promise(r=>{rec.onstop=r});drawFrame(ctx,fr[0].s,S,fr[0].label,bar);rec.start(200);
+  const step=fr.length>100?250:400,hold=async ms=>{const t0=Date.now();while(Date.now()-t0<ms){ctx.fillStyle='#1f6b52';ctx.fillRect(S-2,S+bar-2,2,2);await new Promise(r=>setTimeout(r,60))}};
+  for(let f=0;f<fr.length;f++){drawFrame(ctx,fr[f].s,S,fr[f].label,bar);onp(f,fr.length);await hold(f===0?900:f===fr.length-1?1800:step)}
+  rec.stop();await done;return new Blob(chunks,{type:'video/mp4'})}
+async function exportAct(a){if(!XS||XBUSY)return;const base='weiqi-'+today().replace(/-/g,'')+'-'+XS.recs.length;
+  if(a==='x-copy'){try{await navigator.clipboard.writeText(sgfOf(XS));XMSG='棋譜已經複製，可以貼到 LINE 或其他圍棋 App。'}catch(e){const t=$('sgf');if(t){t.focus();t.select()}XMSG='沒辦法自動複製。棋譜已經選起來了，請長按後選「複製」。'}return renderExport()}
+  if(a==='x-txt'){XBUSY=true;await saveFile(base+'.txt',sgfOf(XS));XBUSY=false;return VIEW==='export'&&renderExport()}
+  XBUSY=true;const me=XS,prog=(k,n)=>{XMSG=`${a==='x-gif'?'正在做 GIF 動畫':'正在錄 MP4 影片'}：${k+1}／${n}`;if(VIEW==='export'&&XS===me)renderExport()};
+  try{const blob=a==='x-gif'?await makeGif(me,prog):await makeMp4(me,prog);if(XS!==me)return;XMSG='做好了，準備存檔…';if(VIEW==='export')renderExport();await saveFile(base+(a==='x-gif'?'.gif':'.mp4'),blob)}
+  catch(e){XMSG=a==='x-gif'?'GIF 動畫沒有做成功，請再試一次。':'這個瀏覽器錄 MP4 失敗了，請改用 GIF 動畫。'}
+  XBUSY=false;if(VIEW==='export'&&XS===me)renderExport()}
+
+// ───────── AI 深度講解：用神經網路找出勝率掉最多的幾手 ─────────
+async function deepReview(){const my=PL,src=my&&my.src;if(!src||my.busy||my.deep||!src.recs.length)return;my.busy=true;stopPL();my.note='正在載入棋力引擎（第一次約 8 MB）…';renderPL();
+  try{await nnLoad()}catch(e){my.busy=false;my.note='棋力引擎載入失敗，請確認網路後再試。';if(PL===my&&VIEW==='pl')renderPL();return}
+  const recs=src.recs,N=recs.length,wb=[],best=[];
+  for(let k=0;k<=N;k++){if(PL!==my)return;const s=k<N?recs[k].before:recs[N-1].after,c=k<N?recs[k].c:3-recs[N-1].c,e=nnEval(s,c,recs.slice(0,k)),HW=s.n*s.n;wb.push(c===B?e.win:1-e.win);
+    let bi=-1,bp=e.pr[HW];for(let i=0;i<HW;i++)if(e.pr[i]>bp){bp=e.pr[i];bi=i}best.push(bi);
+    if(k%2===0){my.note=`AI 正在看第 ${k}／${N} 手…`;if(VIEW==='pl')renderPL();await new Promise(r=>setTimeout(r,0))}}
+  const drops=[];for(let k=0;k<N;k++){const r=recs[k];if(src.ai&&r.c!==B)continue;drops.push([r.c===B?wb[k]-wb[k+1]:wb[k+1]-wb[k],k])}
+  drops.sort((a,b)=>b[0]-a[0]);const key=drops.filter(d=>d[0]>.08).slice(0,3).map(d=>d[1]).sort((a,b)=>a-b),pc=v=>Math.round(v*100)+'%';
+  for(let k=0;k<N;k++){const f=my.frames[k+1];if(!f)break;f.cap+=` 黑棋勝率 ${pc(wb[k])} → ${pc(wb[k+1])}。`;
+    if(key.includes(k)){const sug=best[k]>=0&&best[k]!==recs[k].i;f.cap='【關鍵】'+f.cap+(sug?'AI 會下在虛線圈。':'');if(sug)f.hint=[best[k]]}}
+  my.frames[0].cap=key.length?`AI 看完了，找到 ${key.length} 個關鍵手：第 ${key.map(k=>k+1).join('、')} 手。按「下一步」逐手看。`:'AI 看完了：沒有明顯的大失誤，下得很穩。';
+  my.deep=true;my.busy=false;my.note='';my.fi=0;if(PL===my&&VIEW==='pl')renderPL()}
+
+// ───────── 路由與事件 ─────────
+function route(){stopPL();PL=null;GT++;const h=location.hash.replace('#','')||'home',m=/^(lesson|video|level)-(\d+)$/.exec(h),home=$('v-home'),app=$('v-app'),k=m?+m[2]:0;
+  const show=()=>{home.hidden=true;app.hidden=false};let tab=m?m[1]+'s':h;
+  if(m&&m[1]==='lesson'&&LESSONS[k-1]){show();openDeck('lesson',k-1)}
+  else if(m&&m[1]==='video'&&VIDEOS[k-1]){show();openVideo(k-1)}
+  else if(m&&m[1]==='level'&&k>=1&&k<=100){show();openDeck('level',k)}
+  else if(h==='practice'){show();openDeck('practice')}
+  else if(h==='daily'||h==='adapt'){show();openDeck(h);tab='home'}
+  else if(h==='records'){show();renderRecords();tab='home'}
+  else if(h==='play'){show();renderSetup()}
+  else{if(!['lessons','videos','levels'].includes(h))tab='home';app.hidden=true;home.hidden=false;
+    for(const p of home.querySelectorAll('.tab'))p.hidden=p.dataset.tab!==tab;renderHome()}
+  for(const a of $('tabs').children){const on=a.dataset.t===tab;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  document.querySelector('.page').scrollTop=0}
+let VIEW='';
+$('app').addEventListener('click',ev=>{const svg=ev.target.closest('svg.board');
+  if(svg){if(VIEW!=='game'&&VIEW!=='deck')return;const i=tapIndex(svg,ev);return VIEW==='game'?tapGame(i):tapDeck(i)}
+  const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;if(a!=='pick')sfx('tap');
+  if(a==='pick')pickDeck(+b.dataset.k);else if(a==='hint')hintDeck();else if(a==='redo')loadStep();else if(a==='next')nextDeck();
+  else if(a==='goto'){deck.si=+b.dataset.k;loadStep()}
+  else if(a==='undo')undoGame();else if(a==='pass')passGame();else if(a==='again'){if(G.free)startFree();else launch(lvCfg(G.level),G.level)}
+  else if(a==='count')countGame();
+  else if(a==='export'){if(VIEW==='pl'){const my=PL;stopPL();openExport(my.src,()=>{PL=my;renderPL()})}else openExport(srcOfGame(),()=>renderGame())}
+  else if(a.slice(0,2)==='x-'){if(a==='x-back'){if(!XBUSY&&XBACK)XBACK()}else exportAct(a)}
+  else if(a==='deep')deepReview();
+  else if(a==='rec'){const e=(store.log||[])[+b.dataset.k];if(e)openReview(srcOfLog(e),()=>renderRecords())}
+  else if(a==='opp'){F.opp=+b.dataset.k;renderSetup()}
+  else if(a==='teach'){F.teach=!F.teach;if(VIEW==='setup')renderSetup();else renderGame()}
+  else if(a==='start')startFree();
+  else if(a==='setup'){GT++;renderSetup()}
+  else if(a==='review')openReview();
+  else if(a==='pl-prev')stepPL(-1);else if(a==='pl-next')stepPL(1);else if(a==='pl-play')playPL();
+  else if(a==='pl-speak'){PL.speak=!PL.speak;if(!PL.speak){try{speechSynthesis.cancel()}catch(e){}}renderPL();sayPL()}
+  else if(a==='pl-back'){const bk=PL&&PL.back;stopPL();PL=null;if(bk)bk();else renderGame()}});
+$('app').addEventListener('change',ev=>{const k=ev.target.dataset.set;if(!k)return;const v=+ev.target.value;
+  if(k==='f-goal')F.goal=v;else if(k==='f-hc')F.hcAuto=!!v;else F.n=v;renderSetup()});
+// 記住目前是哪一種畫面，棋盤點擊才知道要交給誰
+for(const[fn,v]of[['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderExport','export']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
+// 全螢幕：按下就切到放大版面（收起角色對話與設定，棋盤吃滿畫面），並試著請瀏覽器進入真正的全螢幕
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+let BIG=false;
+function setBig(v){BIG=v;document.documentElement.classList.toggle('fs',v);const b=$('fs');b.textContent=v?'離開全螢幕':'全螢幕';b.setAttribute('aria-pressed',v?'true':'false')}
+$('fs').addEventListener('click',()=>{const d=document.documentElement;setBig(!BIG);
+  try{if(!BIG){if(fsEl()){const x=document.exitFullscreen||document.webkitExitFullscreen;x&&x.call(document)}}
+    else{const r=d.requestFullscreen||d.webkitRequestFullscreen;if(r){const q=r.call(d);if(q&&q.catch)q.catch(()=>{})}}}catch(e){}});
+for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(!fsEl()&&BIG)setBig(false)});
+function sndLabel(){const b=$('snd');b.textContent=store.mute?'音效關':'音效開';b.setAttribute('aria-pressed',store.mute?'false':'true')}
+$('snd').addEventListener('click',()=>{store.mute=!store.mute;save();sndLabel();sfx('ok')});sndLabel();
+$('tabs').addEventListener('click',ev=>{if(ev.target.closest('a'))sfx('tap')});
+$('v-home').addEventListener('click',ev=>{if(ev.target.closest('a,button,summary'))sfx('tap')});
+function bgmLabel(){const on=store.bgm!==false,b=$('bgm');b.textContent=on?'音樂開':'音樂關';b.setAttribute('aria-pressed',on?'true':'false')}
+$('bgm').addEventListener('click',()=>{store.bgm=store.bgm===false;save();bgmLabel();if(store.bgm)bgmStart();else bgmStop()});bgmLabel();
+// 瀏覽器要等使用者第一次點畫面才准出聲；離開頁面時暫停
+document.addEventListener('pointerdown',()=>bgmStart());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmStop();else if(AC)bgmStart()});
+$('slots').addEventListener('click',ev=>{const b=ev.target.closest('[data-p]');if(b){curTier=-1;loginAs(b.dataset.p)}});
+$('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.value)){i.value='';i.blur()}else{i.focus();i.placeholder='請輸入還沒用過的新名字'}});
+$('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
+addEventListener('hashchange',route);
+route();
+cloudInit();
+// 離線 App：只在一般網站（https 或本機）註冊；Claude artifact 裡不註冊
+if('serviceWorker' in navigator&&!hasClaude()&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>{
+    // 等 10 秒、不在省流量模式時，先把神經網路引擎（約 8 MB）存起來，之後離線也能和人物角色對戰
+    const c=navigator.connection;if(c&&(c.saveData||c.type==='cellular'))return;
+    setTimeout(()=>{fetch('kata.js').catch(()=>{})},10000)}).catch(()=>{})})}
+</script>
+</body>
+</html>
