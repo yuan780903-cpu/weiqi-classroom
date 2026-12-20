@@ -191,3 +191,10 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - `mistPz(e,m)` 轉成一般題目物件（board/task/mark/ok/no），`_g='時間:手數'`；做對記在 `store.GM[_g]=1`，沒做對的排前面。
 - 題目正解一律由 `solutions()`／`attempt()` 判斷，不寫死答案。
 - 入口：對戰紀錄頁「實戰錯題・N 題要練」、對局結束的「練錯題」（`G.mk`）。
+
+## 限時挑戰（#timed，v1.16.0）
+
+- `renderTimed()` 選時間頁；`openTimed(sec)` 開始：`deck={kind:'timed',steps,si,T:{sec,end,ok,miss,skip,bag}}`，題目由 `tmNext()` 從 POOL 洗牌袋子抽、隨機轉向，答完一輪再洗。
+- 計時器 `TM`（setInterval 1 秒）只改 `#tmr` 的文字，不重畫整頁；`route()` 一開頭 `stopTimed()`，所以離開頁面一定停表。頁面在背景時把 `end` 往後延（等於暫停）。
+- 答對走一般 `win()` → `tmWin()`，0.7 秒後換題；答錯走 `missed()`（T.miss++，也照常進錯題本）；「跳過」T.skip++。限時模式沒有提示鈕。
+- 時間到 `tmEnd()`：更新 `store.TT[秒數]` 最好成績與 `runs`，顯示結算畫面（新紀錄蓋章）。

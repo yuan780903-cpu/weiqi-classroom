@@ -207,7 +207,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   <div class="slots" id="slots"></div>
   <form id="newP"><input id="pname" maxlength="8" autocomplete="off" placeholder="輸入名字：登入、新增或改名" aria-label="玩家名字"><button class="btn" type="submit">登入</button><button class="btn" type="button" id="renameP">改名</button></form>
 </section>
-<div class="cta"><a class="btn pri" id="goOn" href="#lessons">開始上課</a><a class="btn" id="goDaily" href="#daily">今日三題</a><a class="btn" id="goAdapt" href="#adapt">程度挑戰</a><a class="btn" id="goQuest" href="#week">本週任務</a><a class="btn" id="goWrong" href="#wrong" hidden>錯題本</a><a class="btn" href="#records">對戰紀錄</a><a class="btn" id="goInst" href="#install">安裝成 App</a></div>
+<div class="cta"><a class="btn pri" id="goOn" href="#lessons">開始上課</a><a class="btn" id="goDaily" href="#daily">今日三題</a><a class="btn" id="goAdapt" href="#adapt">程度挑戰</a><a class="btn" href="#timed">限時挑戰</a><a class="btn" id="goQuest" href="#week">本週任務</a><a class="btn" id="goWrong" href="#wrong" hidden>錯題本</a><a class="btn" href="#records">對戰紀錄</a><a class="btn" id="goInst" href="#install">安裝成 App</a></div>
 <ul class="cast" id="cast" aria-label="教室裡的朋友"></ul>
 <details class="note">
   <summary>給爸媽的說明<small class="ver" id="ver"></small></summary>
@@ -1277,7 +1277,7 @@ function openDeck(kind,arg){
   deck.fin=false;loadStep()}
 function loadStep(){const st=deck.steps[deck.si];cur={s:parse(st.board),marks:new Set(),placed:0,done:false,msg:'',hint:[],wrong:-1,ghosts:[],xo:new Set()};renderDeck()}
 function defNo(t){return t.type==='capture'?'這一步吃不到棋子。找找看對方只剩哪一口氣。':t.type==='escape'?'這樣還是只剩一口氣，會被吃掉。換個方向試試。':t.type==='atari'?'下完以後，白子要剛好只剩一口氣才對。':'不是這裡，再試試看。'}
-function win(st){cur.done=true;cur.hint=[];cur.wrong=-1;cur.msg=(st.ok||'答對了！')+wkWin()+(deck.kind!=='lesson'?qtEv('pz'):'');if(deck.kind==='practice'){store.P[deck.si]=1;save()}if(deck.kind==='mist'&&st._g){(store.GM||(store.GM={}))[st._g]=1;save()}
+function win(st){cur.done=true;cur.hint=[];cur.wrong=-1;cur.msg=(st.ok||'答對了！')+wkWin()+(deck.kind!=='lesson'?qtEv('pz'):'');if(deck.kind==='practice'){store.P[deck.si]=1;save()}if(deck.kind==='timed')tmWin();if(deck.kind==='mist'&&st._g){(store.GM||(store.GM={}))[st._g]=1;save()}
   if(deck.kind==='adapt'&&!cur.miss){store.pl=Math.min(8,(store.pl||1)+.5);save()}}
 function tapDeck(i){const st=deck.steps[deck.si],t=st.task;if(cur.done||i<0)return;cur.wrong=-1;cur.hint=[];
   if(t.type==='place'){const c=t.alt&&cur.placed%2?W:B,r=move(cur.s,i,c);if(typeof r==='string'){cur.msg=WHY[r]}else{cur.s=r;cur.placed++;cur.msg=t.k>1?`已經下了 ${cur.placed} 顆，${cur.placed<t.k?'換'+(cur.placed%2?'白':'黑')+'棋。':''}`:'';if(cur.placed>=t.k)win(st)}}
@@ -1306,7 +1306,8 @@ function nextDeck(){
   if(deck.si<deck.steps.length-1){deck.si++;loadStep()}else{deck.fin=true;if(deck.kind==='lesson'){store.L[deck.li]=1;save();qtEv('ls',1)}renderDeck()}}
 function renderDeck(){const d=deck,app=$('app'),st=d.steps[d.si];
   if(d.fin&&d.kind==='daily'){app.innerHTML=bar('今日三題','完成')+`<section class="fin"><div class="stamp">完成</div><h2>今天的三題做完了！</h2><p>已經連續 ${(store.daily||{}).streak||1} 天。明天再來，題目會換新的。</p>${qtFin()}<div class="cta"><a class="btn pri" href="#adapt">再做程度挑戰</a><a class="btn" href="#home">回首頁</a></div></section>`;return}
-  const head=d.kind==='mist'?bar('實戰錯題',esc(st.tag),`${d.si+1}／${d.steps.length}`):d.kind==='review'?bar('錯題本',esc(st.tag),`${d.si+1}／${d.steps.length}`):d.kind==='daily'?bar('今日三題',esc(st.tag),`${d.si+1}／3`):d.kind==='adapt'?bar('程度挑戰',`等級 ${Math.round(store.pl||1)}・${esc(st.tag)}`,''):d.kind==='lesson'?bar(`第${NUM[d.li]}課`,esc(d.title),`${d.si+1}／${d.steps.length}`):d.kind==='practice'?bar('技巧題庫',esc(st.tag),`${d.si+1}／${d.steps.length}`):bar(`第 ${d.L} 關`,'技巧題・'+esc(st.tag),'1／2');
+  const head=d.kind==='timed'?bar('限時挑戰',`答對 ${d.T.ok} 題`,`<span id="tmr" class="tmr${tmLeft()<=10?' low':''}" role="timer">${tmText()}</span>`):d.kind==='mist'?bar('實戰錯題',esc(st.tag),`${d.si+1}／${d.steps.length}`):d.kind==='review'?bar('錯題本',esc(st.tag),`${d.si+1}／${d.steps.length}`):d.kind==='daily'?bar('今日三題',esc(st.tag),`${d.si+1}／3`):d.kind==='adapt'?bar('程度挑戰',`等級 ${Math.round(store.pl||1)}・${esc(st.tag)}`,''):d.kind==='lesson'?bar(`第${NUM[d.li]}課`,esc(d.title),`${d.si+1}／${d.steps.length}`):d.kind==='practice'?bar('技巧題庫',esc(st.tag),`${d.si+1}／${d.steps.length}`):bar(`第 ${d.L} 關`,'技巧題・'+esc(st.tag),'1／2');
+  if(d.fin&&d.kind==='timed'){const T=d.T,mn=T.sec/60;app.innerHTML=bar('限時挑戰','時間到')+`<section class="fin"><div class="stamp">${T.best?'新紀錄':'時間到'}</div><h2>${mn} 分鐘答對 ${T.ok} 題</h2><p>${T.best?(T.prev?`比上次最好的 ${T.prev} 題還多！`:'這是你的第一個紀錄。'):`最好成績是 ${store.TT[String(T.sec)]} 題。`}${T.miss||T.skip?`這次答錯 ${T.miss} 次、跳過 ${T.skip} 題，答錯的題目在錯題本。`:'一次都沒有答錯！'}</p>${qtFin()}<div class="cta"><button class="btn pri" data-act="tm-go" data-s="${T.sec}">再挑戰一次</button><button class="btn" data-act="tm-menu">換時間</button><a class="btn" href="#home">回首頁</a></div></section>`;return}
   if(d.fin&&d.kind==='mist'){const c=mistCount();app.innerHTML=bar('實戰錯題','完成')+`<section class="fin"><div class="stamp">完成</div><h2>實戰錯題做完了！</h2><p>${c.un?`還有 ${c.un} 題沒做對，可以再練一次。`:'每一題都做對了。下次對局，看到這些機會就不會再錯過。'}</p>${qtFin()}<div class="cta">${c.un?'<a class="btn pri" href="#mist" data-act="mist-again">再練一次</a>':'<a class="btn pri" href="#play">去下棋</a>'}<a class="btn" href="#records">對戰紀錄</a></div></section>`;return}
   if(d.fin&&d.kind==='review'){const left=Object.keys(store.W||{}).length,due=wkDue().length;app.innerHTML=bar('錯題本','完成')+`<section class="fin"><div class="stamp">完成</div><h2>這一輪錯題做完了！</h2><p>${left?`本子裡還有 ${left} 題${due?`，其中 ${due} 題今天還要再練`:'，過幾天會再出現'}。`:'錯題本清空了，好厲害！'}</p><div class="cta">${due?'<button class="btn pri" data-act="wk-go">再練一輪</button>':''}<a class="btn${due?'':' pri'}" href="#home">回首頁</a></div></section>`;return}
   if(d.fin){const last=d.kind==='lesson'&&d.li===LESSONS.length-1;
@@ -1316,6 +1317,7 @@ function renderDeck(){const d=deck,app=$('app'),st=d.steps[d.si];
   const fb=cur.msg?`<div class="fb${cur.done?' ok':''}" role="status"><span class="m">${cur.done?'○':'！'}</span><span>${esc(cur.msg)}</span></div>`:`<div class="fb empty" role="status">${t.type==='choice'||t.type==='count'?'選一個答案。':'用手指點棋盤。'}</div>`;
   const dots=d.kind==='practice'?`<div class="dots" aria-label="題號">${d.steps.map((_,k)=>`<button class="${store.P[k]?'s':''}${k===d.si?' c':''}" data-act="goto" data-k="${k}" aria-label="第 ${k+1} 題">${k+1}</button>`).join('')}</div>`:'';
   const nx=d.kind==='level'?'開始對戰':d.kind==='adapt'||(d.kind==='review'&&d.si<d.steps.length-1)?'下一題':d.si<d.steps.length-1?'下一步':'完成';
+  if(d.kind==='timed'){app.innerHTML=head+sayBox('cat',st.say)+`<div class="bw">${board}</div>${opts}${fb}<div class="ctl"><div class="l"><button class="btn" data-act="redo"${cur.done?' disabled':''}>重來</button></div><button class="btn pri" data-act="tm-skip"${cur.done?' disabled':''}>跳過</button></div>`;return}
   app.innerHTML=head+sayBox('cat',st.say)+`<div class="bw">${board}</div>${opts}${fb}<div class="ctl"><div class="l"><button class="btn" data-act="hint"${cur.done?' disabled':''}>提示</button><button class="btn" data-act="redo">重來</button></div><button class="btn pri" data-act="next"${cur.done?'':' disabled'}>${nx}</button></div>${dots}`}
 
 // ───────── 對戰 ─────────
@@ -1469,7 +1471,7 @@ function today(off){const d=new Date(Date.now()-(off||0)*864e5);return d.getFull
 function dailySet(){const d=today();let h=7;for(const ch of d)h=(h*31+ch.charCodeAt(0))%100003;return[0,1,2].map(k=>wkPz((h+k*11)%POOL.length,SYMS[(h+k)%SYMS.length]))}
 function dailyDone(){const t=today(),D=store.daily||{};if(D.d===t)return;store.daily={d:t,streak:D.d===today(1)?(D.streak||0)+1:1};save();qtEv('daily',1)}
 function pickAdapt(){const L=Math.round(store.pl||1);let c=PLV.map((v,i)=>Math.abs(v-L)<=1?i:-1).filter(i=>i>=0);if(!c.length)c=PLV.map((_,i)=>i);return wkPz(c[(Math.random()*c.length)|0],(Math.random()*8)|0)}
-function missed(){if(cur.miss)return;cur.miss=1;if(deck.kind==='adapt'){store.pl=Math.max(1,(store.pl||1)-.5);save()}wkMiss()}
+function missed(){if(deck.kind==='timed')deck.T.miss++;if(cur.miss)return;cur.miss=1;if(deck.kind==='adapt'){store.pl=Math.max(1,(store.pl||1)-.5);save()}wkMiss()}
 // ───────── 錯題本（2026-12）─────────
 // store.W = { '題號:轉向': {d:'下次要考的日期', n:複習連續答對次數, c:答錯次數} }。舊存檔沒有 W，用到時才建立。
 // 上課（lesson）不收；技巧題、今日三題、程度挑戰、闖關的技巧題、錯題本本身都收。答錯或按提示＝收進來、明天再考；
@@ -1597,6 +1599,21 @@ function srcOfLog(e){let s=initBoard(e.n,e.hc||0);const init=s,recs=[];
 function sgfOf(x){const n=x.n,p=i=>AZ[i%n]+AZ[(i/n)|0],nm=t=>String(t).replace(/[\]\\]/g,'');let s=`(;GM[1]FF[4]CA[UTF-8]SZ[${n}]KM[0]PB[${nm(x.pb)}]PW[${nm(x.pw)}]`;const ab=[];
   x.init.g.forEach((v,i)=>{if(v===B)ab.push(p(i))});if(ab.length)s+=`HA[${ab.length}]AB`+ab.map(q=>`[${q}]`).join('');if(x.result)s+=`RE[${x.result}]`;if(x.log&&x.log.note)s+=`C[${String(x.log.note).replace(/([\]\\])/g,'\\$1')}]`;
   for(const r of x.recs)s+=`;${r.c===B?'B':'W'}[${r.i<0?'':p(r.i)}]`;return s+')'}
+// ───────── 限時挑戰：1 或 3 分鐘內答越多題越好。答對自動換題，答錯可再試或跳過。最好成績存 store.TT={'60':n,'180':n,runs} ─────────
+let TM=0;
+function stopTimed(){if(TM){clearInterval(TM);TM=0}}
+function tmLeft(){return Math.max(0,Math.ceil((deck.T.end-Date.now())/1000))}
+function tmText(){const s=tmLeft();return s>=60?`剩 ${Math.floor(s/60)} 分 ${String(s%60).padStart(2,'0')} 秒`:`剩 ${s} 秒`}
+function tmNext(){const T=deck.T;if(!T.bag.length)T.bag=[...POOL.keys()].sort(()=>Math.random()-.5);const pi=T.bag.pop();deck.steps.push(wkPz(pi,SYMS[(Math.random()*SYMS.length)|0]));deck.si=deck.steps.length-1;loadStep()}
+function openTimed(sec){stopTimed();deck={kind:'timed',steps:[],si:0,T:{sec,end:Date.now()+sec*1000,ok:0,miss:0,skip:0,bag:[],last:Date.now()}};tmNext();
+  TM=setInterval(()=>{if(!deck||deck.kind!=='timed'||location.hash!=='#timed')return stopTimed();const T=deck.T,now=Date.now();if(document.hidden)T.end+=now-T.last;T.last=now;
+    if(tmLeft()<=0)return tmEnd();const e=$('tmr');if(e){e.textContent=tmText();e.classList.toggle('low',tmLeft()<=10)}},1000)}
+function tmEnd(){stopTimed();const T=deck.T,R=store.TT||(store.TT={}),k=String(T.sec);T.prev=R[k]||0;T.best=T.ok>T.prev;if(T.best)R[k]=T.ok;R.runs=(R.runs||0)+1;save();deck.fin=1;renderDeck()}
+function tmWin(){const T=deck.T;T.ok++;const si=deck.si;setTimeout(()=>{if(deck&&deck.kind==='timed'&&!deck.fin&&deck.si===si&&TM)tmNext()},700)}
+function renderTimed(){const R=store.TT||{},b=k=>R[k]?`最好 ${R[k]} 題`:'還沒有紀錄';
+  $('app').innerHTML=bar('限時挑戰','答越多題越好')+`<section class="tms"><p class="tmi">時間內盡量多答。答對會自動換下一題；答錯可以再試，或按「跳過」。答錯的題目會放進錯題本。</p>
+  <div class="tmc"><button class="btn pri" data-act="tm-go" data-s="60"><b>1 分鐘</b><small>${b('60')}</small></button><button class="btn" data-act="tm-go" data-s="180"><b>3 分鐘</b><small>${b('180')}</small></button></div>
+  <p class="tmi">${R.runs?`已經挑戰 ${R.runs} 次。`:'第一次挑戰，先選 1 分鐘試試看。'}不想看時間的話，可以改做「程度挑戰」。</p></section>`}
 // ───────── 實戰錯題：從對 AI 的對局（小朋友執黑）找出漏吃、沒逃、漏掉雙叫吃 ─────────
 // 只看黑棋的手。每盤最多 3 題、同一個機會連續錯過只算一次。做對的記在 store.GM['對局時間:手數']=1。
 const MIST_C={};
@@ -1784,7 +1801,7 @@ function tapTry(i){const T=PL&&PL.tr;if(!T||T.busy||i<0)return;const c=T.c,t=mov
     T.msg=m+` 對方回在這裡${tt.captured.length?`，吃掉你 ${tt.captured.length} 顆`:''}。${inAtari(tt,c)?'小心，你有棋子被叫吃了！':'再下下看。'}`;renderPL()},450)}
 
 // ───────── 路由與事件 ─────────
-function route(){stopPL();PL=null;GT++;const h=location.hash.replace('#','')||'home',pr=$('prt');if(pr&&!h.startsWith('handout'))pr.remove();const m=/^(lesson|video|level)-(\d+)$/.exec(h),home=$('v-home'),app=$('v-app'),k=m?+m[2]:0;
+function route(){stopPL();stopTimed();PL=null;GT++;const h=location.hash.replace('#','')||'home',pr=$('prt');if(pr&&!h.startsWith('handout'))pr.remove();const m=/^(lesson|video|level)-(\d+)$/.exec(h),home=$('v-home'),app=$('v-app'),k=m?+m[2]:0;
   const show=()=>{home.hidden=true;app.hidden=false};let tab=m?m[1]+'s':h;
   if(m&&m[1]==='lesson'&&LESSONS[k-1]){show();openDeck('lesson',k-1)}
   else if(m&&m[1]==='video'&&VIDEOS[k-1]){show();openVideo(k-1)}
@@ -1796,6 +1813,7 @@ function route(){stopPL();PL=null;GT++;const h=location.hash.replace('#','')||'h
   else if(h==='week'){show();renderQuest();tab='home'}
   else if(h==='sgf'){show();renderSgf();tab='home'}
   else if(h==='mist'){show();openMist();tab='home'}
+  else if(h==='timed'){show();renderTimed();tab='home'}
   else if(h==='handout'||h==='handout-wrong'){show();if(h==='handout-wrong')HO.src='wrong';if(HO.src==='wrong'&&!Object.keys(store.W||{}).length)HO.src='all';HO.pages=null;renderHandout();tab='home'}
   else if(h==='play'){show();renderSetup()}
   else if(h==='install'){show();renderInstall();tab='home'}
@@ -1825,6 +1843,9 @@ $('app').addEventListener('click',ev=>{const svg=ev.target.closest('svg.board');
   else if(a==='pl-speak'){PL.speak=!PL.speak;if(!PL.speak){try{speechSynthesis.cancel()}catch(e){}}renderPL();sayPL()}
   else if(a==='mk-coord'||a==='mk-num'){const k=a==='mk-coord'?'coord':'mvn';store[k]=!store[k];save();if(PL&&VIEW==='pl')renderPL();else if(G&&VIEW==='game')renderGame()}
   else if(a==='mist-again'){openMist()}
+  else if(a==='tm-go'){if(location.hash!=='#timed')history.replaceState(null,'','#timed');openTimed(+b.dataset.s)}
+  else if(a==='tm-menu'){stopTimed();renderTimed()}
+  else if(a==='tm-skip'){if(deck&&deck.kind==='timed'&&!cur.done){deck.T.skip++;tmNext()}}
   else if(a==='sg-go'){const t=($('sgfIn')||{}).value||'';if(t.trim())sgfOpen(t,true);else{SG.msg='先貼上棋譜，或按「選棋譜檔」。';renderSgf()}}
   else if(a==='sg-old'){const e=(store.sgf||[])[+b.dataset.k];if(e)sgfOpen(e.s,false)}
   else if(a==='ho-n'){HO.n=+b.dataset.n;hoBuild();renderHandout()}
@@ -1835,7 +1856,7 @@ $('app').addEventListener('click',ev=>{const svg=ev.target.closest('svg.board');
 $('app').addEventListener('change',ev=>{if(ev.target.id==='sgfFile'){const f=ev.target.files&&ev.target.files[0];if(!f)return;if(f.size>500000){SG.msg='檔案太大，棋譜檔通常不到 100 KB。';return renderSgf()}f.arrayBuffer().then(b=>sgfOpen(sgfDecode(b),true),()=>{SG.msg='讀不到這個檔案。';renderSgf()});return}if(ev.target.id==='hoSrc'||ev.target.id==='hoFlip'){if(ev.target.id==='hoSrc')HO.src=ev.target.value;else HO.flip=ev.target.checked;hoBuild();return renderHandout()}const k=ev.target.dataset.set;if(!k)return;const v=+ev.target.value;
   if(k==='f-goal')F.goal=v;else if(k==='f-hc')F.hcAuto=!!v;else F.n=v;renderSetup()});
 // 記住目前是哪一種畫面，棋盤點擊才知道要交給誰
-for(const[fn,v]of[['renderInstall','install'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderSgf','sgf'],['renderMistEmpty','records'],['renderHandout','handout'],['renderExport','export']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
+for(const[fn,v]of[['renderInstall','install'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderSgf','sgf'],['renderMistEmpty','records'],['renderTimed','records'],['renderHandout','handout'],['renderExport','export']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
 // 全螢幕：按下就切到放大版面（收起角色對話與設定，棋盤吃滿畫面），並試著請瀏覽器進入真正的全螢幕
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 let BIG=false;
@@ -1858,7 +1879,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.15.0',APP_DATE='2026-12-20';
+const APP_VER='1.16.0',APP_DATE='2026-12-20';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -2020,6 +2041,11 @@ body{background:var(--bg)}
 /* 實戰錯題入口（紀錄頁） */
 .mrow{display:flex;gap:12px;align-items:center;margin:8px 0 0;font-size:16px;color:var(--soft)}.mrow .btn{flex:none}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.mrow span{display:none}}
+/* 限時挑戰 */
+.tmr{font:900 22px var(--display);white-space:nowrap;padding:2px 10px;border:2.5px solid var(--ink);border-radius:4px}.tmr.low{background:var(--ink);color:var(--card)}
+.tms{display:flex;flex-direction:column;gap:18px;max-width:720px;margin:18px auto 0}.tmi{font-size:17px;line-height:1.6;margin:0}
+.tmc{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tmc .btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 10px;min-height:120px}.tmc b{font:900 30px var(--display)}.tmc small{font-size:16px}
+@media (max-aspect-ratio:5/4) and (max-width:600px){.tmr{font-size:17px;padding:2px 6px}.tmc .btn{min-height:96px;padding:14px 6px}.tmc b{font-size:24px}.tmi{font-size:15px}}
 #prt{display:none}
 @media print{@page{size:A4;margin:0}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#prt){display:none!important}
   #prt{display:block!important}#prt svg{display:block;width:210mm;height:297mm;break-after:page;page-break-after:always}#prt svg:last-child{break-after:auto;page-break-after:auto}}
