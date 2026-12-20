@@ -243,3 +243,8 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - iPhone 在 LINE 內建瀏覽器實際可視約 375×636（扣掉上方標題列、下方工具列），小手機可到 375×560。驗收一定要跑 375×560、375×636、390×700、430×760、375×812。
 - 規則在 `@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px)` 那幾段：底部選單 44＋32px；`#v-home`、`#v-app:not(:has(.bw))` 依高度 zoom .9/.84/.8/.72；有棋盤的頁面 bar/say/ctl 緊縮、空的 fb 隱藏、`.bw` 最小 170px。
 - 必殺技圖樣 `stampHTML` 包一層：非 still 的圖樣第一次畫出記 `t0`，0.75 秒後移除，之後重畫也不再出現。玩家有取名時 who「你」改顯示 `SAVE.cur`。
+
+## 上課延伸（v1.22.0 起，大綱在 設計樣稿/課程延伸大綱.md）
+- `LESSONS` 只能往後加，不能插隊：完成紀錄 `store.L` 用索引存。復習課加 `rv:1`，標籤由 `lessonLabel(i)` 算（第N課／復習N），列表卡片 `li.rv` 顯示「復」。
+- 步驟可放 `{drill:'吃子',k:4}` 或 `{drill:['吃子','逃跑'],k:[3,3]}`：`lessonSteps()` 開課時從練習本 `WBQ` 隨機抽同技巧題。core.test 會檢查 drill 的技巧名在 WBQ 存在。
+- 做錯講解：`explainWrong(st,s,i)`（依題型算出白話原因＋`XP_TIP[技巧]`；kill 題找白棋逃跑點 `rf`，棋盤用 `esc` 畫虛線「逃」）。開關 `store.xp`（預設開）、朗讀 `store.rd`（預設關，`speakTxt`）。

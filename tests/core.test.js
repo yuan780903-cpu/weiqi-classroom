@@ -11,7 +11,7 @@ function chk(name,st){const s=parse(st.board),t=st.task;let info='';
  // 盤面合法：每塊棋都有氣
  for(let i=0;i<s.g.length;i++)if(s.g[i]&&!group(s,i).libs.length){bad++;info+=' NOLIB'+P(s,i)}
  console.log(name,st.tag||'',info)}
-LESSONS.forEach((L,i)=>L.steps.forEach((st,j)=>chk('L'+(i+1)+'.'+(j+1),st)));
+LESSONS.forEach((L,i)=>L.steps.forEach((st,j)=>{if(st.drill){for(const d of [].concat(st.drill))if(!WBQ.some(q=>q[1]===d)){bad++;console.log('BAD drill',d)}return}chk('L'+(i+1)+'.'+(j+1),st)}));
 POOL.forEach((p,i)=>chk('P'+(i+1),p));
 // 練習本：每題唯一解、轉向後解數不變、盤面合法、說明不空
 {let t0=Date.now(),nb=0;WBQ.forEach((q,i)=>{const st={tag:q[1],board:q[2].split('/'),task:q[3]},s=parse(st.board),so=solutions(st.task,s);nb++;

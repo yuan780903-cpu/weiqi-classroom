@@ -830,38 +830,69 @@ const LESSONS=[
 {t:'棋盤和棋子',d:'棋子下在交叉點，黑棋先下',steps:[
  {say:'圍棋的棋盤上有很多線。棋子要下在線和線交叉的點上，不是下在格子裡。請你點一個交叉點，放下第一顆黑子。',board:['.....','.....','.....','.....','.....'],task:{type:'place',k:1},ok:'很好！黑子穩穩站在交叉點上。'},
  {say:'下棋要輪流：黑棋下一顆，白棋下一顆。請你幫黑棋和白棋輪流各下兩顆。',board:['.....','.....','.....','.....','.....'],task:{type:'place',k:4,alt:true},ok:'黑、白、黑、白，輪流下就對了。下好的棋子不能再移動。'},
- {say:'考考你：一盤棋開始的時候，誰先下？',board:['.....','.....','.....','.....','.....'],task:{type:'choice',opts:['黑棋','白棋'],ans:0},ok:'答對了，黑棋先下。',no:'再想想，剛才第一顆放的是什麼顏色？'}]},
+ {say:'考考你：一盤棋開始的時候，誰先下？',board:['.....','.....','.....','.....','.....'],task:{type:'choice',opts:['黑棋','白棋'],ans:0},ok:'答對了，黑棋先下。',no:'再想想，剛才第一顆放的是什麼顏色？'},
+ {say:'正式的小棋盤有 9 條線。棋盤上有幾個黑黑的小圓點，叫做「星位」。正中間那一個叫「天元」，請點天元。',board:['.........','.........','.........','.........','.........','.........','.........','.........','.........'],task:{type:'point',pts:[[4,4]]},ok:'對！天元在正中央。',no:'天元在棋盤最中間，上下左右都是 4 條線。'},
+ {say:'請在右上角的星位放一顆黑子。',board:['.........','.........','.........','.........','.........','.........','.........','.........','.........'],task:{type:'point',pts:[[6,2]]},ok:'答對了！角上的星位是開局常下的好位置。',no:'右上角那個小圓點。'}]},
 {t:'棋子的氣',d:'旁邊的空點是棋子的呼吸',steps:[
  {say:'棋子上、下、左、右直線連出去的空點，叫做「氣」。氣就像棋子的呼吸。請把這顆黑子的氣全部點出來。',board:['.....','.....','..X..','.....','.....'],task:{type:'libs',at:[2,2]},ok:'中間的棋子有 4 口氣。'},
  {say:'這顆黑子站在棋盤的邊上。它有幾口氣？點點看。',board:['..X..','.....','.....','.....','.....'],task:{type:'libs',at:[2,0]},ok:'邊上的棋子只有 3 口氣。'},
  {say:'這顆黑子躲在角落。它的氣在哪裡？',board:['X....','.....','.....','.....','.....'],task:{type:'libs',at:[0,0]},ok:'角落只有 2 口氣，最容易被包圍。'},
  {say:'白子站到黑子旁邊，擋住了一口氣。黑子還剩下哪些氣？',board:['.....','.....','..XO.','.....','.....'],task:{type:'libs',at:[2,2]},ok:'被擋住一口，只剩 3 口氣。'},
+ {say:'兩顆白子擋住了黑子兩口氣。黑子還剩哪些氣？',board:['.....','..O..','.OX..','.....','.....'],task:{type:'libs',at:[2,2]},ok:'只剩 2 口氣了，黑子有點危險。'},
+ {say:'這顆黑子被三顆白子圍住。它還有幾口氣？',board:['.....','..O..','.OXO.','.....','.....'],task:{type:'choice',opts:['1 口','2 口','3 口'],ans:0},ok:'只剩 1 口氣！下一課會學到，白棋再下一手就能把它吃掉。',no:'上、下、左、右，數數還空著的有幾個。'},
  {say:'那麼，斜角的空點算不算氣？',board:['.....','.....','..X..','.....','.....'],mark:[[1,1],[3,1],[1,3],[3,3]],task:{type:'choice',opts:['算','不算'],ans:1},ok:'對，斜的不算。只有直線相連的空點才是氣。',no:'氣只算上、下、左、右，再選一次。'}]},
 {t:'吃子',d:'把氣全部堵住，就能吃掉',steps:[
  {say:'把對方棋子的氣全部堵住，就能把它吃掉，從棋盤上拿走。這顆白子只剩一口氣，請下一顆黑子吃掉它。',board:['.....','..X..','.XOX.','.....','.....'],task:{type:'capture'},ok:'吃掉了！被吃的棋子要拿出棋盤。'},
  {say:'白子靠在邊上，氣比較少。找到它最後一口氣，吃掉它。',board:['.XOX.','.....','.....','.....','.....'],task:{type:'capture'},ok:'邊上的棋子，三顆黑子就能吃掉。'},
  {say:'角落的白子只有兩口氣，已經被堵住一口。',board:['OX...','.....','.....','.....','.....'],task:{type:'capture'},ok:'角落的棋子，兩顆黑子就能吃掉。'},
- {say:'棋盤上有兩顆白子。哪一顆只剩一口氣？把它吃掉。',board:['.X...','XOX..','.....','...O.','.....'],task:{type:'capture'},ok:'你找到了只剩一口氣的那一顆。'}]},
+ {say:'棋盤上有兩顆白子。哪一顆只剩一口氣？把它吃掉。',board:['.X...','XOX..','.....','...O.','.....'],task:{type:'capture'},ok:'你找到了只剩一口氣的那一顆。'},
+ {say:'學會吃子了！接下來練一練。',board:['.....','.....','.....','.....','.....'],task:{type:'choice',opts:['開始練習'],ans:0},ok:'加油！'},
+ {drill:'吃子',k:4}]},
 {t:'手牽手',d:'連在一起的棋子，氣一起算',steps:[
  {say:'同顏色的棋子直線相連，就像手牽手，變成一家人，氣要一起算。請點出這兩顆黑子全部的氣。',board:['.....','.....','.XX..','.....','.....'],task:{type:'libs',at:[1,2]},ok:'兩顆手牽手，一共有 6 口氣，比一顆多。'},
  {say:'這兩顆黑子有沒有連在一起？',board:['.....','.X...','..X..','.....','.....'],task:{type:'choice',opts:['有','沒有'],ans:1},ok:'沒有。斜斜的不算連，要直線相鄰才算。',no:'它們是斜的，不是直線相鄰。'},
  {say:'連在一起的白子，也會一起被吃掉。這兩顆白子只剩一口氣了。',board:['.....','.XX..','XOO..','.XX..','.....'],task:{type:'capture'},ok:'一次吃掉兩顆！'},
- {say:'三顆白子手牽手躲在角落。找到最後一口氣。',board:['OOX..','OX...','.....','.....','.....'],task:{type:'capture'},ok:'三顆一起吃掉了。'}]},
+ {say:'三顆白子手牽手躲在角落。找到最後一口氣。',board:['OOX..','OX...','.....','.....','.....'],task:{type:'capture'},ok:'三顆一起吃掉了。'},
+ {say:'三顆黑子排成一個彎，它們都是一家人。請點出這一家人全部的氣。',board:['.....','.XX..','.X...','.....','.....'],task:{type:'libs',at:[1,1]},ok:'一共 7 口氣。一家人越大，氣通常越多。'},
+ {say:'練一練：盤上有大有小，先吃大的那一塊。',board:['.....','.....','.....','.....','.....'],task:{type:'choice',opts:['開始練習'],ans:0},ok:'加油！'},
+ {drill:'吃大的',k:3}]},
 {t:'叫吃和逃跑',d:'只剩一口氣時，快點逃',steps:[
  {say:'棋子只剩一口氣的時候，叫做被「叫吃」，再不逃就會被吃掉。黑子被叫吃了！請幫它往有氣的方向長出去。',board:['.....','..O..','.OXO.','.....','.....'],task:{type:'escape',at:[2,2]},ok:'逃出來了。兩顆連在一起，氣變多了。'},
  {say:'現在換你叫吃白子：下一顆黑子，讓白子只剩一口氣。',board:['.....','..X..','.XO..','.....','.....'],task:{type:'atari',at:[2,2]},ok:'叫吃！白子只剩一口氣了。'},
- {say:'黑子又被叫吃了。這次有兩個辦法：長出去逃跑，或是把叫吃你的白子吃掉。',board:['.....','.XOX.','.OXO.','.....','.....'],task:{type:'escape',at:[2,2]},ok:'安全了！逃跑和吃掉對方，都是好辦法。'}]},
+ {say:'黑子又被叫吃了。這次有兩個辦法：長出去逃跑，或是把叫吃你的白子吃掉。',board:['.....','.XOX.','.OXO.','.....','.....'],task:{type:'escape',at:[2,2]},ok:'安全了！逃跑和吃掉對方，都是好辦法。'},
+ {say:'不是每次都要逃！角落的黑子被叫吃了。往上長一手，兩顆還是只剩一口氣。這時候要逃嗎？',board:['.....','.....','.....','.O...','XO...'],task:{type:'choice',opts:['要逃','不要逃，去下別的地方'],ans:1},ok:'對！逃不掉的棋不要逃，越逃被吃得越多。',no:'長出去以後數數看，還是只有一口氣。'},
+ {say:'練一練：被叫吃的棋，找到逃出去的路。',board:['.....','.....','.....','.....','.....'],task:{type:'choice',opts:['開始練習'],ans:0},ok:'加油！'},
+ {drill:'逃跑',k:4}]},
 {t:'不能下的地方',d:'沒有氣的點是禁著點',steps:[
  {say:'三角形的點四面都是白子，黑棋下進去一口氣都沒有。黑棋可以下這裡嗎？',board:['.....','..O..','.O.O.','..O..','.....'],mark:[[2,2]],task:{type:'choice',opts:['可以','不可以'],ans:1},ok:'不可以。沒有氣的地方不能下，這叫做「禁著點」。',no:'下進去沒有氣，馬上就沒辦法呼吸了。'},
- {say:'但是有例外！如果下進去能把對方吃掉，就可以下。請吃掉角落的兩顆白子。',board:['.OX..','OX...','X....','.....','.....'],task:{type:'capture'},ok:'吃掉白子以後，黑子就有氣了，所以這一手可以下。'}]},
+ {say:'角落的三角形點，兩邊都是白子。黑棋可以下嗎？',board:['.O...','O....','.....','.....','.....'],mark:[[0,0]],task:{type:'choice',opts:['可以','不可以'],ans:1},ok:'不可以。角上只要兩顆就能做出禁著點。',no:'角落只有兩口氣，都被白子佔了。'},
+ {say:'但是有例外！如果下進去能把對方吃掉，就可以下。請吃掉角落的兩顆白子。',board:['.OX..','OX...','X....','.....','.....'],task:{type:'capture'},ok:'吃掉白子以後，黑子就有氣了，所以這一手可以下。'},
+ {say:'再一題：三顆白子在邊上，只剩一口氣。這一口氣看起來像禁著點，但是黑棋下進去能吃掉它們。',board:['.....','.....','XXX..','OOX..','.OX..'],task:{type:'capture'},ok:'吃掉三顆！能吃子的點就不是禁著點。'}]},
 {t:'兩隻眼',d:'有兩隻眼的棋吃不掉',steps:[
  {say:'黑棋在下面圍出兩個小空點，叫做「眼」。白棋下進任何一隻眼都沒有氣。白棋吃得掉這塊黑棋嗎？',board:['.....','.....','OOOOO','XXXXX','.X.XX'],task:{type:'choice',opts:['吃得掉','吃不掉'],ans:1},ok:'吃不掉。有兩隻眼的棋是「活棋」，永遠不會被吃。',no:'兩隻眼都是白棋的禁著點，白棋下不進去。'},
  {say:'這塊黑棋只有一隻眼。現在你來當白棋，下進眼裡，把黑棋全部吃掉！',board:['.....','.....','OOOOO','XXXXX','.XXXX'],task:{type:'capture',color:W},ok:'全部吃掉了。只有一隻眼不夠，要兩隻眼才能活。'},
+ {say:'黑棋左邊已經有一隻眼，右邊還有三個空點連成一排。請下一手，再做出眼來。',board:['.....','.....','OOOOO','XXXXX','.X...'],task:{type:'point',pts:[[3,4]]},ok:'下在三個空點的正中間，又多兩隻眼，這塊棋活得很漂亮。',no:'三個空點，要點在正中間才能分成兩隻眼。'},
  {say:'黑棋裡面有三個空點連成一排。請下一顆黑子，把它變成兩隻眼。',board:['.......','.......','.......','OOOOOOO','OXXXXXO','OX...XO','OXXXXXO'],task:{type:'point',pts:[[3,5]]},ok:'下在正中間，一隻大眼變成兩隻眼，活了！',no:'這樣白棋下在正中間，你就只剩一隻眼了。試試正中間。'}]},
 {t:'誰贏了',d:'地盤大的人獲勝',steps:[
  {say:'圍棋比的是誰圍的地盤大。被自己棋子圍起來的空點，就是你的地盤。數數看，黑棋圍了幾個空點？',board:['..XO.','..XO.','..XO.','..XO.','..XO.'],task:{type:'count',color:B,opts:[8,10,12]},ok:'黑棋圍了 10 個空點，圍棋叫做 10 目。',no:'一格一格數左邊的空點，再試一次。'},
  {say:'那白棋圍了幾個空點？',board:['..XO.','..XO.','..XO.','..XO.','..XO.'],task:{type:'count',color:W,opts:[3,5,7]},ok:'白棋圍了 5 目。',no:'數數右邊那一排空點。'},
- {say:'黑棋 10 目，白棋 5 目。誰贏了？',board:['..XO.','..XO.','..XO.','..XO.','..XO.'],task:{type:'choice',opts:['黑棋','白棋'],ans:0},ok:'黑棋贏。你已經學會圍棋的基本規則，可以去闖關了！',no:'地盤比較大的人獲勝。'}]}
+ {say:'黑棋 10 目，白棋 5 目。誰贏了？',board:['..XO.','..XO.','..XO.','..XO.','..XO.'],task:{type:'choice',opts:['黑棋','白棋'],ans:0},ok:'黑棋贏！地盤大的人獲勝。',no:'地盤比較大的人獲勝。'},
+ {say:'換大一點的棋盤。黑棋圍了幾目？',board:['...XO..','...XO..','...XO..','...XO..','...XO..','...XO..','...XO..'],task:{type:'count',color:B,opts:[18,21,24]},ok:'一排 3 目，7 排一共 21 目。數地可以一排一排算，比較快。你已經學會圍棋的基本規則了！',no:'一排有 3 個空點，總共幾排？'}]},
+{t:'第一到八課',d:'混在一起考，8 題練習',rv:1,steps:[
+ {say:'復習時間！前面八課學過的東西混在一起考。先數數看：這顆黑子還有幾口氣？',board:['.....','.....','..XO.','..O..','.....'],task:{type:'choice',opts:['1 口','2 口','3 口'],ans:1},ok:'2 口氣。斜的不算，被擋住的也不算。',no:'只算上下左右空著的點。'},
+ {say:'三角形的點，黑棋可以下嗎？',board:['.....','..O..','.O.O.','..O..','.....'],mark:[[2,2]],task:{type:'choice',opts:['可以','不可以'],ans:1},ok:'不可以，那是禁著點。除非下進去能吃掉對方。',no:'下進去一口氣都沒有，也吃不到白子。'},
+ {say:'有兩隻眼的棋，會不會被吃掉？',board:['.....','.....','OOOOO','XXXXX','.X.XX'],task:{type:'choice',opts:['會','不會'],ans:1},ok:'不會。兩隻眼就是活棋。',no:'兩隻眼對方都下不進去。'},
+ {say:'接下來是吃子、逃跑、吃大的混合練習，一共 8 題。',board:['.....','.....','.....','.....','.....'],task:{type:'choice',opts:['開始'],ans:0},ok:'加油！'},
+ {drill:['吃子','逃跑','吃大的'],k:[3,3,2]}]},
+{t:'連接與切斷',d:'找出斷點，自己接好，切斷對方',steps:[
+ {say:'兩顆黑子斜斜站著，還沒有手牽手。它們中間那兩個空點叫「斷點」。白棋已經佔了一個斷點，請你把另一個補起來，讓黑子連在一起。',board:['.....','.XO..','..X..','.....','.....'],task:{type:'connect',a:[1,1],b:[2,2]},ok:'接好了！三顆黑子手牽手，白棋切不斷。',no:'要下在兩顆黑子都碰得到的那個點。'},
+ {say:'換你來切斷！兩顆白子斜斜站著，黑棋已經佔了一個斷點。請下在另一個斷點，把白子切成兩半。',board:['.....','.OX..','..O..','.....','.....'],task:{type:'point',pts:[[1,2]]},ok:'切斷了！兩顆白子分開，各自的氣都變少，比較好吃。',no:'找兩顆白子中間、還空著的那個斷點。'},
+ {say:'被切斷的棋，氣會變少。連在一起的棋，氣會變多。黑子連起來以後，氣變多還是變少？',board:['.....','.....','.XX..','.....','.....'],task:{type:'choice',opts:['變多','變少'],ans:0},ok:'變多。連起來的棋比較強，比較不怕被吃。',no:'兩顆手牽手的棋，氣要一起算喔。'},
+ {say:'三顆黑子圍出一個開口，像老虎張開的嘴，叫做「虎口」。白棋下進三角形的虎口裡，會怎麼樣？',board:['.....','..X..','.X.X.','.....','.....'],mark:[[2,2]],task:{type:'choice',opts:['會被吃掉','很安全'],ans:0},ok:'會被吃掉。白棋進去只剩一口氣，馬上被叫吃。',no:'數數看，白子進到虎口裡還剩幾口氣？'},
+ {say:'白棋不聽話，跑進虎口了。請你吃掉它！',board:['.....','..X..','.XOX.','.....','.....'],task:{type:'capture'},ok:'吃掉了！虎口就是黑棋的陷阱，所以虎口也算連在一起。',no:'白子只剩下面一口氣。'},
+ {say:'白棋從上下兩邊想把黑棋切開。請找出最重要的那一點，把兩顆黑子接起來。',board:['.....','..O..','.X.X.','..O..','.....'],task:{type:'connect',a:[1,2],b:[3,2]},ok:'接得好！這一點被白棋佔走，黑棋就被切成兩半了。',no:'兩顆黑子中間只有一個空點。'},
+ {say:'學會了！接下來「練一練」，自己找出要接的地方。',board:['.....','.....','.....','.....','.....'],task:{type:'choice',opts:['開始練習'],ans:0},ok:'加油！'},
+ {drill:'連接',k:4}]}
 ];
 // 技巧題庫：闖關的每一關會依序抽一題（並翻轉、旋轉）
 const POOL=[
@@ -1164,7 +1195,7 @@ const SYMS=[0,1,6,3,5];
 const lvPuzzle=L=>wkPz((L-1)%POOL.length,SYMS[((L-1)/POOL.length|0)%SYMS.length]);
 
 // ───────── 畫面共用 ─────────
-const NUM=['一','二','三','四','五','六','七','八','九','十','十一','十二'];
+const NUM=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','二十一','二十二','二十三','二十四','二十五','二十六','二十七','二十八','二十九','三十'];
 const KEY='weiqi-classroom-v1',KEY2='weiqi-classroom-v2';
 const fresh=()=>({L:{},P:{},lv:0,all:false});
 let SAVE={cur:'小棋手',profiles:{}};
@@ -1225,6 +1256,7 @@ function boardSVG(s,o={}){const n=s.n,c=100,m=o.coord?104:64,S=(n-1)*c+2*m,P=i=>
     const pa=o.skp.path;if(pa&&pa.length>1){const d=pa.map((q,k)=>{const[x,y]=P(q);return(k?'L':'M')+x+' '+y}).join(''),[ex,ey]=P(pa[pa.length-1]);
       h+=`<path d="${d}" fill="none" stroke="${K2}" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="9" stroke-dasharray="22 14" stroke-linejoin="round" stroke-linecap="round"/><path d="M${ex-26} ${ey-26}L${ex+26} ${ey+26}M${ex+26} ${ey-26}L${ex-26} ${ey+26}" stroke="${K2}" stroke-width="12" stroke-linecap="round"/>`}}
   for(const i of o.dead||[]){if(!s.g[i])continue;const[x,y]=P(i),X=`M${x-26} ${y-26}L${x+26} ${y+26}M${x+26} ${y-26}L${x-26} ${y+26}`;h+=`<path d="${X}" stroke="${s.g[i]===B?'#fff':'#1d1d24'}" stroke-width="17" stroke-linecap="round"/><path d="${X}" stroke="#e4572e" stroke-width="9" stroke-linecap="round"/>`}
+  if(o.esc>=0&&o.esc!=null){const[x,y]=P(o.esc),wc=o.escC===B;h+=`<circle cx="${x}" cy="${y}" r="46" fill="${wc?'#3a3a42':'#fff'}" fill-opacity=".55" stroke="${wc?'#111':'#4a3418'}" stroke-width="5" stroke-dasharray="11 8"/><text x="${x}" y="${y+15}" text-anchor="middle" font-size="44" font-weight="900" fill="${wc?'#fff':'#c0392b'}">逃</text>`}
   if(o.wrong>=0){const[x,y]=P(o.wrong);h+=`<path d="M${x-24} ${y-24}L${x+24} ${y+24}M${x+24} ${y-24}L${x-24} ${y+24}" stroke="#e4572e" stroke-width="11" stroke-linecap="round"/>`}
   return h+'</svg>'}
 function tapIndex(svg,ev){const n=+svg.dataset.n,M=+svg.dataset.m||64,S=(n-1)*100+2*M;let vx,vy;
@@ -1396,10 +1428,10 @@ function bgmStop(){if(BGM.timer){clearInterval(BGM.timer);BGM.timer=0}try{if(BGM
 function renderHome(){
   $('heroBoard').innerHTML=boardSVG(parse(['.........','..XO.....','..XO..O..','..X.O....','...XO.X..','...XOO...','..X.XO...','....X.O..','.........']));
   $('cast').innerHTML=`<li title="墨墨老師">${ANI('cat')}<b>墨墨老師</b><span>黑貓｜教你每一課</span></li>`+OPP_ORDER.map(k=>OPP[k]).map(c=>`<li title="${c.n}（教室 ${c.rank}）">${ANI(c.a)}<b>${c.n}</b><span>${c.d.split('｜')[0]}｜教室 ${c.rank}</span></li>`).join('');
-  $('lessonList').innerHTML=LESSONS.map((L,i)=>`<li><a href="#lesson-${i+1}"><span><span class="k">第${NUM[i]}課</span><span class="t" style="display:block">${L.t}</span><span class="d">${L.d}</span></span>${store.L[i]?'<span class="stamp">完成</span>':'<span class="go">→</span>'}</a></li>`).join('');
+  $('lessonList').innerHTML=LESSONS.map((L,i)=>`<li${L.rv?' class="rv"':''}><a href="#lesson-${i+1}"><span><span class="k">${lessonLabel(i)}</span><span class="t" style="display:block">${L.t}</span><span class="d">${L.d}</span></span>${store.L[i]?'<span class="stamp">完成</span>':'<span class="go">→</span>'}</a></li>`).join('');
   $('videoList').innerHTML=VIDEOS.map((v,i)=>`<li><a href="#video-${i+1}"><span><span class="t">${v.t}</span><span class="d">${v.d}</span></span><span class="go">▶</span></a></li>`).join('');
   const dl=LESSONS.filter((_,i)=>store.L[i]).length,dp=POOL.filter((_,i)=>store.P[i]).length,lv=store.lv||0;
-  $('lessonProg').textContent=dl?`已完成 ${dl}／${LESSONS.length} 課`:'八堂課，每堂二到五個小關卡';
+  $('lessonProg').textContent=dl?`已完成 ${dl}／${LESSONS.length} 課`:`${LESSONS.length} 堂課，每堂有練一練`;
   $('lvProg').textContent=(lv?`已經通過 ${lv} 關｜`:'')+'二十位守關者，每位五關：先答一題技巧題，再對戰';
   if(curTier<0)curTier=Math.min(19,lv/5|0);
   $('tierPick').innerHTML=LV_OPP.map((o,T)=>{const c=OPP[o];return`<button type="button" data-tier="${T}" class="${T===curTier?'on':''}" aria-pressed="${T===curTier}" aria-label="${c.n}，教室 ${c.rank}，第 ${T*5+1} 到 ${T*5+5} 關">${ANI(c.a)}<small>${c.rank}</small></button>`}).join('');
@@ -1420,14 +1452,21 @@ $('tierPick').addEventListener('click',ev=>{const b=ev.target.closest('[data-tie
 // ───────── 上課、題庫、闖關的技巧題 ─────────
 let deck=null,cur=null;
 function openDeck(kind,arg){
-  if(kind==='lesson')deck={kind,li:arg,title:LESSONS[arg].t,steps:LESSONS[arg].steps,si:0};
+  if(kind==='lesson')deck={kind,li:arg,title:LESSONS[arg].t,steps:lessonSteps(LESSONS[arg]),si:0};
   else if(kind==='practice'){const t=arg|0,ix=t?bankIdx(t):POOL.map((_,i)=>i);deck={kind,tier:t,steps:ix.map(i=>Object.assign({},POOL[i],{_pi:i})),si:Math.max(0,ix.findIndex(i=>!store.P[i]))}}
   else if(kind==='book'){const ids=bookUnit(arg.b,arg.u);deck={kind,b:arg.b,u:arg.u,steps:ids.map(bookPz),si:Math.max(0,ids.findIndex(i=>!bkDone(i)))}}
   else if(kind==='daily')deck={kind,steps:dailySet(),si:0};
   else if(kind==='adapt')deck={kind,steps:[pickAdapt()],si:0};
   else deck={kind,L:arg,steps:[lvPuzzle(arg)],si:0};
   deck.fin=false;loadStep()}
-function loadStep(){const st=deck.steps[deck.si];cur={s:parse(st.board),marks:new Set(),placed:0,done:false,msg:'',hint:[],wrong:-1,ghosts:[],xo:new Set()};renderDeck()}
+function lessonLabel(i){const L=LESSONS[i];let n=0;for(let k=0;k<i;k++)if(!!LESSONS[k].rv===!!L.rv)n++;return L.rv?`復習${NUM[n]}`:`第${NUM[n]}課`}
+// 課程最後的「練一練」：從練習本抽同技巧的題目，每次抽不一樣的
+function lessonSteps(L){const out=[];for(const st of L.steps){if(!st.drill){out.push(st);continue}
+  const tp=[].concat(st.drill),kk=[].concat(st.k||4),pick=[];
+  tp.forEach((d,n)=>{const ids=WBQ.map((q,i)=>q[1]===d?i:-1).filter(i=>i>=0);for(let k=ids.length-1;k>0;k--){const j=(Math.random()*(k+1))|0;[ids[k],ids[j]]=[ids[j],ids[k]]}pick.push(...ids.slice(0,kk[n]||kk[0]))});
+  if(tp.length>1)for(let k=pick.length-1;k>0;k--){const j=(Math.random()*(k+1))|0;[pick[k],pick[j]]=[pick[j],pick[k]]}pick.forEach((i,n)=>{const p=bookPz(i);p.say=`練一練 ${n+1}／${pick.length}：`+p.say;p.drill=1;out.push(p)})}
+  return out}
+function loadStep(){const st=deck.steps[deck.si];try{speechSynthesis.cancel()}catch(e){}cur={rf:-1,s:parse(st.board),marks:new Set(),placed:0,done:false,msg:'',hint:[],wrong:-1,ghosts:[],xo:new Set()};renderDeck()}
 function defNo(t){return t.type==='capture'?'這一步吃不到棋子。找找看對方只剩哪一口氣。':t.type==='escape'?'這樣還是只剩一口氣，會被吃掉。換個方向試試。':t.type==='atari'?'下完以後，白子要剛好只剩一口氣才對。':'不是這裡，再試試看。'}
 function win(st){cur.done=true;cur.hint=[];cur.wrong=-1;cur.msg=(st.ok||'答對了！')+wkWin()+(deck.kind!=='lesson'?qtEv('pz'):'');if(deck.kind==='practice'){store.P[st._pi]=1;save()}if(st._b!=null){(store.BK||(store.BK={}))[st._b]=1;save()}if(deck.kind==='timed')tmWin();if(deck.kind==='mist'&&st._g){(store.GM||(store.GM={}))[st._g]=1;save()}
   if(deck.kind==='adapt'&&!cur.miss){store.pl=Math.min(8,(store.pl||1)+.5);save()}}
@@ -1438,13 +1477,36 @@ function tapDeck(i){const st=deck.steps[deck.si],t=st.task;if(cur.done||i<0)retu
     else if(!tg.has(i)){cur.wrong=i;cur.msg='這個點沒有和棋子直線相連，不是氣。'}
     else{cur.marks.add(i);cur.msg=`找到 ${cur.marks.size} 口氣了，還有嗎？`;if(cur.marks.size===tg.size)win(st)}}
   else if(t.type==='choice'||t.type==='count'){return}
-  else{const b0=cur.s,r=attempt(t,cur.s,i);if(r.bad){cur.msg=WHY[r.bad];cur.bad=1}else if(r.ok){const sk=skillOf(b0,r.t,i,B);if(sk){cur.stamp={sig:meSig(),k:sk.k,n:sk.n,at:sk.at,who:'你',p:skillPath(r.t,i,B,sk)};skCount(sk.k)}cur.s=r.t;cur.ghosts=r.t.captured;win(st)}else{cur.wrong=i;cur.msg=st.no||defNo(t)}}
+  else{const b0=cur.s,r=attempt(t,cur.s,i);if(r.bad){cur.msg=WHY[r.bad];cur.bad=1}else if(r.ok){const sk=skillOf(b0,r.t,i,B);if(sk){cur.stamp={sig:meSig(),k:sk.k,n:sk.n,at:sk.at,who:'你',p:skillPath(r.t,i,B,sk)};skCount(sk.k)}cur.s=r.t;cur.ghosts=r.t.captured;win(st)}else{cur.wrong=i;if(xpOn()){const x=explainWrong(st,b0,i);cur.msg=x.msg;cur.rf=x.rf}else cur.msg=st.no||defNo(t);speakTxt(cur.msg)}}
   if(cur.wrong>=0)missed();
   if(cur.done&&cur.stamp){sigPlay(cur.stamp.sig.s);sayMove(`${cur.stamp.sig.m}！${cur.stamp.k==='大吃'?`大吃${cur.stamp.n}顆`:cur.stamp.k}！`)}else sfx(cur.done?(cur.ghosts.length?'cap':'ok'):cur.wrong>=0||cur.bad?'no':'put');cur.bad=0;
   if(cur.done&&cur.ghosts.length&&!cur.stamp)setTimeout(()=>sfx('ok'),320);
   renderDeck()}
 function ansOf(t){return t.type==='count'?t.opts.indexOf(count(cur.s,t.color)):t.ans}
-function pickDeck(k){const st=deck.steps[deck.si];if(cur.done)return;if(k===ansOf(st.task)){win(st);sfx('ok')}else{cur.xo.add(k);cur.msg=st.no||'再想想看。';sfx('no');missed()}renderDeck()}
+// ───────── 做錯時的教學講解（開關 store.xp，預設開）＋朗讀（開關 store.rd，預設關）
+const XP_TIP={'吃子':'要吃子，先數白棋還剩幾口氣，再下在它最後一口氣上。','逃跑':'被叫吃的時候，往空點多的方向長出去。長完要有兩口氣以上才安全。','連接':'兩塊黑棋中間的空點就是斷點。要下在兩塊棋都碰得到的那一點。','吃大的':'同時可以吃好幾塊時，先吃顆數比較多的那一塊。','雙叫吃':'雙叫吃要找一個點，下下去同時讓兩塊白棋都只剩一口氣，白棋只能救一邊。','征子':'征子要從白棋氣比較多的那一邊叫吃，把它一路趕到你的棋子或棋盤邊上。','門吃':'門吃不要貼著叫吃，要先把白棋逃跑的路口關起來。','撲':'撲是先送一顆給白棋吃，讓它的氣變少，再回頭吃掉一整串。','對殺':'對殺要先數雙方的氣，從外面緊白棋的氣，比白棋早一步把氣堵完。'};
+function xpOn(){return store.xp!==false}
+function gLibs(t,i){return t.g[i]?group(t,i).libs.length:0}
+function explainWrong(st,s,i){const t=st.task,c=t.color||B,me=c===B?'黑':'白',op=c===B?'白':'黑',r=move(s,i,c),tip=XP_TIP[st.tag]||'';
+  if(typeof r==='string')return{msg:WHY[r]+(tip?'\n'+tip:'')};
+  let why='';
+  if(t.type==='capture'){const tg=[];for(let j=0;j<s.g.length;j++)if(s.g[j]===3-c&&!tg.some(g=>g.stones.includes(j))){const g=group(s,j);tg.push(g)}
+    const one=tg.filter(g=>g.libs.length===1);
+    why=one.length?`你下完以後，${op}棋最危險的那一塊還有 ${gLibs(r,one[0].stones[0])} 口氣，所以還吃不到。${op}棋只剩一口氣的那塊，最後一口氣在別的地方。`:`你下完以後，${op}棋還有氣，所以吃不到。`}
+  else if(t.type==='escape'){const a=ix(s,t.at),n=r.g[a]===c?gLibs(r,a):0;why=n?`你下完以後，這塊${me}棋只有 ${n} 口氣，${op}棋下一手就能把它吃掉。`:`這一手沒有幫被叫吃的${me}棋逃出去。`}
+  else if(t.type==='connect')why=`你下完以後，兩塊${me}棋中間還有空隙，${op}棋下在那裡就能把它們切斷。`;
+  else if(t.type==='double'){let k=0;const seen=new Set();for(let j=0;j<r.g.length;j++)if(r.g[j]===3-c&&!seen.has(j)){const g=group(r,j);g.stones.forEach(z=>seen.add(z));if(g.libs.length===1)k++}
+    why=gLibs(r,i)<2?`你下完以後，自己這顆只剩一口氣，${op}棋會先把它吃掉。`:k?`這一手只叫吃到 ${k} 塊${op}棋，${op}棋把它救走就好了。要同時叫吃兩塊才行。`:`這一手沒有叫吃到${op}棋。`}
+  else if(t.type==='atari'){const a=ix(s,t.at);why=`你下完以後，${op}棋還有 ${gLibs(r,a)} 口氣，還不是叫吃。叫吃是讓它剛好只剩一口氣。`}
+  else if(t.type==='kill'){const a=ix(s,t.at);let rf=-1;
+    const ord=[];if(r.g[a]){const g=group(r,a);ord.push(...g.libs);for(const h of sideGroups(r,g,3-c))ord.push(...h.libs)}for(let j=0;j<r.g.length;j++)ord.push(j);const tried=new Set();
+    for(const j of ord){if(rf>=0)break;if(tried.has(j)||r.g[j])continue;tried.add(j);const t2=move(r,j,3-c);if(typeof t2==='string')continue;if(t2.g[a]&&!kills(t2,a,c,c,(t.d||12)-1,{n:0}))rf=j}
+    if(rf>=0)return{msg:`你下這裡不對：${op}棋可以下在虛線圓圈「逃」的地方，氣變成 ${gLibs(move(r,rf,3-c),a)} 口，就逃掉了。`+(tip?'\n'+tip:''),rf};
+    why=`這一手沒辦法把目標${op}棋吃掉，${op}棋還有路可以逃。`}
+  else why=st.no||defNo(t);
+  return{msg:why+(tip?'\n'+tip:'')}}
+function speakTxt(text){if(!store.rd)return;try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/\n/g,'。'));u.lang='zh-TW';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function pickDeck(k){const st=deck.steps[deck.si];if(cur.done)return;if(k===ansOf(st.task)){win(st);sfx('ok')}else{cur.xo.add(k);cur.msg=st.no||'再想想看。';sfx('no');missed();speakTxt(cur.msg)}renderDeck()}
 function hintDeck(){const st=deck.steps[deck.si],t=st.task;if(cur.done)return;missed();
   if(t.type==='libs'){cur.hint=group(cur.s,ix(cur.s,t.at)).libs.filter(i=>!cur.marks.has(i));cur.msg='虛線圈起來的地方都是氣，點點看。'}
   else if(t.type==='place')cur.msg='點任何一個線和線交叉的地方。';
@@ -1467,14 +1529,14 @@ function renderDeck(){const d=deck,app=$('app'),st=d.steps[d.si];
   if(d.fin&&d.kind==='practice'&&d.tier){const b=BANK[d.tier-1],ix=bankIdx(d.tier),dn=bankDone(d.tier),nx=BANK[d.tier];
     app.innerHTML=bar('技巧題庫',b.n+'・完成')+`<section class="fin"><div class="stamp">${dn===ix.length?'完成':'做完'}</div><h2>${b.n}的 ${ix.length} 題做完了！</h2><p>${dn===ix.length?(nx?`每一題都做對了，可以往「${nx.n}」挑戰。`:'最難的一級也全部做對了！去闖關，把技巧用出來。'):`還有 ${ix.length-dn} 題沒做對，回去再做一次會更熟。`}</p>${qtFin()}<div class="cta">${dn<ix.length?`<a class="btn pri" href="#practice-${d.tier}" data-act="bk-again">再做沒做對的</a>`:nx?`<a class="btn pri" href="#practice-${d.tier+1}">做${nx.n}題</a>`:`<a class="btn pri" href="#level-${Math.min(100,(store.lv||0)+1)}">去闖關</a>`}<a class="btn" href="#practice">選級別</a></div></section>`;return}
   if(d.fin){const last=d.kind==='lesson'&&d.li===LESSONS.length-1;
-    app.innerHTML=bar(d.kind==='lesson'?`第${NUM[d.li]}課`:'技巧題庫',d.kind==='lesson'?esc(d.title):'全部完成')+`<section class="fin"><div class="stamp">完成</div><h2>${d.kind==='lesson'?`第${NUM[d.li]}課學會了！`:'題庫全部做完了！'}</h2><p>${d.kind==='lesson'?(last?'八堂課都上完了。去看影片教學，或是開始闖關吧。':'休息一下，或是繼續上下一課。'):'去闖關，把學到的技巧用出來。'}</p>${qtFin()}<div class="cta">${d.kind==='lesson'&&!last?`<a class="btn pri" href="#lesson-${d.li+2}">上第${NUM[d.li+1]}課</a>`:`<a class="btn pri" href="#level-${Math.min(100,(store.lv||0)+1)}">去闖關</a>`}<a class="btn" href="#home">回首頁</a></div></section>`;return}
-  const t=st.task,board=boardSVG(cur.s,{libs:[...cur.marks],hint:cur.hint,wrong:cur.wrong,ghosts:cur.ghosts,tri:(st.mark||[]).map(p=>ix(cur.s,p)),last:cur.done&&t.type!=='libs'&&t.type!=='place',trap:cur.stamp?cur.stamp.at:[],skp:cur.stamp&&cur.stamp.p});
+    app.innerHTML=bar(d.kind==='lesson'?lessonLabel(d.li):'技巧題庫',d.kind==='lesson'?esc(d.title):'全部完成')+`<section class="fin"><div class="stamp">完成</div><h2>${d.kind==='lesson'?`第${NUM[d.li]}課學會了！`:'題庫全部做完了！'}</h2><p>${d.kind==='lesson'?(last?'八堂課都上完了。去看影片教學，或是開始闖關吧。':'休息一下，或是繼續上下一課。'):'去闖關，把學到的技巧用出來。'}</p>${qtFin()}<div class="cta">${d.kind==='lesson'&&!last?`<a class="btn pri" href="#lesson-${d.li+2}">上第${NUM[d.li+1]}課</a>`:`<a class="btn pri" href="#level-${Math.min(100,(store.lv||0)+1)}">去闖關</a>`}<a class="btn" href="#home">回首頁</a></div></section>`;return}
+  const t=st.task,board=boardSVG(cur.s,{libs:[...cur.marks],hint:cur.hint,wrong:cur.wrong,ghosts:cur.ghosts,tri:(st.mark||[]).map(p=>ix(cur.s,p)),esc:!cur.done&&cur.rf>=0&&xpOn()?cur.rf:-1,escC:3-(t.color||B),last:cur.done&&t.type!=='libs'&&t.type!=='place',trap:cur.stamp?cur.stamp.at:[],skp:cur.stamp&&cur.stamp.p});
   const opts=(t.type==='choice'||t.type==='count')?`<div class="opts">${t.opts.map((o,k)=>`<button class="btn${cur.xo.has(k)?' x':''}${cur.done&&ansOf(t)===k?' on':''}" data-act="pick" data-k="${k}">${esc(o)}${t.type==='count'?' 個':''}</button>`).join('')}</div>`:'';
-  const fb=cur.msg?`<div class="fb${cur.done?' ok':''}" role="status"><span class="m">${cur.done?'○':'！'}</span><span>${esc(cur.msg)}</span></div>`:`<div class="fb empty" role="status">${t.type==='choice'||t.type==='count'?'選一個答案。':'用手指點棋盤。'}</div>`;
+  const fb=cur.msg?`<div class="fb${cur.done?' ok':''}" role="status"><span class="m">${cur.done?'○':'！'}</span><span>${esc(cur.msg).replace(/\n/g,'<br>')}</span></div>`:`<div class="fb empty" role="status">${t.type==='choice'||t.type==='count'?'選一個答案。':'用手指點棋盤。'}</div>`;
   const dots=d.kind==='practice'||d.kind==='book'?`<div class="dots" aria-label="題號">${d.steps.map((q,k)=>`<button class="${(d.kind==='book'?bkDone(q._b):store.P[q._pi])?'s':''}${k===d.si?' c':''}" data-act="goto" data-k="${k}" aria-label="第 ${k+1} 題">${k+1}</button>`).join('')}</div>`:'';
   const nx=d.kind==='level'?'開始對戰':d.kind==='adapt'||(d.kind==='review'&&d.si<d.steps.length-1)?'下一題':d.si<d.steps.length-1?'下一步':'完成';
   if(d.kind==='timed'){app.innerHTML=head+sayBox('cat',st.say)+`<div class="bw">${board}${cur.stamp?stampHTML(cur.stamp,cur.s.n):''}</div>${opts}${fb}<div class="ctl"><div class="l"><button class="btn" data-act="redo"${cur.done?' disabled':''}>重來</button></div><button class="btn pri" data-act="tm-skip"${cur.done?' disabled':''}>跳過</button></div>`;return}
-  app.innerHTML=head+sayBox('cat',st.say)+`<div class="bw">${board}${cur.stamp?stampHTML(cur.stamp,cur.s.n):''}</div>${opts}${fb}<div class="ctl"><div class="l"><button class="btn" data-act="hint"${cur.done?' disabled':''}>提示</button><button class="btn" data-act="redo">重來</button></div><button class="btn pri" data-act="next"${cur.done?'':' disabled'}>${nx}</button></div>${dots}`}
+  app.innerHTML=head+sayBox('cat',st.say)+`<div class="bw">${board}${cur.stamp?stampHTML(cur.stamp,cur.s.n):''}</div>${opts}${fb}<div class="ctl"><div class="l"><button class="btn" data-act="hint"${cur.done?' disabled':''}>提示</button><button class="btn" data-act="redo">重來</button><button class="btn sw" data-act="xp" aria-pressed="${xpOn()}">講解${xpOn()?'開':'關'}</button><button class="btn sw" data-act="rd" aria-pressed="${!!store.rd}">朗讀${store.rd?'開':'關'}</button></div><button class="btn pri" data-act="next"${cur.done?'':' disabled'}>${nx}</button></div>${dots}`}
 
 // ───────── 對戰 ─────────
 let G=null,GT=0,F={n:9,goal:3,opp:1,teach:false,hcAuto:true};
@@ -2093,7 +2155,7 @@ let VIEW='';
 $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);const svg=ev.target.closest('svg.board');
   if(svg){if(VIEW==='pl'&&PL&&PL.tr)return tapTry(tapIndex(svg,ev));if(VIEW==='count')return tapCount(tapIndex(svg,ev));if(VIEW!=='game'&&VIEW!=='deck')return;const i=tapIndex(svg,ev);return VIEW==='game'?tapGame(i):tapDeck(i)}
   const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;if(a!=='pick')sfx('tap');
-  if(a==='pick')pickDeck(+b.dataset.k);else if(a==='hint')hintDeck();else if(a==='redo')loadStep();else if(a==='next')nextDeck();
+  if(a==='xp'){store.xp=!xpOn();save();if(!store.xp)cur.rf=-1;renderDeck()}else if(a==='rd'){store.rd=!store.rd;save();if(store.rd&&cur.msg)speakTxt(cur.msg);else try{speechSynthesis.cancel()}catch(e){}renderDeck()}else if(a==='pick')pickDeck(+b.dataset.k);else if(a==='hint')hintDeck();else if(a==='redo')loadStep();else if(a==='next')nextDeck();
   else if(a==='goto'){deck.si=+b.dataset.k;loadStep()}
   else if(a==='ph-n'){PH.n=+b.dataset.k;PH.komi=null;renderCount()}else if(a==='ph-reset'){PH.pts=[];PH.s=null;PH.step='corner';PH.view='photo';renderCount()}
   else if(a==='ph-new'){Object.assign(PH,{step:'pick',cv:null,img:null,pts:[],s:null,msg:''});renderCount()}
@@ -2161,7 +2223,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.21.1',APP_DATE='2026-12-21';
+const APP_VER='1.22.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -2237,7 +2299,7 @@ body{background:var(--bg)}
 .rows a:active{background:var(--ink)}
 .rows .k{color:var(--soft)}
 .rows .go{display:none}
-.rows{counter-reset:ls}.rows li{counter-increment:ls}
+.rows{counter-reset:ls}.rows li{counter-increment:ls}#lessonList li.rv{counter-increment:none}#lessonList li.rv .k::before{content:'復'}#lessonList li.rv a{background:var(--tint,#fdf3e3)}
 /* 每一格前面一顆「棋譜數字子」：黑子裡寫第幾課，像棋譜上的手數 */
 .rows .k::before{content:counter(ls);display:inline-grid;place-items:center;width:1.85em;height:1.85em;border-radius:50%;background:var(--ink);color:#fff;margin-right:.45em;font:900 .95em/1 var(--display);vertical-align:.05em;letter-spacing:0}
 @media (min-aspect-ratio:5/4) and (min-width:900px){
