@@ -6,6 +6,7 @@
 <title>圍棋小教室</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f4efe2">
+<script>/* 網頁模板：記在這台裝置（weiqi-theme），K＝經典黑白；先套上去，避免畫面閃一下 */try{var t=localStorage.getItem("weiqi-theme")||"A";if(t!=="K")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="claude:search" content="給完全沒學過圍棋的小朋友用的彩色互動教室。黑貓老師帶八堂課，技巧題庫涵蓋吃子、雙叫吃、征子、門吃、撲、連接切斷、死活、打劫與佈局，另有像影片一樣自動播放的棋盤示範。闖關模式共一百關，每關先答一題技巧題，再和二十位守關者對戰，從九路吃子棋一路到十九路圍地棋，下完可以看逐手講解。也可自由選九、十三、十九路棋盤對戰。介面像 App：底部固定六個模式按鈕切換，不用捲長網頁，另有全螢幕按鈕，以及可開關的互動音效與背景音樂。可用名字登入多位玩家，各自存檔。自由對戰有三十二位對手，其中二十二位人物與機器人使用開源 KataGo 小型神經網路。又稱圍棋入門、兒童圍棋教學、Go tutorial for kids。">
@@ -202,7 +203,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   </div>
 </section>
 <section class="saves" aria-label="玩家存檔">
-  <div class="sv1"><b id="who"></b><span id="cloud">存在這台裝置</span></div>
+  <div class="sv1"><b id="who"></b><span id="cloud">存在這台裝置</span><a class="btn thbtn" href="#theme">換模板</a></div>
   <p class="prog" id="homeProg"></p>
   <div class="slots" id="slots"></div>
   <form id="newP"><input id="pname" maxlength="8" autocomplete="off" placeholder="輸入名字：登入、新增或改名" aria-label="玩家名字"><button class="btn" type="submit">登入</button><button class="btn" type="button" id="renameP">改名</button></form>
@@ -212,6 +213,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 <details class="note">
   <summary>給爸媽的說明<small class="ver" id="ver"></small></summary>
   <p class="hoin"><a class="btn" href="#handout">印練習講義</a>從題庫或錯題本挑題，排成 A4 題目頁和解答頁，可以列印或下載成圖片。</p>
+  <p class="hoin"><a class="btn" href="#theme">網頁模板</a>有五種配色和經典黑白可以換，選好會記在這台裝置。Boox 這類黑白螢幕建議用「經典」。</p>
   <p class="hoin"><a class="btn" href="#sgf">匯入棋譜</a>把老師或比賽的棋譜（SGF）貼進來，用講解畫面一手一手看。</p>
   <ul>
     <li>闖關共一百關、二十位守關者，每位五關。前十關是「吃子棋」（先吃到指定顆數的人獲勝，兒童入門最常用），第十一關起是數地盤的圍地棋，第五十一關起由神經網路角色守關。</li>
@@ -1641,6 +1643,16 @@ function srcOfLog(e){let s=initBoard(e.n,e.hc||0);const init=s,recs=[];
 function sgfOf(x){const n=x.n,p=i=>AZ[i%n]+AZ[(i/n)|0],nm=t=>String(t).replace(/[\]\\]/g,'');let s=`(;GM[1]FF[4]CA[UTF-8]SZ[${n}]KM[0]PB[${nm(x.pb)}]PW[${nm(x.pw)}]`;const ab=[];
   x.init.g.forEach((v,i)=>{if(v===B)ab.push(p(i))});if(ab.length)s+=`HA[${ab.length}]AB`+ab.map(q=>`[${q}]`).join('');if(x.result)s+=`RE[${x.result}]`;if(x.log&&x.log.note)s+=`C[${String(x.log.note).replace(/([\]\\])/g,'\\$1')}]`;
   for(const r of x.recs)s+=`;${r.c===B?'B':'W'}[${r.i<0?'':p(r.i)}]`;return s+')'}
+// ───────── 網頁模板（#theme）：顏色記在這台裝置，不跟玩家存檔走 ─────────
+const THEMES=[{k:'A',n:'青松',d:'沉穩自然，像在樹下下棋'},{k:'B',n:'海灣',d:'清爽明亮，像海邊的藍天'},{k:'C',n:'葡萄',d:'溫柔童趣，紫色加一點橘'},{k:'D',n:'暖陽',d:'溫暖有活力，像午後的太陽'},{k:'E',n:'莓果',d:'甜甜的、很有精神'},{k:'K',n:'經典',d:'墨色講義，黑白螢幕最清楚'}];
+function curTheme(){try{return localStorage.getItem('weiqi-theme')||'A'}catch(e){return'A'}}
+function setTheme(k){try{localStorage.setItem('weiqi-theme',k)}catch(e){}const h=document.documentElement;if(k==='K')delete h.dataset.theme;else h.dataset.theme=k;
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=getComputedStyle(h).getPropertyValue('--bg').trim()||'#f4efe2'}
+function renderTheme(){const c=curTheme();
+  $('app').innerHTML=bar('網頁模板','選一個喜歡的樣子','')+`<div class="thg" role="radiogroup" aria-label="網頁模板">${THEMES.map(t=>`<button class="thc${t.k===c?' on':''}" data-act="th-set" data-k="${t.k}" data-theme="${t.k}" role="radio" aria-checked="${t.k===c}">
+    <span class="thp" aria-hidden="true"><span class="th1">圍棋小教室</span><span class="th2"><i class="thb">開始上課</i><i class="thb2">今日三題</i></span><span class="th3"><i class="thn">提示：先看氣</i><i class="ths">完成</i></span><span class="th4"><i></i><i></i><i></i><i class="o"></i><i class="o"></i></span></span>
+    <span class="thn2"><b>${t.n}</b><em>${t.k===c?'使用中':'點我換'}</em></span><small>${t.d}</small></button>`).join('')}</div>
+  <p class="thnote">顏色只是好看，按鈕的字、框線和形狀都不變，黑白螢幕也看得清楚。選好會記在這台裝置，不會影響其他玩家。</p>`}
 // ───────── 必殺技頁（#skill）：自己的招式（名字、顏色、印章外框）＋技巧圖鑑＋見過的角色必殺技 ─────────
 let SKV=null;  // 正在預覽的角色編號（null＝自己的）
 function renderSkill(){const M=store.me||{},K=store.sk||{},U=meUnlocked(),tot=skTotal(),seen=store.ssn||{},ns=Object.keys(seen).length,me=meSig();
@@ -1882,6 +1894,7 @@ function route(){stopPL();stopTimed();PL=null;GT++;const h=location.hash.replace
   else if(h==='mist'){show();openMist();tab='home'}
   else if(h==='timed'){show();renderTimed();tab='home'}
   else if(h==='skill'){show();SKV=null;renderSkill();tab='home'}
+  else if(h==='theme'){show();renderTheme();tab='home'}
   else if(h==='handout'||h==='handout-wrong'){show();if(h==='handout-wrong')HO.src='wrong';if(HO.src==='wrong'&&!Object.keys(store.W||{}).length)HO.src='all';HO.pages=null;renderHandout();tab='home'}
   else if(h==='play'){show();renderSetup()}
   else if(h==='install'){show();renderInstall();tab='home'}
@@ -1911,6 +1924,7 @@ $('app').addEventListener('click',ev=>{const svg=ev.target.closest('svg.board');
   else if(a==='pl-speak'){PL.speak=!PL.speak;if(!PL.speak){try{speechSynthesis.cancel()}catch(e){}}renderPL();sayPL()}
   else if(a==='mk-coord'||a==='mk-num'){const k=a==='mk-coord'?'coord':'mvn';store[k]=!store[k];save();if(PL&&VIEW==='pl')renderPL();else if(G&&VIEW==='game')renderGame()}
   else if(a==='mist-again'){openMist()}
+  else if(a==='th-set'){setTheme(b.dataset.k);renderTheme()}
   else if(a.slice(0,3)==='sk-'){const M=store.me||(store.me={}),nm=$('meN');if(nm&&nm.value.trim())M.n=nm.value.trim().slice(0,8);
     if(a==='sk-name'){const k=(MENAME.indexOf(M.n||SIG_ME.m)+1)%MENAME.length;M.n=MENAME[k];SKV=null}
     else if(a==='sk-col'){M.c=+b.dataset.k;SKV=null}else if(a==='sk-fr'){M.f=b.dataset.k;SKV=null}
@@ -1932,7 +1946,7 @@ $('app').addEventListener('click',ev=>{const svg=ev.target.closest('svg.board');
 $('app').addEventListener('change',ev=>{if(ev.target.id==='sgfFile'){const f=ev.target.files&&ev.target.files[0];if(!f)return;if(f.size>500000){SG.msg='檔案太大，棋譜檔通常不到 100 KB。';return renderSgf()}f.arrayBuffer().then(b=>sgfOpen(sgfDecode(b),true),()=>{SG.msg='讀不到這個檔案。';renderSgf()});return}if(ev.target.id==='hoSrc'||ev.target.id==='hoFlip'){if(ev.target.id==='hoSrc')HO.src=ev.target.value;else HO.flip=ev.target.checked;hoBuild();return renderHandout()}const k=ev.target.dataset.set;if(!k)return;const v=+ev.target.value;
   if(k==='f-goal')F.goal=v;else if(k==='f-hc')F.hcAuto=!!v;else F.n=v;renderSetup()});
 // 記住目前是哪一種畫面，棋盤點擊才知道要交給誰
-for(const[fn,v]of[['renderInstall','install'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderSgf','sgf'],['renderMistEmpty','records'],['renderTimed','records'],['renderBank','records'],['renderSkill','records'],['renderHandout','handout'],['renderExport','export']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
+for(const[fn,v]of[['renderInstall','install'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderSgf','sgf'],['renderMistEmpty','records'],['renderTimed','records'],['renderBank','records'],['renderSkill','records'],['renderTheme','records'],['renderHandout','handout'],['renderExport','export']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
 // 全螢幕：按下就切到放大版面（收起角色對話與設定，棋盤吃滿畫面），並試著請瀏覽器進入真正的全螢幕
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 let BIG=false;
@@ -1955,7 +1969,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.18.0',APP_DATE='2026-12-20';
+const APP_VER='1.19.0',APP_DATE='2026-12-20';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -2172,5 +2186,61 @@ body{background:var(--bg)}
 .tabs a.on{background:var(--ink)}
 @media (min-aspect-ratio:5/4) and (min-width:900px){.tabs,.fs .tabs{border-top:0;border-right:3px solid var(--ink)}}
 </style>
+<style id="theme">
+/* ===網頁模板（v1.19.0）=== html 的 data-theme＝A～E 時套用；沒有 data-theme＝經典（只用上面的 kogi）。
+   主色用在主按鈕、標題線、選中狀態；暖色只做點綴；字一律深色。資訊不只靠顏色。 */
+[data-theme="A"]{--bg:#f2f1ea;--card:#fffefa;--ink:#1f2b27;--soft:#55635e;--pine:#1f6f5c;--pri:#1f6f5c;--prid:#16503f;--tint:#e2eee8;--kaki:#e07a35;--acc:#e07a35;--sun:#f3c85a;--rule:#1f6f5c}
+[data-theme="B"]{--bg:#f1f4f8;--card:#ffffff;--ink:#1b2433;--soft:#566173;--pine:#2b5ea7;--pri:#2b5ea7;--prid:#1e4479;--tint:#e2eaf6;--kaki:#ee6a5a;--acc:#ee6a5a;--sun:#ffcc5c;--rule:#2b5ea7}
+[data-theme="C"]{--bg:#f5f2f0;--card:#fffdfb;--ink:#2a2230;--soft:#625a68;--pine:#6a4c9c;--pri:#6a4c9c;--prid:#4d3574;--tint:#ece6f4;--kaki:#e9962e;--acc:#e9962e;--sun:#ffd166;--rule:#6a4c9c}
+[data-theme="D"]{--bg:#faf4ea;--card:#fffdf8;--ink:#2e2219;--soft:#6b5b4d;--pine:#bd4e28;--pri:#bd4e28;--prid:#8f3a1d;--tint:#f8e4d4;--kaki:#23806f;--acc:#23806f;--sun:#f5c04a;--rule:#bd4e28}
+[data-theme="E"]{--bg:#faf2f4;--card:#fffdfd;--ink:#2d1f25;--soft:#6c5a62;--pine:#b3305a;--pri:#b3305a;--prid:#862242;--tint:#f6e0e8;--kaki:#2c8a7f;--acc:#2c8a7f;--sun:#ffc857;--rule:#b3305a}
+[data-theme="K"]{--bg:#f4efe2;--card:#fffdf6;--ink:#1c1b19;--soft:#575148;--pine:#1c1b19;--pri:#1c1b19;--prid:#000000;--tint:#f4efe2;--kaki:#b8321c;--acc:#b8321c;--sun:#e9d3a3;--rule:#1c1b19}
+html[data-theme] .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+html[data-theme] .btn:active,html[data-theme] .btn.on,html[data-theme] .btn.pri:active{background:var(--prid);border-color:var(--prid);color:#fff}
+html[data-theme] .btn{border-color:var(--ink)}
+html[data-theme] .tabs a.on{background:var(--pri);color:#fff}
+html[data-theme] .tabs{background:var(--tint)}
+html[data-theme] .hero,html[data-theme] .sec,html[data-theme] .bar{border-bottom-color:var(--pri)}
+html[data-theme] .bar .k{color:var(--pri)}
+html[data-theme] .spine{color:var(--pri)}html[data-theme] .spine2{border-left-color:var(--acc)}
+html[data-theme] .say p{border-left-color:var(--acc);background:var(--card)}
+html[data-theme] .say.coach p{border-left-color:var(--pri)}
+html[data-theme] .fb.ok{background:var(--pri);border-color:var(--pri)}
+html[data-theme] .rows .k::before{background:var(--pri)}
+html[data-theme] .rows a:active{background:var(--pri)}
+html[data-theme] .rows a{background:var(--card)}
+html[data-theme] .lv .ok{background:var(--pri)}html[data-theme] .lv .now{background:var(--sun)}
+html[data-theme] .slots button.on{background:var(--pri);border-color:var(--pri)}
+html[data-theme] .pick button.on{background:var(--sun)}
+html[data-theme] .qbar i{background:var(--pri)}
+html[data-theme] .bk.rec{border-color:var(--pri)}html[data-theme] .bkr{background:var(--pri);border-color:var(--pri)}
+html[data-theme] .tmr.low{background:var(--acc);border-color:var(--acc);color:#fff}
+html[data-theme] .stamp{color:var(--acc);border-color:var(--acc)}
+html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-color:var(--pri)}
+/* 模板選擇頁 */
+#app:has(.thg){display:flex;flex-direction:column;height:100%;min-height:0}
+.thg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:14px;margin-top:10px}
+.thc{display:flex;flex-direction:column;gap:6px;min-height:0;padding:10px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.thc.on{outline:4px solid var(--ink);outline-offset:3px;border-width:3px}
+.thp{flex:1;min-height:70px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:10px;background:var(--card);border:2px solid var(--ink);border-radius:4px;overflow:hidden}
+.thp i{font-style:normal}
+.th1{font:900 clamp(15px,1.8vw,22px) var(--display);padding-bottom:4px;border-bottom:4px double var(--pri)}
+.th2,.th3{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.thb,.thb2{padding:4px 10px;border:2px solid var(--pri);border-radius:4px;font-size:14px;font-weight:700}
+.thb{background:var(--pri);color:#fff}.thb2{background:var(--card);border-color:var(--ink)}
+.thn{flex:1;padding:4px 8px;background:var(--tint);border-left:5px solid var(--acc);font-size:13px}
+.ths{padding:2px 6px;border:3px solid var(--acc);color:var(--acc);font:900 14px var(--display);transform:rotate(-6deg)}
+.th4{display:flex;gap:5px;padding:5px 8px;background:#f3cd82;border:2px solid #4a3418;border-radius:3px;align-self:flex-start}
+.th4 i{width:16px;height:16px;border-radius:50%;background:#1d1d24}.th4 i.o{background:#fff;border:2px solid #3a2f2a}
+.thn2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.thn2 b{font:900 24px var(--display)}
+.thn2 em{font-style:normal;font-size:15px;font-weight:700;padding:2px 8px;border:2px solid var(--ink);border-radius:3px}
+.thc.on .thn2 em{background:var(--ink);color:var(--card)}
+.thc small{font-size:15px;color:var(--soft)}
+.thnote{margin:10px 0 0;font-size:15px;color:var(--soft)}
+.thbtn{min-height:40px;padding:4px 12px;font-size:15px}
+@media (max-aspect-ratio:5/4){.thg{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}}
+@media (max-aspect-ratio:5/4) and (max-width:600px){.thg{gap:8px}.thc{padding:6px;gap:3px}.thp{padding:6px;gap:4px;min-height:0}.th1{font-size:14px}.thb,.thb2{font-size:12px;padding:2px 6px}.thn{font-size:11px}.th3 .ths{display:none}.th4{display:none}.thn2 b{font-size:19px}.thn2 em{font-size:12px;padding:1px 5px}.thc small{font-size:12px;line-height:1.3}.thnote{font-size:12px;margin-top:6px}}
+</style>
+
 </body>
 </html>

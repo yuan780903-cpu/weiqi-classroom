@@ -213,3 +213,8 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 音效 `sigPlay` 前奏＋本體＋收尾和弦；`sayMove(text)` 用 speechSynthesis 喊招式名，`store.mute` 或 `store.nv` 時不念。
 - 小棋手招式 `meSig()` 讀 `store.me={n,c,f}`；`MECOL` 8 色、`MEFR` 13 外框、`meUnlocked()`＝3＋用過次數÷2。`store.sk` 技巧次數（只算對 AI 的棋和題目），`store.ssn` 見過的角色必殺技。
 - 目前印章都是靜止的；要加動態特效得先問過（只給手機電腦，Boox 不動）。
+
+## 網頁模板（#theme，v1.19.0）
+- `<style id="theme">` 緊接在 kogi 後面。`[data-theme="A～E"]` 定義變數（--bg --card --ink --soft --pri --prid --tint --acc --sun，--kaki＝--acc、--rule＝--pri）；套色規則一律寫成 `html[data-theme] 選擇器`。經典＝html 沒有 data-theme（只用 kogi）；`[data-theme="K"]` 只給選擇頁的預覽卡用。
+- 存在 localStorage `weiqi-theme`（裝置層級，不在 SAVE 裡），`<head>` 裡的小 script 先套上避免閃；`setTheme(k)` 換並改 meta theme-color；`THEMES` 是名稱和說明。
+- 新元件要配色時用 var(--pri)/var(--tint)/var(--acc)，並在 `html[data-theme]` 下寫；經典模式要照樣能看。字不要放在主色以外的彩色底上，資訊不能只靠顏色。
