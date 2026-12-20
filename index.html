@@ -1999,7 +1999,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.20.0',APP_DATE='2026-12-20';
+const APP_VER='1.20.1',APP_DATE='2026-12-20';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -2029,7 +2029,7 @@ function renderInstall(){const dev=devOf();if(!INST.tab)INST.tab=dev;const t=INS
     INST.msg?`<div class="fb ok" role="status"><span class="m">○</span><span>${esc(INST.msg)}</span></div>`:'';
   $('app').innerHTML=bar('安裝成 App','手機・平板・電腦','',`<a href="#home">← 首頁</a>`)+top+
   `<div class="itabs" role="group" aria-label="選擇裝置">${tabs}</div><section class="ibody">${body}</section>
-  <p class="inote">裝好以後，連上 Wi-Fi 打開一次，之後沒有網路也能上課、做題、下棋。網址：${APP_URL}（版本 v${APP_VER}）</p>`}
+  ${INST.tab!=='android'?`<p class="inote iapk">安卓手機、平板、Boox 閱讀器的安裝檔：<a class="btn" href="${APK_URL}" download>下載 APK 安裝檔</a></p>`:''}<p class="inote">裝好以後，連上 Wi-Fi 打開一次，之後沒有網路也能上課、做題、下棋。網址：${APP_URL}（版本 v${APP_VER}）</p>`}
 async function installNow(){if(!DEFER)return renderInstall();const d=DEFER;try{await d.prompt();const r=await d.userChoice;DEFER=null;INST.msg=r&&r.outcome==='accepted'?'安裝好了！到主畫面（或應用程式）找「圍棋小教室」的圖示。':'這次沒有安裝。想裝的時候再按一次，或照下面的步驟做。'}catch(e){DEFER=null;INST.msg='沒辦法直接安裝，請照下面的步驟做。'}renderInstall()}
 homeInst();
 addEventListener('hashchange',route);
@@ -2222,6 +2222,7 @@ html[data-theme] .wbc.now{outline-color:var(--pri)}
 @media (max-aspect-ratio:5/4){.wbs{grid-template-columns:1fr}.wbs .bk{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;column-gap:14px}.wbs .bkh,.wbs .bkt,.wbs .bkp{grid-column:1}.wbs .wbimg{grid-column:2;grid-row:1/4}.wbu{grid-template-columns:repeat(3,1fr)}}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.wbs .bk{column-gap:8px}.wbs .wbimg{width:84px;align-self:center}.wbs .wbimg svg{width:100%;height:auto}.wbs .bkr{font-size:12px}}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.wbu{grid-template-columns:repeat(2,1fr);gap:6px}.wbc{padding:4px 8px;gap:1px}.wbc b{font-size:16px}.wbc span{font-size:12px}.wbc em{font-size:13px}.wbc.now b::after{content:''}}
+.iapk{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.iapk .btn{flex:none}
 #prt{display:none}
 @media print{@page{size:A4;margin:0}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#prt){display:none!important}
   #prt{display:block!important}#prt svg{display:block;width:210mm;height:297mm;break-after:page;page-break-after:always}#prt svg:last-child{break-after:auto;page-break-after:auto}}
