@@ -5,9 +5,9 @@ const w=dom.window,d=w.document;const wait=ms=>new Promise(r=>setTimeout(r,ms||4
 const click=a=>{const b=app().querySelector(`[data-act=${a}]`);if(b&&!b.disabled){b.click();return true}return false};
 (async()=>{
  console.log('home',d.querySelectorAll('#lessonList li').length,d.querySelectorAll('#videoList li').length,d.querySelectorAll('#tierPick button').length,d.querySelectorAll('.lv a,.lv span').length,d.querySelectorAll('#cast li').length);for(const t of ['lessons','videos','levels','home']){w.location.hash=t;await wait();console.log(t,[...d.querySelectorAll('.tab')].filter(x=>!x.hidden).map(x=>x.dataset.tab).join(),d.querySelector('.tabs .on').textContent,d.getElementById('v-app').hidden)};d.querySelector('[data-tier="3"]').click();console.log('tier',d.querySelector('.tier b').textContent);
- for(const h of ['lesson-1','lesson-8','practice','video-4','level-1','level-25','level-95','play']){w.location.hash=h;await wait();console.log(h,app().innerHTML.length,!!app().querySelector('svg.board'),app().querySelector('.bar h2').textContent)}
+ for(const h of ['lesson-1','lesson-8','practice','practice-0','practice-4','video-4','level-1','level-25','level-95','play']){w.location.hash=h;await wait();console.log(h,app().innerHTML.length,!!app().querySelector('svg.board'),app().querySelector('.bar h2').textContent)}
  // 題庫逐題用提示解
- w.location.hash='practice';await wait();let solved=0;
+ w.location.hash='practice-0';await wait();let solved=0;
  for(let k=0;k<32;k++){w.eval(`deck.si=${k};loadStep();(function(){const st=deck.steps[deck.si],t=st.task;if(t.type==='choice'||t.type==='count')pickDeck(ansOf(t));else tapDeck(solutions(t,cur.s)[0])})()`);if(w.eval('cur.done'))solved++}
  console.log('practice solved',solved);
  // 影片

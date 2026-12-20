@@ -198,3 +198,10 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 計時器 `TM`（setInterval 1 秒）只改 `#tmr` 的文字，不重畫整頁；`route()` 一開頭 `stopTimed()`，所以離開頁面一定停表。頁面在背景時把 `end` 往後延（等於暫停）。
 - 答對走一般 `win()` → `tmWin()`，0.7 秒後換題；答錯走 `missed()`（T.miss++，也照常進錯題本）；「跳過」T.skip++。限時模式沒有提示鈕。
 - 時間到 `tmEnd()`：更新 `store.TT[秒數]` 最好成績與 `runs`，顯示結算畫面（新紀錄蓋章）。
+
+## 題庫依級分（#practice，v1.17.0）
+
+- `BANK` 四級（入門／初級／中級／高級）用 `PLV`（由 `TAGLV` 技巧難度算出）的範圍分題；`bankIdx(t)` 取該級的 POOL 題號。新增題目時只要 tag 在 `TAGLV` 裡就會自動分級。
+- `#practice` 是選級別頁 `renderBank()`；`#practice-1`～`4` 開該級、`#practice-0` 全部照順序（ui.test.js 用這個逐題解）。
+- 題組的 step 帶 `_pi`（POOL 題號），`store.P[_pi]` 記做對、錯題本鍵 `_pi:0`，所以舊存檔不用轉換。
+- `bankRec()` 依 `store.pl`（程度挑戰等級）建議級別，該級全做對就往下一級。卡片上的「適合教室 N 級」是估計，頁面上有註明不是正式認證。
