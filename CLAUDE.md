@@ -180,3 +180,14 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 落子用 `move()` 檢查，不合規則（打劫、已有子、自殺）就停在前一手，`stop` 說明原因，講解第一格與最後一格會寫出來。
 - 檔案編碼 `sgfDecode()`：先試 UTF-8，再試 CA 屬性、Big5、GB18030。
 - 最近看過存在 `store.sgf`（最多 8 筆，原文超過 60000 字會截斷）。
+
+## 實戰錯題（#mist，v1.15.0）
+
+- `mistScan(before,mine,cap,nextRec)` 依序檢查三種錯手，只看黑棋（小朋友）的手：
+  1. 漏吃 `cap`：有白棋只剩一口氣、吃得到卻沒吃（或吃得比較少）→ 題型 capture。
+  2. 沒逃 `esc`：自己被叫吃、有救法、沒救，而且下一手真的被吃 → 題型 escape。
+  3. 漏掉雙叫吃 `dbl`：只試白棋兩口氣群的氣點，用 `attempt({type:'double'})` 判斷。
+- `mistOf(logEntry)`：每盤最多 3 題，同一個機會連續錯過只算一次；結果快取在 `MIST_C[e.t]`。只看 `e.o>=0`（對 AI）的對局。
+- `mistPz(e,m)` 轉成一般題目物件（board/task/mark/ok/no），`_g='時間:手數'`；做對記在 `store.GM[_g]=1`，沒做對的排前面。
+- 題目正解一律由 `solutions()`／`attempt()` 判斷，不寫死答案。
+- 入口：對戰紀錄頁「實戰錯題・N 題要練」、對局結束的「練錯題」（`G.mk`）。
