@@ -218,3 +218,9 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - `<style id="theme">` 緊接在 kogi 後面。`[data-theme="A～E"]` 定義變數（--bg --card --ink --soft --pri --prid --tint --acc --sun，--kaki＝--acc、--rule＝--pri）；套色規則一律寫成 `html[data-theme] 選擇器`。經典＝html 沒有 data-theme（只用 kogi）；`[data-theme="K"]` 只給選擇頁的預覽卡用。
 - 存在 localStorage `weiqi-theme`（裝置層級，不在 SAVE 裡），`<head>` 裡的小 script 先套上避免閃；`setTheme(k)` 換並改 meta theme-color；`THEMES` 是名稱和說明。
 - 新元件要配色時用 var(--pri)/var(--tint)/var(--acc)，並在 `html[data-theme]` 下寫；經典模式要照樣能看。字不要放在主色以外的彩色底上，資訊不能只靠顏色。
+
+## 練習本（#book，v1.20.0）
+- 題目在 CORE 的 `// ===BOOK-START===` 到 `// ===BOOK-END===`：`WBQ=[[本(0-2),技巧,盤面'/'分隔,任務,說明],...]`。**題號＝WBQ 的位置，存檔 store.BK 用它記做對、錯題本用 'b題號:0'。上線後只能在後面加題，不要重排或刪題。**
+- 出題：`node tools/gen_book.js` → tools/book_data.json（亂數種子固定、mulberry32；每類有目標數；只收唯一解且 skillOf 判斷相符的題）；`python3 tools/build_book.py` 依 ORDER 排序寫進 index.html。**重新跑會整批換題、題號全變**，要加題得改成只把新題接在 WBQ 後面。
+- core.test.js 會檢查每題唯一解、8 種轉向解數不變、盤面合法。
+- 畫面：`renderBooks`（三本卡片，WBK 有名稱、級位、範例題 ex）、`renderBookUnits(b)`（UNIT=10 題一單元）、`openDeck('book',{b,u})`；路由 #book、#book-N、#book-N-U；`bookPz(i)` 讀棋題（kill）自動加三角形標目標。`keyPz(k)` 讓錯題本認得 'b' 開頭的題。

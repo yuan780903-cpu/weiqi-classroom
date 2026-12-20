@@ -13,6 +13,13 @@ function chk(name,st){const s=parse(st.board),t=st.task;let info='';
  console.log(name,st.tag||'',info)}
 LESSONS.forEach((L,i)=>L.steps.forEach((st,j)=>chk('L'+(i+1)+'.'+(j+1),st)));
 POOL.forEach((p,i)=>chk('P'+(i+1),p));
+// 練習本：每題唯一解、轉向後解數不變、盤面合法、說明不空
+{let t0=Date.now(),nb=0;WBQ.forEach((q,i)=>{const st={tag:q[1],board:q[2].split('/'),task:q[3]},s=parse(st.board),so=solutions(st.task,s);nb++;
+  if(so.length!==1){bad++;console.log('BOOK',i,q[1],'sols',so.length)}
+  for(const k of [1,2,3,4,5,6,7]){const z=tfPuzzle(st,k);if(solutions(z.task,parse(z.board)).length!==1){bad++;console.log('BOOK',i,'SYM',k)}}
+  for(let j=0;j<s.g.length;j++)if(s.g[j]&&!group(s,j).libs.length){bad++;console.log('BOOK',i,'NOLIB')}
+  if(!q[4]){bad++;console.log('BOOK',i,'nosay')}});
+ console.log('book puzzles',nb,'ms',Date.now()-t0)}
 POOL.filter(p=>p.task.chk).forEach(p=>{const s=parse(p.board);for(const q of p.task.pts){const t=move(s,ix(s,q),B);const k=kills(t,ix(s,p.task.chk),B,W,8,{n:0});if(!k)bad++;console.log('撲 verify',q,k)}});
 {const pz=POOL.find(p=>p.tag==='征子'),s=parse(pz.board);const k=solutions({type:'kill',at:[3,3],d:24},s);console.log('ladder kill sols',k.map(i=>P(s,i)).join(''));
  const pz2=POOL.filter(p=>p.tag==='征子')[1],s2=parse(pz2.board);console.log('breaker kill sols',solutions({type:'kill',at:[3,3],d:24},s2).map(i=>P(s2,i)).join('')||'none')}
