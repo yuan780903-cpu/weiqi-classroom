@@ -61,6 +61,13 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .cast svg{width:64px;height:64px}
 .cast b{font:900 20px/1.3 var(--display)}
 .cast span{font-size:15.5px;line-height:1.45;color:var(--soft)}
+/* 動物朋友一排全部看得到，不左右滑：只留頭像和名字 */
+.cast{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;overflow:visible;padding:0}
+.cast li{width:auto;min-width:0;padding:3px;border-width:2px;border-radius:10px;justify-items:center}
+.cast li svg{width:100%;max-width:60px;height:auto}
+.cast b,.cast span{display:none}
+/* 畫面太矮時（例如 1024×700 的筆電）朋友列是裝飾，先收起來讓主要按鈕放得下 */
+@container (max-height:740px){.cast{display:none}}
 .sec{padding:4px 0 8px;border-bottom:6px solid var(--pine);margin-bottom:16px}
 .prog{font-size:19px;font-weight:700;margin:2px 0 0}
 .saves{margin-top:14px;background:var(--card);border:2.5px solid var(--ink);border-radius:16px;padding:12px 16px;display:grid;gap:8px}
@@ -78,6 +85,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .pick button svg{width:100%;max-width:52px;height:auto}
 .pick button.on{background:var(--sun);outline:4px solid var(--kaki);outline-offset:1px}
 .note summary{font:900 21px var(--display);cursor:pointer}
+.ver{float:right;font:500 15px var(--body);color:var(--soft);letter-spacing:.04em;margin-top:4px}
 .note[open] summary{margin-bottom:8px}
 .sec h2{font-size:34px}
 .sec p{margin:2px 0 0;color:var(--soft);font-size:19px}
@@ -104,6 +112,81 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .lv .no{border-style:dashed;color:#9aa59f;background:var(--bg)}
 .note{margin-top:14px;border:2.5px solid var(--ink);border-radius:18px;background:var(--card);padding:20px 24px;font-size:19px}
 .note ul{margin:0;padding-left:1.2em}
+/* 寬螢幕（橫向、≥900px）：用滿整個視窗、不用捲動。首頁左右並排（左邊文字按鈕，右邊大棋盤）；上課、影片的卡片鋪滿 */
+@media (min-aspect-ratio:5/4) and (min-width:900px){
+  #v-home{max-width:none;height:100%;box-sizing:border-box;padding:14px 28px;container-type:size}
+  #v-home>.tab:not([hidden]){height:100%;display:flex;flex-direction:column}
+  #v-home>.tab[data-tab="home"]:not([hidden]){display:grid;grid-template-columns:auto 1fr min(46cqw,100cqh);grid-template-rows:auto auto auto auto auto 1fr;
+    grid-template-areas:"t s b" "l l b" "v v b" "c c b" "k k b" "n n b";column-gap:24px;row-gap:0}
+  .hero,.heroR{display:contents}
+  .spine{grid-area:t;writing-mode:horizontal-tb;font-size:clamp(40px,7.5cqh,64px);line-height:1.1;align-self:end}
+  .spine2{grid-area:s;writing-mode:horizontal-tb;align-self:end;letter-spacing:.2em;border-left:0;padding:0 0 6px;font-size:18px}
+  .heroR>div:first-child{grid-area:l;border-top:5px solid var(--pine);margin-top:8px;padding-top:8px;align-items:center!important}
+  .heroR .lead{font-size:clamp(17px,2.6cqh,21px);line-height:1.6;max-width:none}
+  .heroR .stamp{width:64px;height:64px;font-size:20px;flex:none}
+  .heroB{grid-area:b;max-width:none;align-self:center}
+  .saves{grid-area:v;margin-top:10px;padding:10px 16px;gap:6px}
+  .cta{grid-area:c;margin-top:10px;gap:10px}.cta .btn{min-height:50px;padding:4px 16px}
+  .cast{grid-area:k;margin-top:10px;min-width:0}
+  .note{grid-area:n;align-self:end;margin-top:10px;padding:10px 18px;max-height:100%;overflow:auto;min-height:0}
+  .sec{flex:none;margin-bottom:12px}
+  .rows.two{flex:1;min-height:0;margin-top:0;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr}
+  .rows.two li{display:flex;min-height:0}.rows.two a{flex:1;min-height:0;align-content:center}
+}
+/* 直向（Boox、手機）：每個分頁也是一個畫面看完、不捲動 */
+@media (max-aspect-ratio:5/4){
+  #v-home{height:100%;box-sizing:border-box;container-type:size}
+  #v-home>.tab:not([hidden]){height:100%;display:flex;flex-direction:column}
+  .spine{font-size:min(88px,6.4cqh)}
+  .rows.two{flex:1;min-height:0;grid-auto-rows:1fr}.rows.two li{display:flex;min-height:0}.rows.two a{flex:1;min-height:0;align-content:center}
+}
+/* 手機直向：裝飾的棋盤和動物列收起來，上課／影片卡片兩欄，選角改成頭像格子（名字在下面的角色卡） */
+@media (max-aspect-ratio:5/4) and (max-width:600px){
+  #v-home{padding:10px 12px}
+  .hero{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom-width:4px}
+  .spine{writing-mode:horizontal-tb;font-size:34px;flex:none}
+  .heroR{flex:1}.heroR .lead{font-size:16px;line-height:1.5}.heroB{display:none}
+  .heroR .stamp{width:48px;height:48px;font-size:15px}
+  .cast{display:none}
+  .saves{margin-top:8px;padding:8px 12px;gap:6px}.sv1 b{font-size:20px}.sv1 span{font-size:13px}.prog{font-size:16px}
+  .cta{gap:8px;margin-top:8px}.cta .btn{min-height:48px;padding:4px 12px;font-size:17px}
+  .note{margin-top:auto;padding:8px 14px;font-size:16px}.note summary{font-size:18px}
+  .sec{padding:0 0 6px;margin-bottom:8px;border-bottom-width:4px}.sec h2{font-size:24px}.sec p{font-size:15px}
+  .rows.two{grid-template-columns:1fr 1fr;gap:8px;margin-top:0}
+  .rows.two a{grid-template-columns:1fr;padding:8px 10px;gap:2px;min-height:0}
+  .rows .go{display:none}.rows .stamp{width:42px;height:42px;font-size:14px;justify-self:end}
+  .rows .k{font-size:15px}.rows .t{font-size:19px}.rows .d{font-size:14px;line-height:1.35}
+  .tier{padding:8px 10px;margin-top:8px;grid-template-columns:48px 1fr}.tier svg{width:48px;height:48px}.lv a,.lv span{height:42px}
+  #app .sg{display:flex;flex-direction:column;flex:1;min-height:0}
+  #app .sgL,#app .sgR{display:block}
+  .sgL .grp{font-size:14px;margin:4px 0 2px}
+  .sgL .pick.opp{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+  .sgL .pick.opp:first-of-type{grid-template-columns:repeat(10,minmax(0,1fr))}
+  .sgL .pick.opp:first-of-type .rk{font-size:9px;padding:1px 2px;letter-spacing:-.02em}.sgL .pick.opp button{min-width:0;overflow:hidden}
+  .sgL .pick.opp button{grid-template-columns:1fr;justify-items:center;padding:2px 1px;min-height:0;gap:0}
+  .sgL .pick.opp button svg{grid-row:auto;width:100%;max-width:38px}
+  .sgL .pick.opp b{display:none}.sgL .pick.opp .rk{font-size:10px;padding:1px 3px;border-width:1.5px}
+  .sgR .set{grid-template-columns:1fr 1fr;gap:6px}.sgR .set label{font-size:14px;gap:2px}.sgR .set select{min-height:44px;font-size:16px}.sgR .set .btn{min-height:44px}
+  .sgR .go{margin-top:8px}.sgR .go .btn{min-height:52px}.sgR .go .btn.pri{font-size:22px}
+  .sgR .score{display:none}
+  .sgR .ccard{grid-template-columns:64px 1fr;padding:8px 12px;margin-top:8px;gap:2px 10px}.sgR .ccard>svg{width:64px;height:64px}
+  .sgR .ccard p{font-size:14.5px}.sgR .cc-h b{font-size:20px}.sgR .cc-hi{display:none}
+  .sgL .grp{display:none}.sgL .pick.opp+.grp+.pick.opp,.sgL .pick.opp:last-child{margin-top:8px}
+  .cta .btn{min-height:44px}.saves{gap:4px}
+  .saves,.saves>*{min-width:0}.sv1 span{overflow-wrap:anywhere}#newP{gap:6px}#newP .btn{padding:4px 10px;min-height:46px}#newP input{min-height:46px}
+  .sgR .go .btn{min-height:48px}.sgR .ccard{margin-top:6px;padding:6px 10px}.sgR .set select,.sgR .set .btn{min-height:42px}
+  #app[data-view="install"] .itabs{grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}
+  #app[data-view="install"] .itabs .btn{min-height:48px;font-size:15px;padding:2px}
+  #app[data-view="install"] .ibody{padding:8px 12px}
+  #app[data-view="install"] .isteps{font-size:15.5px;line-height:1.45;margin:4px 0}
+  #app[data-view="install"] .isteps:nth-of-type(2){display:none}
+  #app[data-view="install"] .ibig{min-height:52px;font-size:20px}
+  #app[data-view="install"] .inote{font-size:14px;margin:4px 0}
+  #app[data-view="install"] .ih{font-size:17px;margin-top:8px;padding-top:8px}
+  #app[data-view="install"]>.inote{display:none}
+}
+.ishort{display:none}
+@media (max-aspect-ratio:5/4) and (max-width:600px){#app[data-view="install"] .ishort{display:block}}
 @media(max-width:600px){.hero{grid-template-columns:auto 1fr}.spine2{display:none}.pick{grid-template-columns:repeat(5,1fr)}.rows a{grid-template-columns:52px 1fr auto;gap:12px}.two{grid-template-columns:1fr}.two a{grid-template-columns:1fr auto}}
 </style>
 <div class="tab" data-tab="home">
@@ -112,7 +195,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   <div class="spine2">從零開始・闖一百關</div>
   <div class="heroR">
     <div style="display:flex;gap:16px;align-items:flex-start;justify-content:space-between">
-      <p class="lead">黑貓墨墨老師帶你學圍棋。用下面的按鈕切換：上課、技巧、影片、闖關、對戰。</p>
+      <p class="lead">黑貓墨墨老師帶你學圍棋。先上課認識棋子，再一關一關闖，累了就找動物朋友下一盤。</p>
       <span class="stamp">入門</span>
     </div>
     <div class="heroB" id="heroBoard"></div>
@@ -124,10 +207,10 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   <div class="slots" id="slots"></div>
   <form id="newP"><input id="pname" maxlength="8" autocomplete="off" placeholder="輸入名字：登入、新增或改名" aria-label="玩家名字"><button class="btn" type="submit">登入</button><button class="btn" type="button" id="renameP">改名</button></form>
 </section>
-<div class="cta"><a class="btn pri" id="goOn" href="#lessons">開始上課 →</a><a class="btn" id="goDaily" href="#daily">今日三題</a><a class="btn" id="goAdapt" href="#adapt">程度挑戰</a><a class="btn" href="#records">對戰紀錄</a><a class="btn" id="goInst" href="#install">📲 安裝成 App</a></div>
-<ul class="cast" id="cast" aria-label="教室裡的動物朋友"></ul>
+<div class="cta"><a class="btn pri" id="goOn" href="#lessons">開始上課 →</a><a class="btn" id="goDaily" href="#daily">今日三題</a><a class="btn" id="goAdapt" href="#adapt">程度挑戰</a><a class="btn" href="#records">對戰紀錄</a><a class="btn" id="goInst" href="#install">安裝成 App</a></div>
+<ul class="cast" id="cast" aria-label="教室裡的朋友"></ul>
 <details class="note">
-  <summary>給爸媽的說明</summary>
+  <summary>給爸媽的說明<small class="ver" id="ver"></small></summary>
   <ul>
     <li>闖關共一百關、二十位守關者，每位五關。前十關是「吃子棋」（先吃到指定顆數的人獲勝，兒童入門最常用），第十一關起是數地盤的圍地棋，第五十一關起由神經網路角色守關。</li>
     <li>圍地棋對 AI 輸了，下一盤會自動多讓你一子，贏了就少讓一子；可以在選角畫面關掉。</li>
@@ -212,6 +295,30 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .set .btn{min-height:52px;box-shadow:none;padding:6px 14px}
 .fs #app[data-view=game] .say.tip{display:grid}
 .pick.opp{grid-template-columns:repeat(5,1fr);gap:7px;margin-top:4px}
+.sg,.sgL,.sgR{display:contents}
+/* 寬螢幕：選角頁左右並排、用滿視窗、不用捲動（左邊 32 位角色，右邊設定＋角色卡） */
+@media (min-aspect-ratio:5/4) and (min-width:900px){
+  #v-app:has(.sg),#v-app:has(>#app[data-view="records"]),#v-app:has(>#app[data-view="install"]),#v-app:has(>#app[data-view="export"]){max-width:none;padding:14px 28px;box-sizing:border-box}
+  #app[data-view="records"] .recs{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}
+  #app[data-view="install"]{overflow:auto}
+  #app[data-view="install"] .isteps{font-size:clamp(16px,2.5vh,22px);line-height:1.5}#app[data-view="install"] .inote{font-size:clamp(14px,2vh,17px)}
+  #app[data-view="install"] .ibig{min-height:56px;font-size:22px}#app[data-view="install"] .itabs .btn{min-height:52px}
+  #app[data-view="install"] .ibody{columns:2;column-gap:40px}#app[data-view="install"] .ibody>*{break-inside:avoid}
+  #app[data-view="install"] .ih{margin-top:0;border-top:0;padding-top:0;break-before:column}
+  #app .sg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr);gap:26px;flex:1;min-height:0;margin-top:6px}
+  #app .sgL{display:grid;grid-template-rows:auto 1fr auto 2fr;min-height:0}
+  .sgL .pick.opp:last-child{grid-template-columns:repeat(11,1fr)}
+  #app .sgR{display:flex;flex-direction:column;min-height:0;overflow:auto}
+  .sgL .grp{margin:4px 0 4px}
+  .sgL .pick.opp{grid-template-columns:repeat(10,1fr);grid-auto-rows:1fr;gap:6px;margin:0;min-height:0}
+  .sgL .pick.opp button{grid-template-columns:1fr;grid-template-rows:1fr auto auto;justify-items:center;align-items:center;text-align:center;padding:4px 2px;min-height:0;gap:0}
+  .sgL .pick.opp button svg{grid-row:auto;width:100%;max-width:86px;height:auto}
+  .sgL .pick.opp b{font-size:clamp(13px,1.15vw,16px);align-self:center}
+  .sgL .pick.opp .rk{font-size:12.5px;padding:0 6px}
+  .sgR .set{grid-template-columns:1fr 1fr;margin-top:4px}
+  .sgR .set .btn{min-height:52px}
+  .sgR .ccard{grid-template-columns:96px 1fr}.sgR .ccard>svg{width:96px;height:96px}
+}
 .grp{font:900 17px var(--display);color:var(--pine);margin:10px 0 2px}
 .pick.opp button{grid-template-columns:auto 1fr;justify-items:start;gap:2px 8px;padding:5px 8px;text-align:left;min-height:76px}
 .pick.opp button svg{grid-row:1/3;width:64px;max-width:none}
@@ -313,8 +420,16 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 }
 /* 橫向（電腦、平板橫放）：棋盤在左邊佔滿高度，說明與按鈕在右邊一欄 */
 @media (min-aspect-ratio:5/4) and (min-width:900px){
-  #v-app:has(.bw){max-width:min(100%,calc(100dvh + 400px));padding:12px 20px}
-  #app:has(>.bw){display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,400px);grid-template-rows:repeat(9,auto) 1fr;column-gap:24px;align-content:stretch}
+  /* 橫向螢幕：模式按鈕改放左邊一直排，把高度全部讓給棋盤（按鈕仍然大、好按） */
+  body{flex-direction:row}
+  .page{min-width:0}
+  .tabs,.fs .tabs{order:-1;width:96px;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);border-top:0;border-right:4px solid var(--pine)}
+  .tabs a,.fs .tabs a{min-height:0;border-right:0;border-bottom:1.5px solid var(--ink);font-size:20px}
+  .tabs button,.fs .tabs button{min-height:0;border-right:0;border-bottom:1.5px solid var(--ink);padding:0 4px;font-size:16px}
+  .tabs>:last-child{border-bottom:0}
+  /* 棋盤畫面：棋盤寬＝可用高度（越大越好），右邊文字欄窄一點（300～360px），整組置中 */
+  #v-app:has(.bw){max-width:none;padding:10px 18px}
+  #app:has(>.bw){display:grid;grid-template-columns:minmax(0,calc(100dvh - 20px)) minmax(300px,360px);grid-template-rows:repeat(9,auto) 1fr;column-gap:22px;align-content:stretch;justify-content:center}
   #app:has(>.bw)>*{grid-column:2;min-width:0}
   #app:has(>.bw)>.bw{grid-column:1;grid-row:1/-1;min-height:0;height:auto}
   #app:has(>.bw)>.bar{flex-wrap:wrap}
@@ -1119,7 +1234,7 @@ function bgmStop(){if(BGM.timer){clearInterval(BGM.timer);BGM.timer=0}try{if(BGM
 // ───────── 首頁 ─────────
 function renderHome(){
   $('heroBoard').innerHTML=boardSVG(parse(['.........','..XO.....','..XO..O..','..X.O....','...XO.X..','...XOO...','..X.XO...','....X.O..','.........']));
-  $('cast').innerHTML=`<li>${ANI('cat')}<b>墨墨老師</b><span>黑貓｜教你每一課</span></li>`+OPP_ORDER.map(k=>OPP[k]).map(c=>`<li>${ANI(c.a)}<b>${c.n}</b><span>${c.d.split('｜')[0]}｜教室 ${c.rank}</span></li>`).join('');
+  $('cast').innerHTML=`<li title="墨墨老師">${ANI('cat')}<b>墨墨老師</b><span>黑貓｜教你每一課</span></li>`+OPP_ORDER.map(k=>OPP[k]).map(c=>`<li title="${c.n}（教室 ${c.rank}）">${ANI(c.a)}<b>${c.n}</b><span>${c.d.split('｜')[0]}｜教室 ${c.rank}</span></li>`).join('');
   $('lessonList').innerHTML=LESSONS.map((L,i)=>`<li><a href="#lesson-${i+1}"><span><span class="k">第${NUM[i]}課</span><span class="t" style="display:block">${L.t}</span><span class="d">${L.d}</span></span>${store.L[i]?'<span class="stamp">完成</span>':'<span class="go">→</span>'}</a></li>`).join('');
   $('videoList').innerHTML=VIDEOS.map((v,i)=>`<li><a href="#video-${i+1}"><span><span class="t">${v.t}</span><span class="d">${v.d}</span></span><span class="go">▶</span></a></li>`).join('');
   const dl=LESSONS.filter((_,i)=>store.L[i]).length,dp=POOL.filter((_,i)=>store.P[i]).length,lv=store.lv||0;
@@ -1284,12 +1399,12 @@ function charCard(i){const o=OPP[i],r=oppRecord(i),nn=i>=ANIMALS,sig=SIG[i],hc=(
 function renderSetup(){const sel=(id,lab,list,v,dis)=>`<label for="${id}">${lab}<select id="${id}" data-set="${id}"${dis?' disabled':''}>${list.map(([x,l])=>`<option value="${x}"${x===v?' selected':''}>${l}</option>`).join('')}</select></label>`;
   const c=F.opp>=0?OPP[F.opp]:null,nn=F.opp>=ANIMALS,card=(o,i)=>`<button type="button" data-act="opp" data-k="${i}" class="${i===F.opp?'on':''}" aria-pressed="${i===F.opp}">${ANI(o.a)}<b>${o.n}</b>${rkBadge(o.rank)}</button>`;
   $('app').innerHTML=bar('自由對戰','選好對手，按開始')+
-  `<h3 class="grp">動物棋友｜入門，吃子棋和圍地棋都能下</h3><div class="pick opp" role="group" aria-label="動物棋友">${OPP.slice(0,ANIMALS).map(card).join('')}</div>
-  <h3 class="grp">人物與機器人｜神經網路引擎，只下圍地棋</h3><div class="pick opp" role="group" aria-label="人物與機器人">${OPP_ORDER.slice(ANIMALS).map(k=>card(OPP[k],k)).join('')}</div>
-  <div class="set">${sel('f-goal','玩法',nn?[[0,'圍地棋']]:[[1,'先吃 1 顆'],[3,'先吃 3 顆'],[5,'先吃 5 顆'],[0,'圍地棋']],nn?0:F.goal,nn)}${sel('f-n','棋盤',[9,13,19].map(v=>[v,v+' 路']),F.n)}${sel('f-hc','讓子',[[1,'自動'+(c&&(nn||!F.goal)?`（目前 ${(store.hc||{})[hcKey()]||0} 子）`:'')],[0,'不讓子']],F.hcAuto?1:0,!c||(!nn&&!!F.goal))}<button type="button" class="btn${F.teach?' on':''}" data-act="teach" aria-pressed="${F.teach}">教學${F.teach?'：開':'：關'}</button></div>
+  `<div class="sg"><div class="sgL"><h3 class="grp">動物棋友｜入門，吃子棋和圍地棋都能下</h3><div class="pick opp" role="group" aria-label="動物棋友">${OPP.slice(0,ANIMALS).map(card).join('')}</div>
+  <h3 class="grp">人物與機器人｜神經網路引擎，只下圍地棋</h3><div class="pick opp" role="group" aria-label="人物與機器人">${OPP_ORDER.slice(ANIMALS).map(k=>card(OPP[k],k)).join('')}</div></div>
+  <div class="sgR"><div class="set">${sel('f-goal','玩法',nn?[[0,'圍地棋']]:[[1,'先吃 1 顆'],[3,'先吃 3 顆'],[5,'先吃 5 顆'],[0,'圍地棋']],nn?0:F.goal,nn)}${sel('f-n','棋盤',[9,13,19].map(v=>[v,v+' 路']),F.n)}${sel('f-hc','讓子',[[1,'自動'+(c&&(nn||!F.goal)?`（目前 ${(store.hc||{})[hcKey()]||0} 子）`:'')],[0,'不讓子']],F.hcAuto?1:0,!c||(!nn&&!!F.goal))}<button type="button" class="btn${F.teach?' on':''}" data-act="teach" aria-pressed="${F.teach}">教學${F.teach?'：開':'：關'}</button></div>
   <div class="go"><button type="button" class="btn two${F.opp<0?' on':''}" data-act="opp" data-k="-1" aria-pressed="${F.opp<0}">兩人對下</button><button type="button" class="btn pri" data-act="start">開始對戰 →</button></div>
   <p class="score">${c?'':'<span>兩人對下</span>'}<span>${nn||!F.goal?'圍地棋':`先吃到 ${F.goal} 顆的人贏`}</span><span>${F.n} 路</span>${LOADMSG?`<span>${esc(LOADMSG)}</span>`:''}</p>`+
-  (c?charCard(F.opp):sayBox('cat','兩個人輪流點棋盤，黑棋先下。'))}
+  (c?charCard(F.opp):sayBox('cat','兩個人輪流點棋盤，黑棋先下。'))+'</div></div>'}
 function nnLoad(){if(!NN.loading)NN.loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='kata.js';s.onload=()=>nnInit(window.KATA).then(res,rej);s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)}).catch(e=>{NN.loading=null;throw e});return NN.loading}
 function renderLoading(c){$('app').innerHTML=bar('自由對戰','準備中')+sayBox(c.a,`${c.n}正在暖身…第一次要下載棋力引擎（約 8 MB），請等一下。`)+'<div class="fb" role="status"><span class="m">…</span><span>正在載入神經網路棋力引擎</span></div>'}
 const startFree=()=>launch(freeCfg());
@@ -1522,6 +1637,8 @@ $('slots').addEventListener('click',ev=>{const b=ev.target.closest('[data-p]');i
 $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.value)){i.value='';i.blur()}else{i.focus();i.placeholder='請輸入還沒用過的新名字'}});
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
+// 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
+const APP_VER='1.7.0',APP_DATE='2026-12-20';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -1530,7 +1647,7 @@ const isApp=()=>/WeiqiApp/.test(navigator.userAgent);
 const isStandalone=()=>{if(isApp())return true;try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 function devOf(){const u=navigator.userAgent;if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return'ios';if(/Android/.test(u))return'android';if(/Macintosh/.test(u))return'mac';if(/Windows/.test(u))return'win';return'android'}
 const isSafari=()=>/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|CriOS|Edg|FxiOS|Firefox/.test(navigator.userAgent);
-function homeInst(){const g=$('goInst');if(g)g.hidden=isStandalone()}
+function homeInst(){const g=$('goInst');if(g)g.hidden=isStandalone();const v=$('ver');if(v)v.textContent=`版本 v${APP_VER}・${APP_DATE}`}
 // 小圖示：黑白也看得清楚
 const IC={
  share:'<svg viewBox="0 0 24 24" class="ic"><path d="M8 9H5v12h14V9h-3M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -1540,9 +1657,9 @@ const IC={
 function renderInstall(){const dev=devOf();if(!INST.tab)INST.tab=dev;const t=INST.tab,here=t===dev,can=!!DEFER&&here&&!hasClaude();
   const tabs=[['android','安卓'],['ios','iPhone／iPad'],['mac','Mac'],['win','Windows']].map(([k,l])=>`<button class="btn${t===k?' on':''}" data-act="inst-tab" data-k="${k}" aria-pressed="${t===k}">${l}${k===dev?'<small>（這台）</small>':''}</button>`).join('');
   const steps=a=>`<ol class="isteps">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
-  const big=`<button class="btn pri ibig" data-act="inst-go">📲 立即安裝</button><p class="inote">按下去以後，再按一次「安裝」就好了。</p>`;
+  const big=`<button class="btn pri ibig" data-act="inst-go">立即安裝</button><p class="inote">按下去以後，再按一次「安裝」就好了。</p>`;
   let body='';
-  if(t==='android')body=(can?big+'<p class="inote">沒有跳出視窗的話，照下面的步驟做：</p>':'')+steps(['用 <b>Chrome</b> 打開這個網頁。',`點右上角的 ${IC.dots}。`,'選「<b>安裝應用程式</b>」（有的手機寫「加到主畫面」）。','再按「<b>安裝</b>」，主畫面就會出現圍棋小教室。'])+`<h3 class="ih">或是下載安裝檔（APK）</h3><p class="inote">Boox 閱讀器、沒有 Chrome 的手機用這個。</p><a class="btn ibig" href="${APK_URL}" download>⬇ 下載 APK 安裝檔</a>`+steps(['下載好以後，點通知列或「下載」資料夾裡的 <b>weiqi-classroom.apk</b>。','第一次會問「允許安裝不明來源的應用程式」，按「<b>設定</b>」→ 打開允許 → 返回。','按「<b>安裝</b>」，完成後按「開啟」。'])+'<p class="inote">App 打開的是同一個網站，網站更新時 App 也會跟著更新，不用重新下載。</p>';
+  if(t==='android')body=(can?big+'<p class="inote">沒有跳出視窗的話，照下面的步驟做：</p>':'')+steps(['用 <b>Chrome</b> 打開這個網頁。',`點右上角的 ${IC.dots}。`,'選「<b>安裝應用程式</b>」（有的手機寫「加到主畫面」）。','再按「<b>安裝</b>」，主畫面就會出現圍棋小教室。'])+`<h3 class="ih">或是下載安裝檔（APK）</h3><p class="inote">Boox 閱讀器、沒有 Chrome 的手機用這個。</p><a class="btn ibig" href="${APK_URL}" download>下載 APK 安裝檔</a><p class="inote ishort">下載後點開檔案 → 允許安裝 → 按「安裝」。</p>`+steps(['下載好以後，點通知列或「下載」資料夾裡的 <b>weiqi-classroom.apk</b>。','第一次會問「允許安裝不明來源的應用程式」，按「<b>設定</b>」→ 打開允許 → 返回。','按「<b>安裝</b>」，完成後按「開啟」。'])+'<p class="inote">App 打開的是同一個網站，網站更新時 App 也會跟著更新，不用重新下載。</p>';
   if(t==='ios')body=steps(['用 <b>Safari</b> 打開這個網頁。',`點下面（iPad 在上面）的分享按鈕 ${IC.share}。`,`往下滑，點「<b>加入主畫面</b>」${IC.plus}。`,'右上角點「<b>新增</b>」，主畫面就會出現圍棋小教室。'])+'<p class="inote">蘋果不讓網頁自己安裝，所以要照這四步做。</p>';
   if(t==='mac')body=(can?big:'')+steps([`<b>Chrome 或 Edge</b>：點網址列最右邊的安裝圖示 ${IC.inst}，再按「安裝」。`,'<b>Safari</b>：點最上面選單的「檔案」→「<b>加入 Dock</b>」。','裝好以後，在 Dock 或「應用程式」資料夾就找得到。']);
   if(t==='win')body=(can?big:'')+steps([`<b>Chrome 或 Edge</b>：點網址列最右邊的安裝圖示 ${IC.inst}，再按「安裝」。`,'Edge 也可以點右上角「⋯」→「應用程式」→「將此網站安裝為應用程式」。','裝好以後，在桌面或開始選單就找得到。']);
@@ -1551,7 +1668,7 @@ function renderInstall(){const dev=devOf();if(!INST.tab)INST.tab=dev;const t=INS
     INST.msg?`<div class="fb ok" role="status"><span class="m">○</span><span>${esc(INST.msg)}</span></div>`:'';
   $('app').innerHTML=bar('安裝成 App','手機・平板・電腦','',`<a href="#home">← 首頁</a>`)+top+
   `<div class="itabs" role="group" aria-label="選擇裝置">${tabs}</div><section class="ibody">${body}</section>
-  <p class="inote">裝好以後，連上 Wi-Fi 打開一次，之後沒有網路也能上課、做題、下棋。網址：${APP_URL}</p>`}
+  <p class="inote">裝好以後，連上 Wi-Fi 打開一次，之後沒有網路也能上課、做題、下棋。網址：${APP_URL}（版本 v${APP_VER}）</p>`}
 async function installNow(){if(!DEFER)return renderInstall();const d=DEFER;try{await d.prompt();const r=await d.userChoice;DEFER=null;INST.msg=r&&r.outcome==='accepted'?'安裝好了！到主畫面（或應用程式）找「圍棋小教室」的圖示。':'這次沒有安裝。想裝的時候再按一次，或照下面的步驟做。'}catch(e){DEFER=null;INST.msg='沒辦法直接安裝，請照下面的步驟做。'}renderInstall()}
 homeInst();
 addEventListener('hashchange',route);
