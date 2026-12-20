@@ -7,7 +7,7 @@
 - 正式網址（GitHub Pages）：https://yuan780903-cpu.github.io/weiqi-classroom/
 - Repo：https://github.com/yuan780903-cpu/weiqi-classroom （帳號 yuan780903-cpu，main 分支根目錄直接發佈）
 - 更新上線：改完先跑 `cd tests && npm test`，再 `git add -A && git commit -m "說明" && git push`，約 1 分鐘後生效。改到 `kata.js`、圖示或快取規則記得把 `sw.js` 的 `V` 加一。
-- 舊的 Claude artifact 版本（https://claude.ai/artifact/PBnckve8AM3SVJu8xEp8wG）不會自動同步。
+- **兩個網址要同步部署**：GitHub push 之後，也要把 `index.html`（以及有改到的 `kata.js`、圖示、`manifest.webmanifest`）發佈到原本的 Claude artifact：https://claude.ai/artifact/PBnckve8AM3SVJu8xEp8wG （公開分享中，發佈時要帶 shared_live=public 與標題「圍棋小教室」）。artifact 裡不會註冊 service worker，雲端存檔與下載仍走 `claude.use`。
 - 注意：Claude App 內建瀏覽器不讓外部網站註冊 service worker，驗證離線功能要用一般的 Chrome。
 
 ## 檔案
@@ -29,7 +29,7 @@
    - AI：`aiMove`（吃子棋規則式）、`mcSearch`／`estimate`（圍地棋蒙地卡羅）、`teachTip`（教學提示）、`commentary`（逐手講解）
    - 神經網路：`nnInit`、`nnFeatures`（22 平面＋19 全域特徵）、`nnForward`、`nnEval`、`nnCands`、`nnSample`、`nnScore`
    - 資料：`LESSONS`（8 課）、`POOL`（35 題技巧題）、`VIDEOS`（7 支棋盤示範）
-4. 核心之後是 UI：角色美術（`ART`、`HUM`、`ROBO`）、`OPP`（30 位對手）、`lvCfg`（100 關設定）、存檔（`SAVE`／`store`）、雲端同步、音效與背景音樂、各 `render*` 函式、`route()` 與事件處理。
+4. 核心之後是 UI：角色美術（`ART`、`HUM`、`ROBO`）、`OPP`（32 位對手；顯示順序看 `OPP_ORDER`，新角色一律加在陣列最後，舊存檔的對手編號才不會變）、`lvCfg`（100 關設定）、存檔（`SAVE`／`store`）、雲端同步、音效與背景音樂、各 `render*` 函式、`route()` 與事件處理。
 
 ## 離線 App（PWA）與版面
 

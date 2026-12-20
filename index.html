@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f2f8ec">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="claude:search" content="給完全沒學過圍棋的小朋友用的彩色互動教室。黑貓老師帶八堂課，技巧題庫涵蓋吃子、雙叫吃、征子、門吃、撲、連接切斷、死活、打劫與佈局，另有像影片一樣自動播放的棋盤示範。闖關模式共一百關，每關先答一題技巧題，再和二十位守關者對戰，從九路吃子棋一路到十九路圍地棋，下完可以看逐手講解。也可自由選九、十三、十九路棋盤對戰。介面像 App：底部固定六個模式按鈕切換，不用捲長網頁，另有全螢幕按鈕，以及可開關的互動音效與背景音樂。可用名字登入多位玩家，各自存檔。自由對戰有三十位對手，其中二十位人物與機器人使用開源 KataGo 小型神經網路。又稱圍棋入門、兒童圍棋教學、Go tutorial for kids。">
+<meta name="claude:search" content="給完全沒學過圍棋的小朋友用的彩色互動教室。黑貓老師帶八堂課，技巧題庫涵蓋吃子、雙叫吃、征子、門吃、撲、連接切斷、死活、打劫與佈局，另有像影片一樣自動播放的棋盤示範。闖關模式共一百關，每關先答一題技巧題，再和二十位守關者對戰，從九路吃子棋一路到十九路圍地棋，下完可以看逐手講解。也可自由選九、十三、十九路棋盤對戰。介面像 App：底部固定六個模式按鈕切換，不用捲長網頁，另有全螢幕按鈕，以及可開關的互動音效與背景音樂。可用名字登入多位玩家，各自存檔。自由對戰有三十二位對手，其中二十二位人物與機器人使用開源 KataGo 小型神經網路。又稱圍棋入門、兒童圍棋教學、Go tutorial for kids。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;900&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -478,7 +478,7 @@ function commentary(recs,nameB,nameW){const fr=[];if(!recs.length)return fr;
   return fr}
 
 // ───────── 神經網路棋力引擎（開源 KataGo g170e-b10c128 權重；特徵與前向計算依其公開規格重寫）─────────
-const NN={ready:false,loading:null,mem:null,conv:null,bnrelu:null,off:null,arch:null,P:null};
+const NN={ready:false,loading:null,mem:null,conv:null,bnrelu:null,off:null,arch:null,P:null,komi:0}  // komi：貼目（目前遊戲不貼目＝0；測試或日後的貼目選項才會改）;
 function nnHalf(u16,out){for(let i=0;i<u16.length;i++){const h=u16[i],e=(h>>10)&31,f=h&1023;let v=e===0?f*5.9604644775390625e-8:e===31?Infinity:(1+f/1024)*Math.pow(2,e-15);out[i]=h&32768?-v:v}}
 function nnConvJS(m,ip,wp,op,H,W,IC,OC,k){const p=k>>1;m.fill(0,op,op+H*W*OC);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=op+(y*W+x)*OC;
@@ -541,6 +541,7 @@ function nnFeatures(s,c,hist){const n=s.n,HW=n*n,sp=new Float32Array(HW*22),gl=n
   const own=territory(s);for(let i=0;i<HW;i++){const v=s.g[i]||own[i];if(v===c)sp[i*22+18]=1;else if(v===o)sp[i*22+19]=1}
   const last=hist[hist.length-1],endPass=!!(last&&last.i<0&&last.c===o);   // 對手剛虛手：比照官方「保守虛手」，不給歷史、也不告訴網路虛手會結束
   let inc=0;if(!endPass)for(let k=1;k<=5;k++){const m=hist[hist.length-k];if(!m||m.c!==(k%2?o:c))break;inc=k;if(m.i<0)gl[k-1]=1;else sp[m.i*22+8+k]=1}
+  if(NN.komi)gl[5]=(c===W?NN.komi:-NN.komi)/20;
   nnLadder(s,z=>sp[z*22+14]=1,z=>sp[z*22+17]=1,o);
   const p1=inc<1?s:hist[hist.length-1].before,p2=inc<2?p1:hist[hist.length-2].before;
   nnLadder(p1,z=>sp[z*22+15]=1,null,o);nnLadder(p2,z=>sp[z*22+16]=1,null,o);
@@ -550,7 +551,8 @@ function nnEval(s,c,hist){const f=nnFeatures(s,c,hist),r=nnForward(f.sp,f.gl,s.n
   const pr=new Float32Array(HW+1);let sum=0;for(let i=0;i<HW;i++){if(legal[i]){pr[i]=Math.exp(r.pol[i]-mx);sum+=pr[i]}}pr[HW]=Math.exp(r.pass-mx);sum+=pr[HW];for(let i=0;i<=HW;i++)pr[i]/=sum;
   const m=Math.max(r.val[0],r.val[1],r.val[2]),e=[Math.exp(r.val[0]-m),Math.exp(r.val[1]-m),Math.exp(r.val[2]-m)],win=e[0]/(e[0]+e[1]+e[2]);
   return{pr,win,own:r.own.map(v=>Math.tanh(v)),legal}}
-// 神經網路角色選點：T 是取樣溫度（越高越亂）、cut 是候選門檻、K 是多看幾手再比較
+// 神經網路角色選點：T 是取樣溫度（越高越亂）、cut 是候選門檻；V 是搜尋局面數（見 nnSearch）。
+// 2026-12 實測（9 路貼目 7.5、各 10 盤）：V8 勝 T0 九比一，V16 勝 T0 九比一，V32 勝 V16 七比三，V64 勝 V32 九比一，V128 勝 V64 六比四，V256 勝 V128 六比四；T0 對 T0.26 只有四比六、對 T0.6 六比四，級位之間差距較小。
 function nnCands(s,c,e){const n=s.n,HW=n*n,b=mcFrom(s),out=[];let maxp=0;
   for(let i=0;i<HW;i++){if(!e.legal[i]||mcEye(b,PTS[i],c))continue;out.push(i);if(e.pr[i]>maxp)maxp=e.pr[i]}
   return{list:out,maxp}}
@@ -558,6 +560,34 @@ function nnScore(e,s,c){const own=[];let bs=0,ws=0;for(let i=0;i<e.own.length;i+
 function nnSample(e,cands,cfg){const T=cfg.T,lim=cands.maxp*(cfg.cut||.01);let sum=0;const ws=[];
   for(const i of cands.list){const w=e.pr[i]>=lim?Math.pow(e.pr[i],1/T):0;ws.push(w);sum+=w}
   let r=Math.random()*sum;for(let k=0;k<ws.length;k++){r-=ws[k];if(r<=0)return cands.list[k]}return cands.list[0]}
+// nnSearch：高段角色用的小型搜尋（PUCT）。同一個神經網路，往後多算幾步再決定。
+// cfg.V＝最多評估幾個局面，cfg.ms＝最長思考毫秒數（慢的裝置會自動少算），cfg.W＝根節點最多看幾個候選點。
+// 每算一小段就用 setTimeout 讓出，不會讓畫面卡住。done(最佳點, {n:實際評估數, win:勝率})；tick(n) 回報進度；alive() 傳回 false 就停止。
+function nnSearch(s,c,hist,cfg,done,tick,alive){
+  const V=cfg.V||32,MS=cfg.ms||6000,CP=cfg.cp||1.4,t0=Date.now();
+  const mk=(st,col,h,e)=>{const cs=nnCands(st,col,e),lim=cs.maxp*.005;
+    const kids=cs.list.filter(i=>e.pr[i]>=lim).sort((a,b)=>e.pr[b]-e.pr[a]).slice(0,h===hist?(cfg.W||24):12);
+    let ps=0;for(const i of kids)ps+=e.pr[i];
+    return{st,col,h,v:e.win,mv:kids,P:kids.map(i=>e.pr[i]/(ps||1)),N:kids.map(()=>0),Q:kids.map(()=>0),ch:kids.map(()=>null),n:0}};
+  const root=mk(s,c,hist,nnEval(s,c,hist));let evals=1;
+  if(!root.mv.length)return done(-1,{n:evals,win:root.v});
+  if(root.mv.length===1)return done(root.mv[0],{n:evals,win:root.v});
+  function sim(){const path=[];let nd=root;
+    for(;;){let bk=-1,bs=-1;const sq=Math.sqrt(nd.n+1),fpu=nd.v-.15;
+      for(let k=0;k<nd.mv.length;k++){const q=nd.N[k]?nd.Q[k]/nd.N[k]:fpu,u=q+CP*nd.P[k]*sq/(1+nd.N[k]);if(u>bs){bs=u;bk=k}}
+      if(bk<0)break;path.push([nd,bk]);
+      if(!nd.ch[bk]){const i=nd.mv[bk],t=move(nd.st,i,nd.col),h=nd.h.concat([{c:nd.col,i,before:nd.st,after:t}]),e=nnEval(t,3-nd.col,h);evals++;
+        nd.ch[bk]=mk(t,3-nd.col,h,e);break}
+      nd=nd.ch[bk]}
+    if(!path.length)return;
+    const[lastNd,lastK]=path[path.length-1],leaf=lastNd.ch[lastK];let v=1-leaf.v;  // v：對「在 lastNd 下這手的人」來說的勝率
+    for(let j=path.length-1;j>=0;j--){const[nd,k]=path[j];nd.N[k]++;nd.Q[k]+=v;nd.n++;v=1-v}}
+  function best(){let bk=0;for(let k=1;k<root.mv.length;k++){if(root.N[k]>root.N[bk]||(root.N[k]===root.N[bk]&&root.Q[k]/(root.N[k]||1)>root.Q[bk]/(root.N[bk]||1)))bk=k}
+    return{i:root.mv[bk],win:root.N[bk]?root.Q[bk]/root.N[bk]:root.v}}
+  (function step(){if(alive&&!alive())return;const ts=Date.now();
+    while(evals<V&&Date.now()-ts<40){sim();if(Date.now()-t0>MS&&evals>=Math.min(V,6))break}
+    if(evals>=V||Date.now()-t0>MS){const b=best();return done(b.i,{n:evals,win:b.win})}
+    if(tick)tick(evals);setTimeout(step,0)})()}
 
 const LESSONS=[
 {t:'棋盤和棋子',d:'棋子下在交叉點，黑棋先下',steps:[
@@ -687,7 +717,8 @@ Object.assign(ART,{
  p1:HUM({st:'pig',h:'#7a4a2a'}),p2:HUM({st:'cap',cap:'#3b7dd8'}),p3:HUM({flower:1}),p4:HUM({gl:1,h:'#4a3a2a'}),p5:ROBO('#ffd23f','#7fe0ff'),
  p6:HUM({st:'pony',h:'#c9772f'}),p7:HUM({st:'spiky',h:'#2a2320'}),p8:HUM({st:'buns',h:'#3a2a4a'}),p9:ROBO('#6fb6e8','#ffe066'),p10:HUM({st:'bun',h:'#b8b8b8',gl:1,sk:'#f6d2b0'}),
  p11:HUM({st:'long',h:'#3a2a20',gl:1}),p12:HUM({st:'bald',h:'#d8d8d8',must:'#fff',sk:'#f0c8a0'}),p13:HUM({st:'top',h:'#2a2320',band:'#e4572e'}),p14:HUM({st:'short',h:'#2a2320',band:'#1f6b52',brow:'#2a2320'}),p15:HUM({st:'long',h:'#1d1d24',brow:'#1d1d24'}),
- p16:HUM({st:'short',h:'#4a3a2a',brow:'#4a3a2a',must:'#4a3a2a',sk:'#eec39a'}),p17:HUM({st:'pony',h:'#2a2320',brow:'#2a2320'}),p18:HUM({st:'top',h:'#f2f2f2',brow:'#fff',beard:'short',sk:'#f0c8a0'}),p19:ROBO('#3a3f4a','#ff5a4a'),p20:HUM({st:'long',h:'#fff',brow:'#fff',beard:'long',crown:1,sk:'#f6d2b0'})});
+ p16:HUM({st:'short',h:'#4a3a2a',brow:'#4a3a2a',must:'#4a3a2a',sk:'#eec39a'}),p17:HUM({st:'pony',h:'#2a2320',brow:'#2a2320'}),p18:HUM({st:'top',h:'#f2f2f2',brow:'#fff',beard:'short',sk:'#f0c8a0'}),p19:ROBO('#3a3f4a','#ff5a4a'),p20:HUM({st:'long',h:'#fff',brow:'#fff',beard:'long',crown:1,sk:'#f6d2b0'}),
+ p21:HUM({st:'short',h:'#8a8a8a',brow:'#8a8a8a',gl:1,sk:'#eec39a'}),p22:HUM({st:'cap',cap:'#1f3a5f',must:'#fff',sk:'#e8b88a'})});
 const ANI=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${ART[k]}</svg>`;
 const OPP=[
  {a:'chick',n:'啾啾',rank:'30 級',d:'小雞｜第 1–10 關｜9 路吃子棋',hi:'我是啾啾，才剛學棋，請多指教！'},
@@ -716,11 +747,15 @@ const OPP=[
  {a:'p13',n:'小師妹',rank:'3 級',d:'道場學生',hi:'師父說，下棋要先看自己的氣。',nn:{T:.42,cut:.02}},
  {a:'p14',n:'大師兄',rank:'2 級',d:'道場學生',hi:'我是大師兄，手下不留情。',nn:{T:.34,cut:.03}},
  {a:'p15',n:'小嵐',rank:'1 級',d:'院生',hi:'我是小嵐，目標是入段。',nn:{T:.26,cut:.03}},
- {a:'p16',n:'陳教練',rank:'初段',d:'教練',hi:'我是陳教練，下完我幫你看哪裡可以更好。',nn:{T:.18,cut:.05}},
- {a:'p17',n:'雲姊',rank:'二段',d:'棋手',hi:'我是雲姊，放輕鬆，好好下。',nn:{T:.1,cut:.08}},
- {a:'p18',n:'白眉道長',rank:'三段',d:'老棋士',hi:'貧道在山上下了一輩子棋。請。',nn:{T:0}},
- {a:'p19',n:'鐵心',rank:'五段',d:'機器人',hi:'我是鐵心。每一手我會多算幾步。',nn:{K:4}},
- {a:'p20',n:'棋仙',rank:'七段',d:'傳說中的棋士',hi:'小朋友，能和老夫下完一盤，就很了不起了。',nn:{K:8}}];
+ {a:'p16',n:'陳教練',rank:'初段',d:'教練',hi:'我是陳教練，下完我幫你看哪裡可以更好。',nn:{T:0}},
+ {a:'p17',n:'雲姊',rank:'二段',d:'棋手',hi:'我是雲姊，放輕鬆，好好下。',nn:{V:8,ms:2000}},
+ {a:'p18',n:'白眉道長',rank:'三段',d:'老棋士',hi:'貧道在山上下了一輩子棋。請。',nn:{V:16,ms:3000}},
+ {a:'p19',n:'鐵心',rank:'五段',d:'機器人',hi:'我是鐵心。每一手我會多算幾步。',nn:{V:64,ms:6000}},
+ {a:'p20',n:'棋仙',rank:'七段',d:'傳說中的棋士',hi:'小朋友，能和老夫下完一盤，就很了不起了。',nn:{V:256,ms:10000}},
+ {a:'p21',n:'蘇教授',rank:'四段',d:'大學教授',hi:'我是蘇教授。下棋和做研究一樣，要多想幾步。',nn:{V:32,ms:4000}},
+ {a:'p22',n:'海伯',rank:'六段',d:'老船長',hi:'我是海伯，在船上和海鷗下了四十年。',nn:{V:128,ms:8000}}];
+// 顯示順序（由弱到強）。新角色接在陣列最後，舊存檔裡的對手編號才不會跑掉。
+const OPP_ORDER=[...Array(28).keys(),30,28,31,29];
 const ANIMALS=10;
 const LV_OPP=[0,1,2,3,4,5,6,7,8,9,10,12,14,16,18,20,22,24,27,29];
 function lvCfg(L){const T=(L-1)/5|0,k=(L-1)%5,opp=LV_OPP[T];
@@ -838,7 +873,7 @@ function bgmStop(){if(BGM.timer){clearInterval(BGM.timer);BGM.timer=0}try{if(BGM
 // ───────── 首頁 ─────────
 function renderHome(){
   $('heroBoard').innerHTML=boardSVG(parse(['.........','..XO.....','..XO..O..','..X.O....','...XO.X..','...XOO...','..X.XO...','....X.O..','.........']));
-  $('cast').innerHTML=`<li>${ANI('cat')}<b>墨墨老師</b><span>黑貓｜教你每一課</span></li>`+OPP.map(c=>`<li>${ANI(c.a)}<b>${c.n}</b><span>${c.d.split('｜')[0]}｜教室 ${c.rank}</span></li>`).join('');
+  $('cast').innerHTML=`<li>${ANI('cat')}<b>墨墨老師</b><span>黑貓｜教你每一課</span></li>`+OPP_ORDER.map(k=>OPP[k]).map(c=>`<li>${ANI(c.a)}<b>${c.n}</b><span>${c.d.split('｜')[0]}｜教室 ${c.rank}</span></li>`).join('');
   $('lessonList').innerHTML=LESSONS.map((L,i)=>`<li><a href="#lesson-${i+1}"><span><span class="k">第${NUM[i]}課</span><span class="t" style="display:block">${L.t}</span><span class="d">${L.d}</span></span>${store.L[i]?'<span class="stamp">完成</span>':'<span class="go">→</span>'}</a></li>`).join('');
   $('videoList').innerHTML=VIDEOS.map((v,i)=>`<li><a href="#video-${i+1}"><span><span class="t">${v.t}</span><span class="d">${v.d}</span></span><span class="go">▶</span></a></li>`).join('');
   const dl=LESSONS.filter((_,i)=>store.L[i]).length,dp=POOL.filter((_,i)=>store.P[i]).length,lv=store.lv||0;
@@ -942,9 +977,8 @@ function aiTurn(humanPassed){const tok=GT;G.busy=true;G.msg=oppName()+'正在想
       if(humanPassed){const sc=nnScore(e,s,W);if(sc.w>sc.b)return done(null)}
       if(!cs.list.length||e.pr[HW]>cs.maxp)return done(null);
       const fin=i=>done({i,t:move(s,i,W)});
-      if(cfg.K){const top=cs.list.filter(i=>e.pr[i]>=cs.maxp*.04).sort((a,b)=>e.pr[b]-e.pr[a]).slice(0,cfg.K),t0=Date.now();let best=top[0],bv=-1,k=0;
-        (function next(){if(tok!==GT)return;if(k>=top.length||(k>0&&Date.now()-t0>9000))return fin(best);
-          const i=top[k++],t=move(s,i,W),ev=nnEval(t,B,hist.concat([{c:W,i,before:s,after:t}])),v=1-ev.win+.08*e.pr[i];if(v>bv){bv=v;best=i}setTimeout(next,0)})();return}
+      if(cfg.V){const who=oppName(),fb=()=>document.querySelector('#app .fb');let last=0;
+        return nnSearch(s,W,hist,cfg,i=>i<0?done(null):fin(i),n=>{const t=Date.now();if(t-last<1200)return;last=t;const el=fb();if(el)el.textContent=`${who}正在想…已經想了 ${n} 種變化`},()=>tok===GT)}
       let pick=cs.list[0];if(cfg.T)pick=nnSample(e,cs,cfg);else for(const i of cs.list)if(e.pr[i]>e.pr[pick])pick=i;
       return fin(pick)}
     if(G.ai.P){if(humanPassed){const e=estimate(G.s,W,G.n>13?60:120);if(e.w>e.b)return done(null)}
@@ -957,7 +991,7 @@ function renderSetup(){const sel=(id,lab,list,v,dis)=>`<label for="${id}">${lab}
   const c=F.opp>=0?OPP[F.opp]:null,nn=F.opp>=ANIMALS,card=(o,i)=>`<button type="button" data-act="opp" data-k="${i}" class="${i===F.opp?'on':''}" aria-pressed="${i===F.opp}">${ANI(o.a)}<b>${o.n}</b><small>${o.rank}</small></button>`;
   $('app').innerHTML=bar('自由對戰','選好對手，按開始')+
   `<h3 class="grp">動物棋友｜入門，吃子棋和圍地棋都能下</h3><div class="pick opp" role="group" aria-label="動物棋友">${OPP.slice(0,ANIMALS).map(card).join('')}</div>
-  <h3 class="grp">人物與機器人｜神經網路引擎，只下圍地棋</h3><div class="pick opp" role="group" aria-label="人物與機器人">${OPP.slice(ANIMALS).map((o,k)=>card(o,k+ANIMALS)).join('')}</div>
+  <h3 class="grp">人物與機器人｜神經網路引擎，只下圍地棋</h3><div class="pick opp" role="group" aria-label="人物與機器人">${OPP_ORDER.slice(ANIMALS).map(k=>card(OPP[k],k)).join('')}</div>
   <div class="set">${sel('f-goal','玩法',nn?[[0,'圍地棋']]:[[1,'先吃 1 顆'],[3,'先吃 3 顆'],[5,'先吃 5 顆'],[0,'圍地棋']],nn?0:F.goal,nn)}${sel('f-n','棋盤',[9,13,19].map(v=>[v,v+' 路']),F.n)}${sel('f-hc','讓子',[[1,'自動'+(c&&(nn||!F.goal)?`（目前 ${(store.hc||{})[hcKey()]||0} 子）`:'')],[0,'不讓子']],F.hcAuto?1:0,!c||(!nn&&!!F.goal))}<button type="button" class="btn${F.teach?' on':''}" data-act="teach" aria-pressed="${F.teach}">教學${F.teach?'：開':'：關'}</button></div>
   <div class="go"><button type="button" class="btn two${F.opp<0?' on':''}" data-act="opp" data-k="-1" aria-pressed="${F.opp<0}">兩人對下</button><button type="button" class="btn pri" data-act="start">開始對戰 →</button></div>
   <p class="score"><span>${c?`對手：${c.n}（教室 ${c.rank}）`:'兩人對下'}</span><span>${nn||!F.goal?'圍地棋':`先吃到 ${F.goal} 顆的人贏`}</span><span>${F.n} 路</span>${LOADMSG?`<span>${esc(LOADMSG)}</span>`:''}</p>`+
