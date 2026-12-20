@@ -224,3 +224,9 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 出題：`node tools/gen_book.js` → tools/book_data.json（亂數種子固定、mulberry32；每類有目標數；只收唯一解且 skillOf 判斷相符的題）；`python3 tools/build_book.py` 依 ORDER 排序寫進 index.html。**重新跑會整批換題、題號全變**，要加題得改成只把新題接在 WBQ 後面。
 - core.test.js 會檢查每題唯一解、8 種轉向解數不變、盤面合法。
 - 畫面：`renderBooks`（三本卡片，WBK 有名稱、級位、範例題 ex）、`renderBookUnits(b)`（UNIT=10 題一單元）、`openDeck('book',{b,u})`；路由 #book、#book-N、#book-N-U；`bookPz(i)` 讀棋題（kill）自動加三角形標目標。`keyPz(k)` 讓錯題本認得 'b' 開頭的題。
+
+## 文石實際可視尺寸（v1.20.2）
+- Boox Go 10.3 在 Chrome 約 930×1240（DPR 2），扣掉系統列、網址列後直向約 930×1000～1100、橫向約 1240×800；顯示大小調大時可能到 702×860 或 936×600。驗收時這幾個尺寸也要量。
+- 直向矮螢幕用 `@container (orientation:portrait) and (max-height:...)`（#v-home 是 size container）；選對手頁直向 ≥601 用頭像十欄（人物十一欄）。
+- 橫向高度 ≤660 用 `zoom:.86` 整頁縮小（點棋盤用 getScreenCTM，縮放下位置正確，已驗證）。
+- 量測：SCR15 只查上下溢出；左右被切到要另外查每個元素 right 是否超過 innerWidth（localStorage `__hxc` 的 HXC()）。
