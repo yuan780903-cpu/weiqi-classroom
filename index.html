@@ -204,8 +204,14 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .fs #app[data-view=game] .say.tip{display:grid}
 .pick.opp{grid-template-columns:repeat(5,1fr);gap:7px;margin-top:4px}
 .grp{font:900 17px var(--display);color:var(--pine);margin:10px 0 2px}
-.pick.opp button{grid-template-columns:auto 1fr;justify-items:start;gap:0 8px;padding:4px 8px;text-align:left;min-height:60px}
-.pick.opp button svg{grid-row:1/3;width:44px}
+.pick.opp button{grid-template-columns:auto 1fr;justify-items:start;gap:2px 8px;padding:5px 8px;text-align:left;min-height:76px}
+.pick.opp button svg{grid-row:1/3;width:64px;max-width:none}
+.rk{display:inline-block;font:800 13px/1 var(--display);padding:3px 8px;border:2px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font-style:normal;white-space:nowrap;align-self:start}
+.rk.dan{border-radius:3px;background:#1d1d24;color:#fff}
+.ccard{display:grid;grid-template-columns:112px 1fr;gap:4px 16px;border:2.5px solid var(--ink);border-radius:16px;background:var(--card);padding:12px 16px;margin-top:12px;align-items:center}
+.ccard>svg{width:112px;height:112px;grid-row:1/5}
+.cc-h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.cc-h b{font:900 26px/1.1 var(--display)}.cc-h .rk{font-size:15px;align-self:center}.cc-h small{color:var(--soft);font-size:15px}
+.ccard p{margin:0;font-size:17px;line-height:1.4}.cc-r{display:flex;flex-wrap:wrap;gap:4px 16px;font-weight:700}.cc-hi{color:var(--soft)}
 .pick.opp b{font:900 17px/1.15 var(--display);align-self:end;white-space:nowrap}
 .pick.opp small{align-self:start;color:var(--soft)}
 .pick.opp .on small{color:var(--ink)}
@@ -256,7 +262,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .fs .dots{margin-top:4px}
 .fs .tabs a,.fs .tabs button{min-height:40px;font-size:16px}
 .fs .tabs{border-top-width:3px}
-@media(max-width:600px){.say{grid-template-columns:48px 1fr}.say svg{width:48px;height:48px}.say p{font-size:19px;min-height:48px}.bar h2{font-size:21px}.set{grid-template-columns:1fr 1fr}.set select{font-size:16px;padding:4px}.pick.opp{grid-template-columns:repeat(2,1fr)}.btn{min-height:46px;padding:6px 12px}#app[data-view=game] .ctl .btn{padding:4px 9px;font-size:16px;min-height:44px;box-shadow:0 3px 0 var(--ink)}.score{font-size:16px;gap:2px 10px;margin:6px 0 4px}.score .face svg{width:30px;height:30px}.fb{font-size:17px;min-height:46px;padding:5px 10px}#v-home,#v-app{padding:10px 12px}.say.tip{grid-template-columns:1fr;margin:6px 0}.say.tip svg{display:none}.say.tip p{font-size:16px;line-height:1.4;padding:5px 10px;min-height:0}.bar{padding-bottom:6px}.bar a,.bar button{min-height:42px;padding:4px 10px}.bar .k{font-size:14px}}
+@media(max-width:600px){.say{grid-template-columns:48px 1fr}.say svg{width:48px;height:48px}.say p{font-size:19px;min-height:48px}.bar h2{font-size:21px}.set{grid-template-columns:1fr 1fr}.set select{font-size:16px;padding:4px}.pick.opp{grid-template-columns:repeat(5,1fr);gap:4px}.pick.opp button{grid-template-columns:1fr;justify-items:center;text-align:center;padding:3px 1px;min-height:0;gap:1px;border-radius:10px}.pick.opp button svg{grid-row:auto;width:46px}.pick.opp b{font-size:13.5px;letter-spacing:-.02em}.rk{font-size:11px;padding:2px 5px}.ccard{grid-template-columns:76px 1fr;padding:10px;gap:2px 10px}.ccard>svg{width:76px;height:76px}.cc-h b{font-size:21px}.ccard p{font-size:15px}.btn{min-height:46px;padding:6px 12px}#app[data-view=game] .ctl .btn{padding:4px 9px;font-size:16px;min-height:44px;box-shadow:0 3px 0 var(--ink)}.score{font-size:16px;gap:2px 10px;margin:6px 0 4px}.score .face svg{width:30px;height:30px}.fb{font-size:17px;min-height:46px;padding:5px 10px}#v-home,#v-app{padding:10px 12px}.say.tip{grid-template-columns:1fr;margin:6px 0}.say.tip svg{display:none}.say.tip p{font-size:16px;line-height:1.4;padding:5px 10px;min-height:0}.bar{padding-bottom:6px}.bar a,.bar button{min-height:42px;padding:4px 10px}.bar .k{font-size:14px}}
 
 /* ===版面最佳化：棋盤盡量大、不拉伸（2026-12）=== */
 /* 直向（Boox、手機）：左右留白縮小、上下間距收緊，讓棋盤吃到最多空間 */
@@ -742,34 +748,121 @@ panda:`<circle cx="13" cy="16" r="9" fill="#2a2320"/><circle cx="51" cy="16" r="
 tiger:`<circle cx="13" cy="17" r="8" fill="#f5a623" ${OL}/><circle cx="51" cy="17" r="8" fill="#f5a623" ${OL}/><circle cx="32" cy="37" r="24" fill="#f5a623" ${OL}/><path d="M32 14v9M25 15l2 7M39 15l-2 7M9 34h7M9 41h6M55 34h-7M55 41h-6" stroke="#2a2320" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="32" cy="47" rx="12" ry="9" fill="#fff"/>${EYES(33)}<path d="M29 43h6l-3 3.500z" fill="#e4572e"/><path d="M32 46.500v3M27 52q5 2 10 0" fill="none" stroke="#3a2f2a" stroke-width="2" stroke-linecap="round"/>`,
 owl:`<path d="M11 24L13 6l13 9M53 24L51 6 38 15" fill="#9a6b47" ${OL} stroke-linejoin="round"/><circle cx="32" cy="37" r="24" fill="#9a6b47" ${OL}/><ellipse cx="32" cy="40" rx="18" ry="16" fill="#f3dfc1"/><circle cx="22" cy="34" r="9" fill="#fff" stroke="#1f6b52" stroke-width="3"/><circle cx="42" cy="34" r="9" fill="#fff" stroke="#1f6b52" stroke-width="3"/><path d="M31 34h2" stroke="#1f6b52" stroke-width="3"/><circle cx="22" cy="34" r="3.6" fill="#2a2320"/><circle cx="42" cy="34" r="3.6" fill="#2a2320"/><path d="M28.500 44h7l-3.500 6z" fill="#ffd23f" ${OL} stroke-linejoin="round"/>`,
 dragon:`<path d="M17 20L11 3l12 9M47 20L53 3 41 12" fill="#ffd23f" ${OL} stroke-linejoin="round"/><circle cx="32" cy="35" r="24" fill="#1fa58a" ${OL}/><ellipse cx="32" cy="46" rx="16" ry="11" fill="#8fe0cb" ${OL}/><circle cx="27" cy="44" r="2" fill="#2a2320"/><circle cx="37" cy="44" r="2" fill="#2a2320"/>${EYES(30)}<path d="M17 23l9 3M47 23l-9 3" stroke="#3a2f2a" stroke-width="3" stroke-linecap="round"/><path d="M16 46q-9-2-10 6M48 46q9-2 10 6" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/><path d="M26 51q6 4 12 0" fill="none" stroke="#3a2f2a" stroke-width="2" stroke-linecap="round"/>`};
-function HUM(o){const sk=o.sk||'#ffdcb8',hc=o.h||'#2a2320',st=o.st||'short';let s='';
-  if(st==='long')s+=`<path d="M9 36q0-28 23-28t23 28v18q-5 6-11 6H20q-6 0-11-6z" fill="${hc}" ${OL}/>`;
-  if(st==='pig')s+=`<circle cx="9" cy="40" r="8" fill="${hc}" ${OL}/><circle cx="55" cy="40" r="8" fill="${hc}" ${OL}/>`;
-  if(st==='buns')s+=`<circle cx="15" cy="13" r="8" fill="${hc}" ${OL}/><circle cx="49" cy="13" r="8" fill="${hc}" ${OL}/>`;
-  if(st==='bun'||st==='top')s+=`<circle cx="32" cy="9" r="${st==='top'?6:8}" fill="${hc}" ${OL}/>`;
-  if(st==='pony')s+=`<path d="M50 20q14 4 10 26q-6-6-10-10z" fill="${hc}" ${OL} stroke-linejoin="round"/>`;
-  s+=`<circle cx="32" cy="37" r="22" fill="${sk}" ${OL}/>`;
-  if(st==='bald')s+=`<path d="M10.5 34q-3-8 3-14M53.5 34q3-8-3-14" fill="none" stroke="${hc}" stroke-width="5" stroke-linecap="round"/>`;
-  else if(st==='spiky')s+=`<path d="M11 33L13 16l6 7 3-11 6 9 4-11 4 11 6-9 3 11 6-7 2 17q-10-9-21-9t-21 9z" fill="${hc}" ${OL} stroke-linejoin="round"/>`;
-  else if(st==='cap')s+=`<path d="M10.5 31q1-20 21.5-20t21.5 20z" fill="${o.cap||'#3b7dd8'}" ${OL}/><path d="M32 31h30q-4-7-12-7" fill="${o.cap||'#3b7dd8'}" ${OL} stroke-linejoin="round"/>`;
-  else s+=`<path d="M10.3 34q0-23 21.7-23t21.7 23q-6-10-13-11q-3 5-9 5t-11-4q-6 2-10.4 10z" fill="${hc}"/>`;
-  if(o.band)s+=`<path d="M10.5 30q21.5-9 43 0" fill="none" stroke="${o.band}" stroke-width="5"/>`;
-  if(o.brow)s+=`<path d="M16 31q5-5 11-1M37 30q6-4 11 1" fill="none" stroke="${o.brow}" stroke-width="4" stroke-linecap="round"/>`;
-  s+=EYES(38)+`<circle cx="17" cy="45" r="3.5" fill="#ffb3a8"/><circle cx="47" cy="45" r="3.5" fill="#ffb3a8"/>`;
-  if(o.gl)s+=`<circle cx="23" cy="38" r="7.5" fill="none" stroke="#3a2f2a" stroke-width="2.5"/><circle cx="41" cy="38" r="7.5" fill="none" stroke="#3a2f2a" stroke-width="2.5"/><path d="M30.5 38h3" stroke="#3a2f2a" stroke-width="2.5"/>`;
-  if(o.beard)s+=`<path d="M17 46q15 8 30 0q${o.beard==='long'?'-2 20-15 22q-13-2-15-22':'-3 12-15 12q-12 0-15-12'}z" fill="#fff" ${OL} stroke-linejoin="round"/>`;
-  if(o.must)s+=`<path d="M22 47q5-4 10 0q5-4 10 0q-5 3-10 1q-5 2-10-1z" fill="${o.must}" stroke="#3a2f2a" stroke-width="1.5"/>`;
-  s+=`<path d="M27 ${o.beard?50:48}q5 4 10 0" fill="none" stroke="#3a2f2a" stroke-width="2.2" stroke-linecap="round"/>`;
-  if(o.flower)s+=`<circle cx="49" cy="20" r="6" fill="#ff7aa2" ${OL}/><circle cx="49" cy="20" r="2" fill="#ffd23f"/>`;
-  if(o.crown)s+=`<path d="M22 13l4-9 6 6 6-6 4 9z" fill="#ffd23f" ${OL} stroke-linejoin="round"/>`;
+// 人物頭像（半身）：每位角色有自己的髮型、表情、衣服、小道具。線條粗細一致（OL），黑白也分得出來。
+// 座標 64×64：頭在 (32,29) 半徑 17，肩膀在下面。
+function PER(o){const sk=o.sk||'#ffdcb8',hc=o.h||'#2a2320',K='#3a2f2a',c=o.c||'#7fb7e6';let s='';
+  const hairPath={
+   short:`M14.6 30q-1.6-19.5 17.4-19.5t17.4 19.5q-4-8.5-10.4-9.5q-3 4-7.5 4t-8.5-4.2q-6 2-8.4 9.7z`,
+   bob:`M13.5 37q-2-26 18.5-26t18.5 26h-5q-1-8-3-12q-6 4-21 3q-2 3-3 9z`,
+   side:`M14.6 29q-.6-18.5 17.4-18.5q17 0 17.4 18q-6-9-17-11q-5 6-17.8 11.5z`,
+   spiky:`M14 31L13 15l6 5 2-10 6 7 5-9 5 9 6-7 2 10 6-5-1 16q-8-9-18-9t-18 9z`,
+   bald:`M15.2 33q-2-7 2-12M48.8 33q2-7-2-12`,
+   swept:`M14.6 30q-2-20 18-20q14 0 17 12q-9-6-20-2q-8 3-15 10z`};
+  // 頭髮在頭後面的部分
+  if(o.st==='long')s+=`<path d="M12 33q-1-24 20-24t20 24v20q-3 5-9 5H21q-6 0-9-5z" fill="${hc}" ${OL}/>`;
+  if(o.st==='pig')s+=`<path d="M14 30q-10 2-9 14q1 7 5 9q-1-10 5-15z" fill="${hc}" ${OL}/><path d="M50 30q10 2 9 14q-1 7-5 9q1-10-5-15z" fill="${hc}" ${OL}/><circle cx="12" cy="31" r="2.6" fill="${o.tie||'#ff7aa2'}" ${OL}/><circle cx="52" cy="31" r="2.6" fill="${o.tie||'#ff7aa2'}" ${OL}/>`;
+  if(o.st==='pony')s+=`<path d="M45 14q16 3 13 24q-1 6-5 9q2-12-6-18z" fill="${hc}" ${OL} stroke-linejoin="round"/>`;
+  if(o.st==='buns')s+=`<circle cx="17" cy="13" r="6.5" fill="${hc}" ${OL}/><circle cx="47" cy="13" r="6.5" fill="${hc}" ${OL}/>`;
+  if(o.st==='bun')s+=`<circle cx="32" cy="9" r="6.5" fill="${hc}" ${OL}/>${o.pin?`<path d="M23 6l18 6" stroke="${o.pin}" stroke-width="2.2" stroke-linecap="round"/>`:''}`;
+  if(o.st==='topknot')s+=`<ellipse cx="32" cy="8" rx="5" ry="5.5" fill="${hc}" ${OL}/><path d="M28 12h8" stroke="${o.pin||'#1f6b52'}" stroke-width="3"/>`;
+  // 身體與衣服
+  const body=`M4 64q1-15 17-17h22q16 2 17 17z`;
+  s+=`<path d="${body}" fill="${o.top==='dogi'?'#fbfbf7':c}" ${OL} stroke-linejoin="round"/>`;
+  s+=`<rect x="27" y="41" width="10" height="8" fill="${sk}" ${OL}/>`;
+  const T=o.top;
+  if(T==='collar')s+=`<path d="M24 47l8 6 8-6" fill="#fff" ${OL} stroke-linejoin="round"/>`;
+  if(T==='dogi')s+=`<path d="M22 47l13 17M42 47l-9 10" fill="none" stroke="${o.c2||'#1d1d24'}" stroke-width="4" stroke-linecap="round"/><path d="M22 47l13 17M42 47l-9 10" fill="none" stroke="${K}" stroke-width="1"/>`;
+  if(T==='suit')s+=`<path d="M25 47l7 11 7-11z" fill="#fff" ${OL} stroke-linejoin="round"/><path d="M32 50l-2.4 3 2.4 9 2.4-9z" fill="${o.c2||'#e4572e'}" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/><path d="M25 47l4 17M39 47l-4 17" stroke="${K}" stroke-width="2"/>`;
+  if(T==='stripe')s+=`<path d="M9 55h46M7 60.5h50" stroke="${o.c2||'#1f3a5f'}" stroke-width="3.2"/><path d="M25 47l7 7 7-7" fill="none" stroke="${o.c2||'#1f3a5f'}" stroke-width="3"/>`;
+  if(T==='hood')s+=`<path d="M20 48q12 9 24 0" fill="none" stroke="${K}" stroke-width="2.5"/><path d="M28 52v7M36 52v7" stroke="${K}" stroke-width="2" stroke-linecap="round"/><circle cx="28" cy="59.5" r="1.4" fill="${K}"/><circle cx="36" cy="59.5" r="1.4" fill="${K}"/>`;
+  if(T==='cardi')s+=`<path d="M26 47l6 9 6-9" fill="${o.c2||'#fff'}" ${OL} stroke-linejoin="round"/><path d="M32 56v8" stroke="${K}" stroke-width="2"/><circle cx="34.5" cy="59" r="1.3" fill="${K}"/><circle cx="34.5" cy="63" r="1.3" fill="${K}"/>`;
+  if(T==='track')s+=`<path d="M32 49v15" stroke="${K}" stroke-width="2"/><path d="M27 47l5 4 5-4" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M10 52l4 12M54 52l-4 12" stroke="#fff" stroke-width="2.6"/>`;
+  if(T==='jersey')s+=`<path d="M27 47q5 4 10 0" fill="none" stroke="#fff" stroke-width="2.6"/><text x="32" y="62" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" stroke="${K}" stroke-width=".8" font-family="sans-serif">${o.num||1}</text>`;
+  if(T==='uniform')s+=`<path d="M23 47l9 8 9-8-3 6-6 3-6-3z" fill="#fff" ${OL} stroke-linejoin="round"/><path d="M29 55l3 3 3-3" fill="${o.c2||'#e4572e'}" stroke="${K}" stroke-width="1.5"/>`;
+  if(T==='dress')s+=`<path d="M24 47q8 7 16 0" fill="#fff" ${OL}/><circle cx="20" cy="58" r="1.6" fill="#fff"/><circle cx="44" cy="58" r="1.6" fill="#fff"/><circle cx="32" cy="61" r="1.6" fill="#fff"/>`;
+  if(T==='robe')s+=`<path d="M22 47l10 17 10-17" fill="none" stroke="${o.c2||'#fff'}" stroke-width="4"/><path d="M22 47l10 17 10-17" fill="none" stroke="${K}" stroke-width="1"/>`;
+  if(o.pearl)s+=`<path d="M25 49q7 6 14 0" fill="none" stroke="#fff" stroke-width="3.4" stroke-dasharray=".1 3.6" stroke-linecap="round"/>`;
+  // 耳朵、臉
+  s+=`<circle cx="15" cy="31" r="3.6" fill="${sk}" ${OL}/><circle cx="49" cy="31" r="3.6" fill="${sk}" ${OL}/><circle cx="32" cy="29" r="17" fill="${sk}" ${OL}/>`;
+  // 前面的頭髮與帽子
+  if(o.st==='bald')s+=`<path d="${hairPath.bald}" fill="none" stroke="${hc}" stroke-width="4.5" stroke-linecap="round"/>`;
+  else if(o.st==='cap'){s+=`<path d="M14.5 27q0-17 17.5-17t17.5 17z" fill="${o.cap}" ${OL}/><path d="M30 27h26q-3-6-12-6" fill="${o.cap}" ${OL} stroke-linejoin="round"/>`;if(o.logo)s+=`<circle cx="32" cy="19" r="3" fill="#fff" stroke="${K}" stroke-width="1.5"/>`}
+  else if(o.st==='captain')s+=`<g transform="translate(0 -3)"><path d="M13 23q0-14 19-14t19 14z" fill="#fff" ${OL}/><path d="M13 23h38v4H13z" fill="#1d1d24" ${OL}/><path d="M18 27q14 6 28 0" fill="#1d1d24" ${OL}/><path d="M32 12.5v7M29 15h6M28.5 18q3.5 3 7 0" fill="none" stroke="#c8a032" stroke-width="1.8" stroke-linecap="round"/></g>`;
+  else{const hp=hairPath[o.st==='long'||o.st==='pig'||o.st==='pony'||o.st==='buns'||o.st==='bun'||o.st==='topknot'?(o.fr||'side'):o.st]||hairPath.short;s+=`<path d="${hp}" fill="${hc}" ${OL} stroke-linejoin="round"/>`}
+  if(o.band)s+=`<path d="M15.4 24q16.6-7 33.2 0" fill="none" stroke="${o.band}" stroke-width="4.5"/><path d="M15.4 24q16.6-7 33.2 0" fill="none" stroke="${K}" stroke-width="1"/>${o.knot?`<path d="M48 23l7-4-1 7z" fill="${o.band}" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/>`:''}`;
+  // 眉毛
+  const by=o.gl?22.5:24;
+  if(o.brow==='sharp')s+=`<path d="M19 ${by-1}l9 2.5M45 ${by-1}l-9 2.5" stroke="${o.bc||hc}" stroke-width="3" stroke-linecap="round"/>`;
+  else if(o.brow==='kind')s+=`<path d="M19 ${by+1}q4-3 8-1M37 ${by}q4-2 8 1" fill="none" stroke="${o.bc||hc}" stroke-width="2.6" stroke-linecap="round"/>`;
+  else if(o.brow==='long')s+=`<path d="M29 ${by}q-7-3-11 0q-3 3-5 9M35 ${by}q7-3 11 0q3 3 5 9" fill="none" stroke="#3a2f2a" stroke-width="6" stroke-linecap="round"/><path d="M29 ${by}q-7-3-11 0q-3 3-5 9M35 ${by}q7-3 11 0q3 3 5 9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>`;
+  else if(o.brow==='bushy')s+=`<path d="M17.5 ${by}q5-4 10-1M36.5 ${by-1}q5-3 10 1" fill="none" stroke="${o.bc||hc}" stroke-width="4.5" stroke-linecap="round"/>`;
+  // 眼睛
+  const ey=30,E=o.eye||'dot';
+  if(E==='dot')s+=`<circle cx="25" cy="${ey}" r="2.9" fill="#2a2320"/><circle cx="39" cy="${ey}" r="2.9" fill="#2a2320"/><circle cx="26" cy="${ey-1}" r="1" fill="#fff"/><circle cx="40" cy="${ey-1}" r="1" fill="#fff"/>`;
+  if(E==='big')s+=`<ellipse cx="25" cy="${ey}" rx="3.3" ry="4" fill="#2a2320"/><ellipse cx="39" cy="${ey}" rx="3.3" ry="4" fill="#2a2320"/><circle cx="26.2" cy="${ey-1.5}" r="1.4" fill="#fff"/><circle cx="40.2" cy="${ey-1.5}" r="1.4" fill="#fff"/><circle cx="24" cy="${ey+1.6}" r=".7" fill="#fff"/><circle cx="38" cy="${ey+1.6}" r=".7" fill="#fff"/>`;
+  if(E==='happy')s+=`<path d="M21.5 ${ey+1}q3.5-5 7 0M35.5 ${ey+1}q3.5-5 7 0" fill="none" stroke="#2a2320" stroke-width="2.6" stroke-linecap="round"/>`;
+  if(E==='calm')s+=`<path d="M21.5 ${ey}q3.5 2.5 7 0M35.5 ${ey}q3.5 2.5 7 0" fill="none" stroke="#2a2320" stroke-width="2.6" stroke-linecap="round"/>`;
+  if(E==='wink')s+=`<circle cx="25" cy="${ey}" r="2.9" fill="#2a2320"/><circle cx="26" cy="${ey-1}" r="1" fill="#fff"/><path d="M35.5 ${ey+1}q3.5-4 7 0" fill="none" stroke="#2a2320" stroke-width="2.6" stroke-linecap="round"/>`;
+  if(E==='visor')s+=`<rect x="18" y="${ey-4}" width="28" height="8" rx="4" fill="#1d1d24"/><circle cx="25" cy="${ey}" r="2" fill="${o.vc||'#7fe0ff'}"/><circle cx="39" cy="${ey}" r="2" fill="${o.vc||'#7fe0ff'}"/>`;
+  if(o.gl==='round')s+=`<circle cx="25" cy="${ey}" r="5.6" fill="none" stroke="${K}" stroke-width="2.2"/><circle cx="39" cy="${ey}" r="5.6" fill="none" stroke="${K}" stroke-width="2.2"/><path d="M30.6 ${ey}h2.8M19.4 ${ey-1}l-3.6-1M44.6 ${ey-1}l3.6-1" stroke="${K}" stroke-width="2"/>`;
+  if(o.gl==='square')s+=`<rect x="19" y="${ey-4.5}" width="12" height="9" rx="2.5" fill="none" stroke="${K}" stroke-width="2.4"/><rect x="33" y="${ey-4.5}" width="12" height="9" rx="2.5" fill="none" stroke="${K}" stroke-width="2.4"/><path d="M31 ${ey-1}h2" stroke="${K}" stroke-width="2.2"/>`;
+  if(o.gl==='half')s+=`<path d="M19 ${ey+.5}h12v1.5q0 4-6 4t-6-4zM33 ${ey+.5}h12v1.5q0 4-6 4t-6-4z" fill="none" stroke="${K}" stroke-width="2"/><path d="M31 ${ey+1}h2" stroke="${K}" stroke-width="2"/>`;
+  // 臉頰、雀斑
+  if(o.blush!==0)s+=`<ellipse cx="20" cy="36" rx="3" ry="2" fill="#ff9d94" opacity=".75"/><ellipse cx="44" cy="36" rx="3" ry="2" fill="#ff9d94" opacity=".75"/>`;
+  if(o.freck)s+=`<g fill="#b9774a"><circle cx="19" cy="34" r=".9"/><circle cx="21.5" cy="35.5" r=".9"/><circle cx="45" cy="34" r=".9"/><circle cx="42.5" cy="35.5" r=".9"/></g>`;
+  if(o.wrink)s+=`<path d="M17 28.5l-2.5-1M47 28.5l2.5-1M17 31.5l-2.5.8M47 31.5l2.5.8" stroke="${K}" stroke-width="1.3" stroke-linecap="round"/>`;
+  // 鬍子、嘴巴
+  if(o.beard)s+=`<path d="M18 36q14 9 28 0q${o.beard==='long'?'-1 22-14 25q-13-3-14-25':'-2 11-14 11q-12 0-14-11'}z" fill="${o.bdc||'#fff'}" ${OL} stroke-linejoin="round"/>`;
+  if(o.must)s+=`<path d="M24.5 37.5q4-4 7.5-.5q3.5-3.5 7.5.5q-3.5 2.6-7.5.8q-4 1.8-7.5-.8z" fill="${o.must}" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  const my=o.must?40.5:o.beard?39.5:38.5,M=o.mo||'smile';
+  if(M==='smile')s+=`<path d="M28 ${my}q4 3.5 8 0" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`;
+  if(M==='grin')s+=`<path d="M26.5 ${my-1}h11q0 6-5.5 6t-5.5-6z" fill="#fff" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M28.5 ${my+2.6}q3.5 2 7 0" fill="#ff8fa3"/>`;
+  if(M==='open')s+=`<path d="M28 ${my-1}h8q0 5-4 5t-4-5z" fill="#c23b3b" stroke="${K}" stroke-width="2" stroke-linejoin="round"/>`;
+  if(M==='flat')s+=`<path d="M28.5 ${my+.5}h7" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`;
+  if(M==='smirk')s+=`<path d="M28 ${my+.8}q5 1.4 8.5-2" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`;
+  if(M==='o')s+=`<ellipse cx="32" cy="${my+.8}" rx="2.2" ry="2.6" fill="#c23b3b" stroke="${K}" stroke-width="1.8"/>`;
+  // 髮飾與道具
+  if(o.clip==='stone')s+=`<circle cx="44.5" cy="16.5" r="3.6" fill="#1d1d24" stroke="#fff" stroke-width="1.4"/><circle cx="50" cy="20.5" r="3.6" fill="#fff" ${OL}/>`;
+  if(o.clip==='flower')s+=`<g transform="translate(46 17)">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*3.6).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*3.6).toFixed(1)}" r="2.8" fill="#ff7aa2" stroke="${K}" stroke-width="1.3"/>`).join('')}<circle r="2" fill="#ffd23f"/></g>`;
+  if(o.clip==='star')s+=`<path d="M46 11l1.8 3.8 4.2.5-3.1 2.9.8 4.1-3.7-2-3.7 2 .8-4.1-3.1-2.9 4.2-.5z" fill="#ffd23f" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  if(o.prop==='whistle')s+=`<path d="M27 47q-3 7 1 11" fill="none" stroke="#e4572e" stroke-width="1.6"/><rect x="25" y="57" width="8" height="4.5" rx="2" fill="#c9ccd2" ${OL}/>`;
+  if(o.prop==='fan')s+=`<path d="M50 63l-6-16q8-5 15 1z" fill="#fff" ${OL} stroke-linejoin="round"/><path d="M50 63l-3-14M50 63l2-15M50 63l6-12" stroke="${K}" stroke-width="1.2"/><circle cx="43.5" cy="49" r="1.6" fill="#1d1d24"/><circle cx="56" cy="50" r="1.6" fill="#fff" stroke="${K}" stroke-width="1"/>`;
+  if(o.prop==='whisk')s+=`<path d="M52 64l-2-14" stroke="#8a5a2b" stroke-width="2.6" stroke-linecap="round"/><path d="M50 50q-6-8-2-15q3 6 4 1q4 7-2 14z" fill="#fff" ${OL} stroke-linejoin="round"/>`;
+  if(o.prop==='book')s+=`<path d="M41 64l3-12 13 3-3 12z" fill="#1f6b52" ${OL} stroke-linejoin="round"/><path d="M45.5 56l8 2" stroke="#fff" stroke-width="1.6"/>`;
+  if(o.prop==='pen')s+=`<path d="M41 50l3 9" stroke="#3b7dd8" stroke-width="2.4" stroke-linecap="round"/>`;
+  if(o.prop==='bowl')s+=`<ellipse cx="50" cy="57" rx="9" ry="6" fill="#8a5a2b" ${OL}/><ellipse cx="50" cy="54" rx="7" ry="2.6" fill="#5d3a1a"/><circle cx="48" cy="53.4" r="1.8" fill="#1d1d24"/><circle cx="52" cy="54" r="1.8" fill="#1d1d24"/>`;
+  if(o.prop==='bat')s+=`<path d="M8 64l8-20" stroke="#c9772f" stroke-width="4.5" stroke-linecap="round"/><path d="M8 64l8-20" stroke="${K}" stroke-width="1" stroke-linecap="round"/>`;
+  if(o.prop==='tea')s+=`<path d="M45 52h10v6q0 4-5 4t-5-4z" fill="#fff" ${OL}/><path d="M48 49q1-2 0-4M52 49q1-2 0-4" stroke="${K}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+  if(o.prop==='rope')s+=`<path d="M8 50q6 4 4 10t4 4" fill="none" stroke="#c8a032" stroke-width="3" stroke-linecap="round"/>`;
   return s}
-const ROBO=(c,eye)=>`<path d="M32 12V4" stroke="#3a2f2a" stroke-width="3"/><circle cx="32" cy="4" r="3.5" fill="${eye}" ${OL}/><rect x="10" y="14" width="44" height="42" rx="10" fill="${c}" ${OL}/><rect x="16" y="24" width="32" height="15" rx="7" fill="#1d1d24"/><circle cx="24" cy="31.5" r="4" fill="${eye}"/><circle cx="40" cy="31.5" r="4" fill="${eye}"/><path d="M24 46h16" stroke="#3a2f2a" stroke-width="3" stroke-linecap="round"/><rect x="4" y="28" width="6" height="14" rx="3" fill="${c}" ${OL}/><rect x="54" y="28" width="6" height="14" rx="3" fill="${c}" ${OL}/>`;
+// 機器人：三台輪廓都不一樣（圓頂、方箱、尖角）
+const BOT={
+ dou:`<path d="M32 9V3" stroke="#3a2f2a" stroke-width="2.5"/><circle cx="32" cy="3.5" r="3" fill="#ff7aa2" ${OL}/><path d="M6 64q1-13 15-15h22q14 2 15 15z" fill="#ffd23f" ${OL}/><circle cx="32" cy="56" r="4.5" fill="#7fe0ff" ${OL}/><rect x="27" y="42" width="10" height="7" fill="#c9ccd2" ${OL}/><path d="M12 31q0-22 20-22t20 22v4q0 9-9 9H21q-9 0-9-9z" fill="#ffd23f" ${OL}/><rect x="17" y="21" width="30" height="16" rx="8" fill="#1d1d24"/><path d="M21.5 30q3.5-5 7 0M35.5 30q3.5-5 7 0" fill="none" stroke="#7fe0ff" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="17" cy="39" rx="2.6" ry="1.6" fill="#ff9d94"/><ellipse cx="47" cy="39" rx="2.6" ry="1.6" fill="#ff9d94"/><circle cx="9" cy="29" r="4" fill="#c9ccd2" ${OL}/><circle cx="55" cy="29" r="4" fill="#c9ccd2" ${OL}/>`,
+ bu:`<path d="M20 9l-4-6M44 9l4-6" stroke="#3a2f2a" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="3.5" r="2.6" fill="#ffe066" ${OL}/><circle cx="48" cy="3.5" r="2.6" fill="#ffe066" ${OL}/><path d="M5 64q1-14 15-16h24q14 2 15 16z" fill="#6fb6e8" ${OL}/><path d="M20 56h24" stroke="#3a2f2a" stroke-width="2"/><circle cx="25" cy="60" r="1.6" fill="#ffe066"/><circle cx="32" cy="60" r="1.6" fill="#ff5a4a"/><circle cx="39" cy="60" r="1.6" fill="#58b947"/><rect x="26" y="43" width="12" height="6" fill="#c9ccd2" ${OL}/><rect x="10" y="9" width="44" height="35" rx="5" fill="#6fb6e8" ${OL}/><circle cx="23" cy="22" r="6" fill="#fff" ${OL}/><circle cx="41" cy="22" r="6" fill="#fff" ${OL}/><circle cx="23" cy="22" r="3" fill="#1d1d24"/><circle cx="41" cy="22" r="3" fill="#1d1d24"/><rect x="18" y="31" width="28" height="9" rx="3" fill="#1d1d24"/><path d="M22 31v9M27 31v9M32 31v9M37 31v9M42 31v9" stroke="#ffe066" stroke-width="1.6"/><rect x="5" y="20" width="5" height="12" rx="2" fill="#c9ccd2" ${OL}/><rect x="54" y="20" width="5" height="12" rx="2" fill="#c9ccd2" ${OL}/>`,
+ tie:`<path d="M2 64l5-14 16-4h18l16 4 5 14z" fill="#3a3f4a" ${OL} stroke-linejoin="round"/><path d="M12 54l8 2v8M52 54l-8 2v8M32 49v15" stroke="#ff5a4a" stroke-width="1.8" fill="none"/><circle cx="32" cy="56" r="3" fill="#ff5a4a" ${OL}/><path d="M26 41h12v7H26z" fill="#6b7280" ${OL}/><path d="M32 5l18 8 3 16-7 14H18l-7-14 3-16z" fill="#3a3f4a" ${OL} stroke-linejoin="round"/><path d="M16 22h32l-3 9H19z" fill="#1d1d24" stroke="#ff5a4a" stroke-width="1.6" stroke-linejoin="round"/><path d="M21 26.5h22" stroke="#ff5a4a" stroke-width="3.4" stroke-linecap="round"/><circle cx="32" cy="26.5" r="2.6" fill="#fff"/><path d="M32 5v9M24 36h16" stroke="#6b7280" stroke-width="2.2" stroke-linecap="round"/><path d="M32 5l-3-4h6z" fill="#ff5a4a" ${OL}/>`};
 Object.assign(ART,{
- p1:HUM({st:'pig',h:'#7a4a2a'}),p2:HUM({st:'cap',cap:'#3b7dd8'}),p3:HUM({flower:1}),p4:HUM({gl:1,h:'#4a3a2a'}),p5:ROBO('#ffd23f','#7fe0ff'),
- p6:HUM({st:'pony',h:'#c9772f'}),p7:HUM({st:'spiky',h:'#2a2320'}),p8:HUM({st:'buns',h:'#3a2a4a'}),p9:ROBO('#6fb6e8','#ffe066'),p10:HUM({st:'bun',h:'#b8b8b8',gl:1,sk:'#f6d2b0'}),
- p11:HUM({st:'long',h:'#3a2a20',gl:1}),p12:HUM({st:'bald',h:'#d8d8d8',must:'#fff',sk:'#f0c8a0'}),p13:HUM({st:'top',h:'#2a2320',band:'#e4572e'}),p14:HUM({st:'short',h:'#2a2320',band:'#1f6b52',brow:'#2a2320'}),p15:HUM({st:'long',h:'#1d1d24',brow:'#1d1d24'}),
- p16:HUM({st:'short',h:'#4a3a2a',brow:'#4a3a2a',must:'#4a3a2a',sk:'#eec39a'}),p17:HUM({st:'pony',h:'#2a2320',brow:'#2a2320'}),p18:HUM({st:'top',h:'#f2f2f2',brow:'#fff',beard:'short',sk:'#f0c8a0'}),p19:ROBO('#3a3f4a','#ff5a4a'),p20:HUM({st:'long',h:'#fff',brow:'#fff',beard:'long',crown:1,sk:'#f6d2b0'}),
- p21:HUM({st:'short',h:'#8a8a8a',brow:'#8a8a8a',gl:1,sk:'#eec39a'}),p22:HUM({st:'cap',cap:'#1f3a5f',must:'#fff',sk:'#e8b88a'})});
+ p1:PER({st:'pig',h:'#7a4a2a',c:'#ff9fb8',top:'collar',eye:'big',mo:'grin',tie:'#ffd23f'}),                       // 小安：雙馬尾、大眼、露齒笑
+ p2:PER({st:'cap',cap:'#3b7dd8',logo:1,c:'#3b7dd8',top:'jersey',num:7,eye:'dot',mo:'grin',freck:1,prop:'bat'}),        // 阿哲：棒球帽、球衣、球棒
+ p3:PER({st:'bob',h:'#2a2320',c:'#ffd23f',top:'dress',eye:'happy',mo:'smile',clip:'flower'}),                          // 米米：鮑伯頭、花夾、洋裝
+ p4:PER({st:'short',h:'#4a3a2a',c:'#8fd18a',top:'hood',gl:'round',eye:'dot',mo:'flat'}),                               // 小宇：圓眼鏡、帽T，想很多
+ p5:BOT.dou,                                                                                                          // 豆豆：圓頂機器人
+ p6:PER({st:'pony',h:'#c9772f',c:'#f5a623',top:'track',eye:'dot',mo:'open',band:'#e4572e'}),                           // 柚子：馬尾、運動頭帶
+ p7:PER({st:'spiky',h:'#2a2320',c:'#e4572e',top:'tee',eye:'wink',mo:'grin',brow:'sharp'}),                             // 阿丹：刺蝟頭、眨眼
+ p8:PER({st:'buns',h:'#3a2a4a',c:'#7fe0ff',top:'collar',eye:'happy',mo:'open',clip:'star'}),                           // 小晴：雙包頭、星星夾
+ p9:BOT.bu,                                                                                                           // 阿布：方箱機器人，大嘴
+ p10:PER({st:'bun',h:'#c4c4c4',pin:'#1f6b52',c:'#b05a7a',top:'cardi',c2:'#fff',gl:'half',eye:'happy',mo:'smile',wrink:1,pearl:1,sk:'#f6d2b0',brow:'kind',bc:'#9a9a9a'}), // 秀英阿嬤：髮髻、老花眼鏡、珍珠
+ p11:PER({st:'long',fr:'side',h:'#3a2a20',c:'#1f6b52',top:'cardi',c2:'#fff',gl:'square',eye:'dot',mo:'smile',prop:'pen'}),  // 林老師：長髮、方眼鏡、筆
+ p12:PER({st:'bald',h:'#d8d8d8',c:'#58b947',top:'collar',must:'#fff',eye:'happy',wrink:1,brow:'bushy',bc:'#e8e8e8',sk:'#f0c8a0',prop:'tea'}),  // 金水阿公：光頭、白鬍、喝茶
+ p13:PER({st:'topknot',h:'#2a2320',pin:'#e4572e',top:'dogi',c2:'#e4572e',eye:'big',mo:'smile',band:'#e4572e',knot:1}),   // 小師妹：道服、紅頭帶
+ p14:PER({st:'short',h:'#2a2320',top:'dogi',c2:'#1d1d24',eye:'dot',mo:'smirk',brow:'sharp',band:'#1f6b52',knot:1}),     // 大師兄：道服、綠頭帶
+ p15:PER({st:'bob',h:'#1d1d24',c:'#1f3a5f',top:'uniform',c2:'#e4572e',eye:'dot',mo:'flat',brow:'sharp',bc:'#1d1d24',clip:'stone',blush:0}), // 小嵐：院生制服、棋子髮夾
+ p16:PER({st:'short',h:'#4a3a2a',c:'#2d6cc0',top:'track',must:'#4a3a2a',eye:'dot',mo:'smile',brow:'bushy',sk:'#eec39a',prop:'whistle'}), // 陳教練：運動服、哨子
+ p17:PER({st:'pony',fr:'swept',h:'#2a2320',c:'#5b4a8a',top:'suit',c2:'#fff',eye:'dot',mo:'smirk',brow:'sharp',blush:0}),  // 雲姊：西裝外套、銳利眼神
+ p18:PER({st:'topknot',h:'#f2f2f2',pin:'#8a5a2b',c:'#8a8f98',top:'robe',c2:'#fff',beard:'short',eye:'calm',brow:'long',sk:'#f0c8a0',prop:'whisk',blush:0}), // 白眉道長：長白眉、拂塵
+ p19:BOT.tie,                                                                                                         // 鐵心：尖角機器人、紅色護目鏡
+ p20:PER({st:'long',fr:'side',h:'#fff',c:'#e8f0ff',top:'robe',c2:'#7fb7e6',beard:'long',eye:'calm',brow:'bushy',bc:'#fff',sk:'#f6d2b0',prop:'fan',blush:0}),  // 棋仙：白長髮長鬚、羽扇
+ p21:PER({st:'side',h:'#8a8a8a',c:'#6b5a4a',top:'suit',c2:'#1f6b52',gl:'square',eye:'dot',mo:'smile',brow:'kind',bc:'#8a8a8a',sk:'#eec39a',prop:'book'}),  // 蘇教授：西裝領帶、方眼鏡、書
+ p22:PER({st:'captain',c:'#fff',top:'stripe',c2:'#1f3a5f',beard:'short',bdc:'#e8e8e8',eye:'happy',brow:'bushy',bc:'#e8e8e8',sk:'#e0a878',prop:'rope',blush:0})});   // 海伯：船長帽、水手條紋
 const ANI=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${ART[k]}</svg>`;
 const OPP=[
  {a:'chick',n:'啾啾',rank:'30 級',d:'小雞｜第 1–10 關｜9 路吃子棋',hi:'我是啾啾，才剛學棋，請多指教！'},
@@ -1146,15 +1239,27 @@ function aiTurn(humanPassed){const tok=GT;G.busy=true;G.msg=oppName()+'正在想
 function undoGame(){if(G.busy)return;let k=G.recs.length-1;if(G.ai)while(k>=0&&G.recs[k].c!==B)k--;if(k<0)return;const r=G.recs[k];G.recs.length=k;
   G.s=r.before;G.turn=r.c;G.over='';G.win=0;G.own=null;G.ghosts=[];G.passes=0;G.stamp=null;G.coach=null;G.hintAt=-1;for(let j=G.recs.length-1;j>=0&&G.recs[j].i<0;j--)G.passes++;G.msg='退回上一手。';renderGame()}
 let LOADMSG='';
+// 棋風（依 OPP 編號）：給小朋友看的一句話，只是角色個性，不代表真正的棋力
+const STY=['剛學會下棋，常常亂下，最適合第一次對戰。','喜歡吃子，看到能吃的就吃。','喜歡把棋子排得整整齊齊。','跳來跳去，常常下在想不到的地方。','慢慢滑、慢慢圍，喜歡圍邊上的地。','狡猾的小狐狸，會設小陷阱。','穩穩的，不太冒險。','很兇，喜歡衝過來打架。','看得很遠，會先想好幾步。','動物裡最強的，攻守都會。',
+ '剛上棋課，開心最重要。','喜歡用力打，常常一棒揮出去。','喜歡圍漂亮的地。','下之前會想很久。','照著程式下，很守規矩。','下得很快，不太猶豫。','愛冒險，常常衝進對方的地。','輸了也笑嘻嘻，越下越開心。','大胃王，喜歡一口吃很多。','下了三十年，每手都很實在。',
+ '會教你，也會考你。','最愛先佔角，泡茶慢慢下。','道場練習生，攻擊很勇敢。','攻守都穩，很少犯錯。','準備考段的院生，非常認真。','正統的下法，下完幫你看。','下得又輕又快，像雲一樣。','不急不慢，後半盤很厲害。','計算很深，很少失誤。','傳說中的棋士，最強的對手。','喜歡講道理，每一手都有原因。','經驗豐富，大風大浪都見過。'];
+// 段位徽章：級＝圓形外框，段＝方形黑底（不靠顏色分辨）
+const rkBadge=r=>`<i class="rk ${/段/.test(r)?'dan':'kyu'}">${r}</i>`;
+function oppRecord(i){let w=0,l=0,d=0;for(const g of store.log||[])if(g.o===i){if(g.w===B)w++;else if(g.w===W)l++;else d++}return{w,l,d}}
+function charCard(i){const o=OPP[i],r=oppRecord(i),nn=i>=ANIMALS,sig=SIG[i],hc=(store.hc||{})[i+':'+F.n]||0,tot=r.w+r.l+r.d;
+  return`<section class="ccard" aria-label="對手介紹">${ANI(o.a)}<div class="cc-h"><b>${esc(o.n)}</b>${rkBadge('教室 '+o.rank)}<small>${esc(o.d.split('｜')[0])}</small></div>
+  <p class="cc-s">棋風：${esc(STY[i]||'')}</p>
+  <p class="cc-r"><span>✦ 必殺技「${esc(sig.m)}」</span><span>${tot?`你和${esc(o.n)}：${r.w} 勝 ${r.l} 敗${r.d?` ${r.d} 和`:''}`:'還沒下過'}</span>${nn||!F.goal?`<span>${F.hcAuto?(hc?`這盤讓你 ${hc} 子`:'這盤不讓子'):'不讓子'}</span>`:''}</p>
+  <p class="cc-hi">「${esc(o.hi)}」</p></section>`}
 function renderSetup(){const sel=(id,lab,list,v,dis)=>`<label for="${id}">${lab}<select id="${id}" data-set="${id}"${dis?' disabled':''}>${list.map(([x,l])=>`<option value="${x}"${x===v?' selected':''}>${l}</option>`).join('')}</select></label>`;
-  const c=F.opp>=0?OPP[F.opp]:null,nn=F.opp>=ANIMALS,card=(o,i)=>`<button type="button" data-act="opp" data-k="${i}" class="${i===F.opp?'on':''}" aria-pressed="${i===F.opp}">${ANI(o.a)}<b>${o.n}</b><small>${o.rank}</small></button>`;
+  const c=F.opp>=0?OPP[F.opp]:null,nn=F.opp>=ANIMALS,card=(o,i)=>`<button type="button" data-act="opp" data-k="${i}" class="${i===F.opp?'on':''}" aria-pressed="${i===F.opp}">${ANI(o.a)}<b>${o.n}</b>${rkBadge(o.rank)}</button>`;
   $('app').innerHTML=bar('自由對戰','選好對手，按開始')+
   `<h3 class="grp">動物棋友｜入門，吃子棋和圍地棋都能下</h3><div class="pick opp" role="group" aria-label="動物棋友">${OPP.slice(0,ANIMALS).map(card).join('')}</div>
   <h3 class="grp">人物與機器人｜神經網路引擎，只下圍地棋</h3><div class="pick opp" role="group" aria-label="人物與機器人">${OPP_ORDER.slice(ANIMALS).map(k=>card(OPP[k],k)).join('')}</div>
   <div class="set">${sel('f-goal','玩法',nn?[[0,'圍地棋']]:[[1,'先吃 1 顆'],[3,'先吃 3 顆'],[5,'先吃 5 顆'],[0,'圍地棋']],nn?0:F.goal,nn)}${sel('f-n','棋盤',[9,13,19].map(v=>[v,v+' 路']),F.n)}${sel('f-hc','讓子',[[1,'自動'+(c&&(nn||!F.goal)?`（目前 ${(store.hc||{})[hcKey()]||0} 子）`:'')],[0,'不讓子']],F.hcAuto?1:0,!c||(!nn&&!!F.goal))}<button type="button" class="btn${F.teach?' on':''}" data-act="teach" aria-pressed="${F.teach}">教學${F.teach?'：開':'：關'}</button></div>
   <div class="go"><button type="button" class="btn two${F.opp<0?' on':''}" data-act="opp" data-k="-1" aria-pressed="${F.opp<0}">兩人對下</button><button type="button" class="btn pri" data-act="start">開始對戰 →</button></div>
-  <p class="score"><span>${c?`對手：${c.n}（教室 ${c.rank}）`:'兩人對下'}</span><span>${nn||!F.goal?'圍地棋':`先吃到 ${F.goal} 顆的人贏`}</span><span>${F.n} 路</span>${LOADMSG?`<span>${esc(LOADMSG)}</span>`:''}</p>`+
-  sayBox(c?c.a:'cat',c?c.hi:'兩個人輪流點棋盤，黑棋先下。')}
+  <p class="score">${c?'':'<span>兩人對下</span>'}<span>${nn||!F.goal?'圍地棋':`先吃到 ${F.goal} 顆的人贏`}</span><span>${F.n} 路</span>${LOADMSG?`<span>${esc(LOADMSG)}</span>`:''}</p>`+
+  (c?charCard(F.opp):sayBox('cat','兩個人輪流點棋盤，黑棋先下。'))}
 function nnLoad(){if(!NN.loading)NN.loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='kata.js';s.onload=()=>nnInit(window.KATA).then(res,rej);s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)}).catch(e=>{NN.loading=null;throw e});return NN.loading}
 function renderLoading(c){$('app').innerHTML=bar('自由對戰','準備中')+sayBox(c.a,`${c.n}正在暖身…第一次要下載棋力引擎（約 8 MB），請等一下。`)+'<div class="fb" role="status"><span class="m">…</span><span>正在載入神經網路棋力引擎</span></div>'}
 const startFree=()=>launch(freeCfg());
