@@ -18,6 +18,16 @@ POOL.filter(p=>p.task.chk).forEach(p=>{const s=parse(p.board);for(const q of p.t
  const pz2=POOL.filter(p=>p.tag==='征子')[1],s2=parse(pz2.board);console.log('breaker kill sols',solutions({type:'kill',at:[3,3],d:24},s2).map(i=>P(s2,i)).join('')||'none')}
 {const pz=POOL.find(p=>p.tag==='打劫'),s=parse(pz.board);console.log('ko stone libs',group(s,3+2*7).libs.length, 'W recapture then B?',typeof move(s,2+2*7,W))}
 VIDEOS.forEach((v,k)=>{let s=parse(v.board),cap=0,ok=true;for(const[c,x,y]of v.steps){const r=move(s,x+y*s.n,c);if(typeof r==='string'){ok=false;console.log('VIDEO',k+1,'illegal',x,y,r);bad++;break}s=r;cap+=r.captured.length}console.log('video',k+1,v.t,'ok',ok,'captured',cap)});
+// 必殺技判斷：題庫的標準解要認得出技巧；下錯（隨便下一個不是解的點）要給得出提醒
+{const want={'雙叫吃':'雙叫吃','征子':'征子','門吃':'門吃','撲':'撲'};let n=0;
+ POOL.forEach((p,k)=>{const w=want[p.tag];if(!w||!['double','kill','point'].includes(p.task.type))return;const s=parse(p.board),c=p.task.color||B;
+   for(const i of solutions(p.task,s)){const sk=skillOf(s,move(s,i,c),i,c);n++;if(!sk||(sk.k!==w&&!(w==='征子'&&sk.k==='門吃'))){bad++;console.log('SKILL P'+(k+1),p.tag,'got',sk&&sk.k)}}});
+ // 沒有技巧的普通落子不能觸發
+ {const s=empty(9);for(const i of [0,40,20,60]){if(skillOf(s,move(s,i,B),i,B)){bad++;console.log('SKILL false positive',i)}}}
+ // 錯過吃子要提醒並指出吃子位置
+ {const s=parse(['.........','.........','.........','....X....','...XO....','....X....','.........','.........','.........']),m=coachRule(s,80,B,move(s,80,B),3);
+   if(!m||m.tag!=='錯過吃子'||m.at!==41){bad++;console.log('COACH miss-capture',JSON.stringify(m))}}
+ console.log('skill checks',n)}
 // AI 煙霧測試
 for(let lv=0;lv<3;lv++)for(let g=0;g<6;g++){let s=empty(g%2?13:9),turn=B;for(let k=0;k<150;k++){const m=aiMove(s,turn,turn===B?1:lv,.5);if(!m)break;s=m.t;turn=3-turn}}
 function game(n,P,cb){let s=empty(n),turn=B,passes=0,mv=0;const t0=Date.now();(function step(){if(passes>=2||mv>n*n*2){const e=estimate(s,turn,100);return cb({mv,b:e.b,w:e.w,ms:Date.now()-t0})}
