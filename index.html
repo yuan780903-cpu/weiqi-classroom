@@ -124,7 +124,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   <div class="slots" id="slots"></div>
   <form id="newP"><input id="pname" maxlength="8" autocomplete="off" placeholder="輸入名字：登入、新增或改名" aria-label="玩家名字"><button class="btn" type="submit">登入</button><button class="btn" type="button" id="renameP">改名</button></form>
 </section>
-<div class="cta"><a class="btn pri" id="goOn" href="#lessons">開始上課 →</a><a class="btn" id="goDaily" href="#daily">今日三題</a><a class="btn" id="goAdapt" href="#adapt">程度挑戰</a><a class="btn" href="#records">對戰紀錄</a></div>
+<div class="cta"><a class="btn pri" id="goOn" href="#lessons">開始上課 →</a><a class="btn" id="goDaily" href="#daily">今日三題</a><a class="btn" id="goAdapt" href="#adapt">程度挑戰</a><a class="btn" href="#records">對戰紀錄</a><a class="btn" id="goInst" href="#install">📲 安裝成 App</a></div>
 <ul class="cast" id="cast" aria-label="教室裡的動物朋友"></ul>
 <details class="note">
   <summary>給爸媽的說明</summary>
@@ -179,6 +179,13 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 /* 必殺技印章：蓋在棋盤上方，不擋住被抓的棋子太多；不會動 */
 .sk-stamp{position:absolute;left:50%;top:6%;transform:translateX(-50%) rotate(-4deg);width:min(78%,440px);aspect-ratio:400/180;pointer-events:none;z-index:3;container-type:inline-size;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
 .keys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}.keys span{font:900 16px var(--display);color:var(--pine)}.keys .btn{min-height:40px;padding:4px 12px;font-size:16px;box-shadow:none}
+.itabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 10px}.itabs .btn{flex-direction:column;justify-content:center;min-height:62px;padding:6px 8px;font-size:19px;line-height:1.2}.itabs small{font-size:14px;font-weight:500}
+.ibody{border:2.5px solid var(--ink);border-radius:16px;background:var(--card);padding:16px 20px}
+.ibig{width:100%;justify-content:center;font-size:26px;min-height:72px}
+.isteps{margin:8px 0;padding-left:1.6em;font-size:22px;line-height:1.6}.isteps li{margin:6px 0}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;border:1.5px solid var(--ink);border-radius:6px;padding:1px;background:#fff}
+.inote{font-size:17px;color:var(--soft);margin:8px 0}
+@media(max-width:600px){.itabs{grid-template-columns:1fr 1fr}.isteps{font-size:19px}.ibody{padding:12px 14px}}
 .sk-stamp.low{top:auto;bottom:6%}
 .sk-stamp svg{position:absolute;inset:0;width:100%;height:100%}
 .sk-stamp .st-t{position:absolute;inset:18% 12%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15;color:#1d1d24}
@@ -1464,6 +1471,7 @@ function route(){stopPL();PL=null;GT++;const h=location.hash.replace('#','')||'h
   else if(h==='daily'||h==='adapt'){show();openDeck(h);tab='home'}
   else if(h==='records'){show();renderRecords();tab='home'}
   else if(h==='play'){show();renderSetup()}
+  else if(h==='install'){show();renderInstall();tab='home'}
   else{if(!['lessons','videos','levels'].includes(h))tab='home';app.hidden=true;home.hidden=false;
     for(const p of home.querySelectorAll('.tab'))p.hidden=p.dataset.tab!==tab;renderHome()}
   for(const a of $('tabs').children){const on=a.dataset.t===tab;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
@@ -1478,7 +1486,7 @@ $('app').addEventListener('click',ev=>{const svg=ev.target.closest('svg.board');
   else if(a==='count')countGame();
   else if(a==='export'){if(VIEW==='pl'){const my=PL;stopPL();openExport(my.src,()=>{PL=my;renderPL()})}else openExport(srcOfGame(),()=>renderGame())}
   else if(a.slice(0,2)==='x-'){if(a==='x-back'){if(!XBUSY&&XBACK)XBACK()}else exportAct(a)}
-  else if(a==='deep')deepReview();else if(a==='try')tryStart();else if(a==='try-end')tryEnd();else if(a==='try-undo')tryUndo();else if(a==='pl-go'){stopPL();PL.fi=+b.dataset.k;renderPL();sayPL()}
+  else if(a==='inst-tab'){INST.tab=b.dataset.k;renderInstall()}else if(a==='inst-go')installNow();else if(a==='deep')deepReview();else if(a==='try')tryStart();else if(a==='try-end')tryEnd();else if(a==='try-undo')tryUndo();else if(a==='pl-go'){stopPL();PL.fi=+b.dataset.k;renderPL();sayPL()}
   else if(a==='rec'){const e=(store.log||[])[+b.dataset.k];if(e)openReview(srcOfLog(e),()=>renderRecords())}
   else if(a==='opp'){F.opp=+b.dataset.k;renderSetup()}
   else if(a==='teach'){F.teach=!F.teach;if(VIEW==='setup')renderSetup();else renderGame()}
@@ -1491,7 +1499,7 @@ $('app').addEventListener('click',ev=>{const svg=ev.target.closest('svg.board');
 $('app').addEventListener('change',ev=>{const k=ev.target.dataset.set;if(!k)return;const v=+ev.target.value;
   if(k==='f-goal')F.goal=v;else if(k==='f-hc')F.hcAuto=!!v;else F.n=v;renderSetup()});
 // 記住目前是哪一種畫面，棋盤點擊才知道要交給誰
-for(const[fn,v]of[['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderExport','export']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
+for(const[fn,v]of[['renderInstall','install'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderExport','export']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
 // 全螢幕：按下就切到放大版面（收起角色對話與設定，棋盤吃滿畫面），並試著請瀏覽器進入真正的全螢幕
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 let BIG=false;
@@ -1512,6 +1520,38 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmStop();e
 $('slots').addEventListener('click',ev=>{const b=ev.target.closest('[data-p]');if(b){curTier=-1;loginAs(b.dataset.p)}});
 $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.value)){i.value='';i.blur()}else{i.focus();i.placeholder='請輸入還沒用過的新名字'}});
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
+// ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
+const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/';
+let DEFER=null;const INST={tab:'',msg:''};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
+addEventListener('appinstalled',()=>{DEFER=null;INST.msg='安裝好了！到主畫面（或應用程式）找「圍棋小教室」的圖示。';if(VIEW==='install')renderInstall();homeInst()});
+const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+function devOf(){const u=navigator.userAgent;if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return'ios';if(/Android/.test(u))return'android';if(/Macintosh/.test(u))return'mac';if(/Windows/.test(u))return'win';return'android'}
+const isSafari=()=>/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|CriOS|Edg|FxiOS|Firefox/.test(navigator.userAgent);
+function homeInst(){const g=$('goInst');if(g)g.hidden=isStandalone()}
+// 小圖示：黑白也看得清楚
+const IC={
+ share:'<svg viewBox="0 0 24 24" class="ic"><path d="M8 9H5v12h14V9h-3M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" class="ic"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+ dots:'<svg viewBox="0 0 24 24" class="ic"><circle cx="12" cy="5" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="19" r="2.2" fill="currentColor"/></svg>',
+ inst:'<svg viewBox="0 0 24 24" class="ic"><rect x="2.5" y="4" width="19" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v6M9 10.5l3 3 3-3M8 21h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+function renderInstall(){const dev=devOf();if(!INST.tab)INST.tab=dev;const t=INST.tab,here=t===dev,can=!!DEFER&&here&&!hasClaude();
+  const tabs=[['android','安卓'],['ios','iPhone／iPad'],['mac','Mac'],['win','Windows']].map(([k,l])=>`<button class="btn${t===k?' on':''}" data-act="inst-tab" data-k="${k}" aria-pressed="${t===k}">${l}${k===dev?'<small>（這台）</small>':''}</button>`).join('');
+  const steps=a=>`<ol class="isteps">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+  const big=`<button class="btn pri ibig" data-act="inst-go">📲 立即安裝</button><p class="inote">按下去以後，再按一次「安裝」就好了。</p>`;
+  let body='';
+  if(t==='android')body=(can?big+'<p class="inote">沒有跳出視窗的話，照下面的步驟做：</p>':'')+steps(['用 <b>Chrome</b> 打開這個網頁。',`點右上角的 ${IC.dots}。`,'選「<b>安裝應用程式</b>」（有的手機寫「加到主畫面」）。','再按「<b>安裝</b>」，主畫面就會出現圍棋小教室。'])+'<p class="inote">Boox 閱讀器：內建瀏覽器找不到這個選項時，先到 Google Play 安裝 Chrome，再照上面做。</p>';
+  if(t==='ios')body=steps(['用 <b>Safari</b> 打開這個網頁。',`點下面（iPad 在上面）的分享按鈕 ${IC.share}。`,`往下滑，點「<b>加入主畫面</b>」${IC.plus}。`,'右上角點「<b>新增</b>」，主畫面就會出現圍棋小教室。'])+'<p class="inote">蘋果不讓網頁自己安裝，所以要照這四步做。</p>';
+  if(t==='mac')body=(can?big:'')+steps([`<b>Chrome 或 Edge</b>：點網址列最右邊的安裝圖示 ${IC.inst}，再按「安裝」。`,'<b>Safari</b>：點最上面選單的「檔案」→「<b>加入 Dock</b>」。','裝好以後，在 Dock 或「應用程式」資料夾就找得到。']);
+  if(t==='win')body=(can?big:'')+steps([`<b>Chrome 或 Edge</b>：點網址列最右邊的安裝圖示 ${IC.inst}，再按「安裝」。`,'Edge 也可以點右上角「⋯」→「應用程式」→「將此網站安裝為應用程式」。','裝好以後，在桌面或開始選單就找得到。']);
+  const top=isStandalone()?'<div class="fb ok" role="status"><span class="m">✓</span><span>已經安裝好了，你現在就是用 App 在玩。</span></div>':
+    hasClaude()?`<div class="fb" role="status"><span class="m">！</span><span>這個頁面沒辦法安裝。請先<a href="${APP_URL}#install" target="_blank" rel="noopener">打開正式網址</a>，再照下面的步驟安裝。</span></div>`:
+    INST.msg?`<div class="fb ok" role="status"><span class="m">○</span><span>${esc(INST.msg)}</span></div>`:'';
+  $('app').innerHTML=bar('安裝成 App','手機・平板・電腦','',`<a href="#home">← 首頁</a>`)+top+
+  `<div class="itabs" role="group" aria-label="選擇裝置">${tabs}</div><section class="ibody">${body}</section>
+  <p class="inote">裝好以後，連上 Wi-Fi 打開一次，之後沒有網路也能上課、做題、下棋。網址：${APP_URL}</p>`}
+async function installNow(){if(!DEFER)return renderInstall();const d=DEFER;try{await d.prompt();const r=await d.userChoice;DEFER=null;INST.msg=r&&r.outcome==='accepted'?'安裝好了！到主畫面（或應用程式）找「圍棋小教室」的圖示。':'這次沒有安裝。想裝的時候再按一次，或照下面的步驟做。'}catch(e){DEFER=null;INST.msg='沒辦法直接安裝，請照下面的步驟做。'}renderInstall()}
+homeInst();
 addEventListener('hashchange',route);
 route();
 cloudInit();
