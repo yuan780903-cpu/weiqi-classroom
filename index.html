@@ -928,7 +928,7 @@ function phFeatures(img,corners,n){const h=phGrid(corners,n);if(!h)return null;c
     const Ld=med(ls);L.push(Ld);S.push(med(ss));
     // 線：在交叉點左右（上下）0.25 格處，橫切一小段找最暗的點
     const arms=[];for(const[du,dv,hz]of[[-.25,0,1],[.25,0,1],[0,-.25,0],[0,.25,0]]){const ax=x+du,ay=y+dv;if(ax<0||ay<0||ax>n-1||ay>n-1)continue;let mn=999;
-      for(let t=-.24;t<=.241;t+=.02){const v=hz?px(ax,ay+t):px(ax+t,ay);if(v&&v[0]<mn)mn=v[0]}if(mn<999)arms.push(mn)}
+      for(let t=-.32;t<=.321;t+=.02){const v=hz?px(ax,ay+t):px(ax+t,ay);if(v&&v[0]<mn)mn=v[0]}if(mn<999)arms.push(mn)}
     D.push(Ld-med(arms))}
   return{L,S,D}}
 // 自動微調四角：在使用者點的位置附近移動每個角，讓棋盤線對得最準（看線段中點是不是比兩旁暗）
@@ -938,13 +938,21 @@ function phLineScore(img,corners,n){const h=phGrid(corners,n);if(!h)return-1e9;c
   for(let a=0;a<n;a+=st)for(let b=0;b<n-1;b++){for(const hz of[1,0]){const u=hz?b+.5:a,w=hz?a:b+.5,c=lum(u,w);if(c<0){sc-=40;continue}
     const p1=hz?lum(u,w-.2):lum(u-.2,w),p2=hz?lum(u,w+.2):lum(u+.2,w);if(p1<0||p2<0)continue;sc+=Math.max(-20,Math.min(60,(p1+p2)/2-c))}}
   return sc}
-function phRefine(img,corners,n){let c=corners.map(p=>p.slice());const cell=Math.hypot(c[1][0]-c[0][0],c[1][1]-c[0][1])/(n-1)||10;
-  let best=phLineScore(img,c,n);
-  for(const step of[.25,.12,.06,.03])for(let round=0;round<2;round++){let moved=false;
-    for(let k=0;k<4;k++)for(const ax of[0,1]){for(const dir of[-1,1]){let tried=0;
-      while(tried<4){const t=c.map(p=>p.slice());t[k][ax]+=dir*step*cell;const v=phLineScore(img,t,n);if(v>best){best=v;c=t;moved=true;tried++}else break}}}
+function phRefine(img,corners,n){const c0=corners.map(p=>p.slice());let c=c0.map(p=>p.slice());const cell=Math.hypot(c[1][0]-c[0][0],c[1][1]-c[0][1])/(n-1)||10,LIM=.45*cell;
+  const s0=phLineScore(img,c,n);let best=s0;
+  // 每個角在半格範圍內格狀搜尋（不會卡在局部），做兩輪；再用小步微調
+  for(let round=0;round<2;round++)for(let k=0;k<4;k++){let bk=c[k];for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const p=[c0[k][0]+dx*.1*cell,c0[k][1]+dy*.1*cell],t=c.map(q=>q.slice());t[k]=p;const v=phLineScore(img,t,n);if(v>best){best=v;bk=p}}c[k]=bk}
+  for(const step of[.05,.025])for(let round=0;round<2;round++){let moved=false;
+    for(let k=0;k<4;k++)for(const ax of[0,1])for(const dir of[-1,1]){const t=c.map(p=>p.slice());t[k][ax]+=dir*step*cell;if(Math.abs(t[k][ax]-c0[k][ax])>LIM)continue;
+      const v=phLineScore(img,t,n);if(v>best){best=v;c=t;moved=true}}
     if(!moved)break}
-  return c}
+  return best>s0+Math.abs(s0)*.03?c:c0}
+// 辨識一張照片：點的四角和自動微調的四角都試，取「有子、沒子」分得最開的那個
+function phQuality(F){const v=F.D.slice().sort((a,b)=>a-b),N=v.length;let best=0;for(let k=Math.floor(N*.1);k<Math.ceil(N*.9);k++){const lo=v.slice(0,k),hi=v.slice(k),m=a=>a.reduce((p,q)=>p+q,0)/a.length,sd=a=>{const u=m(a);return Math.sqrt(a.reduce((p,q)=>p+(q-u)**2,0)/a.length)};
+  const sc=(m(hi)-m(lo))/(sd(lo)+sd(hi)+1);if(sc>best)best=sc}return best}
+function phRecognize(img,corners,n){const cand=[corners,phRefine(img,corners,n)];let best=null;
+  for(const c of cand){const F=phFeatures(img,c,n);if(!F)continue;const q=phQuality(F);if(!best||q>best.q)best={q,c,F}}
+  return best?{corners:best.c,g:phClassify(best.F,n),q:best.q}:null}
 // 分類：先用「線還在不在」分有子、沒子；有子的再依亮度分黑白
 function phClassify(F,n){const{L,D}=F,N=L.length;
   const two=(v,idx)=>{let a=Infinity,b=-Infinity;for(const i of idx){if(v[i]<a)a=v[i];if(v[i]>b)b=v[i]}let c0=a,c1=b,lab=new Map();
@@ -955,6 +963,18 @@ function phClassify(F,n){const{L,D}=F,N=L.length;
   const em=all.filter(i=>!occ[i]),boardL=em.length?em.reduce((a,i)=>a+L[i],0)/em.length:180,st=all.filter(i=>occ[i]),out=new Array(N).fill(E);
   if(st.length){const c=two(L,st);if(c.c1-c.c0<60){for(const i of st)out[i]=L[i]<boardL-50?B:W}else for(const i of st)out[i]=c.lab.get(i)===0?B:W}
   return out}
+// 下完的棋：一塊棋連同它能走到的空點，四周只碰到對方的棋，而且自己只有 5 顆以下 → 當作死棋（孩子還能自己改）
+function phEnclosed(s){const n=s.n,dead=new Set(),seen=new Set();
+  for(let i=0;i<s.g.length;i++){const c=s.g[i];if(!c||seen.has(i))continue;const o=3-c,reg=new Set([i]),st=[i];let touch=false,own=[];
+    while(st.length){const p=st.pop();if(s.g[p]===c)own.push(p);for(const q of nb(n,p)){if(reg.has(q))continue;const v=s.g[q];if(v===o)continue;
+      if(v===c||v===E){reg.add(q);st.push(q)}}}
+    for(const p of own)seen.add(p);
+    // 區域裡的同色棋子若和區域外的同色棋相連就不算；這裡區域已包含所有能走到的同色棋
+    if(own.length<=5&&reg.size>own.length)for(const p of own)dead.add(p)}
+  return dead}
+// 猜死子：電腦形勢判斷（黑先、白先都說是死的）＋被圍住的小塊
+function phGuessDead(s){const dead=new Set();if(!s.g.some(v=>v))return dead;const K=s.n>13?100:200,e1=estimate(s,B,K),e2=estimate(s,W,K);
+  s.g.forEach((v,i)=>{if(v&&e1.own[i]&&e1.own[i]!==v&&e2.own[i]&&e2.own[i]!==v)dead.add(i)});for(const i of phEnclosed(s))dead.add(i);return dead}
 // 數子（中國規則）：死子拿掉後，棋子加圍住的空點；貼目加給白
 function phScore(s,dead,komi){const t={n:s.n,g:s.g.slice()};for(const i of dead||[])t.g[i]=E;const own=territory(t);let b=0,w=0,bt=0,wt=0;
   for(let i=0;i<t.g.length;i++){if(t.g[i]===B)b++;else if(t.g[i]===W)w++;else if(own[i]===B)bt++;else if(own[i]===W)wt++}
@@ -1204,6 +1224,7 @@ function boardSVG(s,o={}){const n=s.n,c=100,m=o.coord?104:64,S=(n-1)*c+2*m,P=i=>
       h+=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${K2}" stroke-width="20" stroke-linecap="round"/><path d="${hd}" fill="${K2}" stroke="${K2}" stroke-width="10" stroke-linejoin="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="${col}" stroke-width="10" stroke-linecap="round"/><path d="${hd}" fill="${col}"/>`}
     const pa=o.skp.path;if(pa&&pa.length>1){const d=pa.map((q,k)=>{const[x,y]=P(q);return(k?'L':'M')+x+' '+y}).join(''),[ex,ey]=P(pa[pa.length-1]);
       h+=`<path d="${d}" fill="none" stroke="${K2}" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="9" stroke-dasharray="22 14" stroke-linejoin="round" stroke-linecap="round"/><path d="M${ex-26} ${ey-26}L${ex+26} ${ey+26}M${ex+26} ${ey-26}L${ex-26} ${ey+26}" stroke="${K2}" stroke-width="12" stroke-linecap="round"/>`}}
+  for(const i of o.dead||[]){if(!s.g[i])continue;const[x,y]=P(i),X=`M${x-26} ${y-26}L${x+26} ${y+26}M${x+26} ${y-26}L${x-26} ${y+26}`;h+=`<path d="${X}" stroke="${s.g[i]===B?'#fff':'#1d1d24'}" stroke-width="17" stroke-linecap="round"/><path d="${X}" stroke="#e4572e" stroke-width="9" stroke-linecap="round"/>`}
   if(o.wrong>=0){const[x,y]=P(o.wrong);h+=`<path d="M${x-24} ${y-24}L${x+24} ${y+24}M${x+24} ${y-24}L${x-24} ${y+24}" stroke="#e4572e" stroke-width="11" stroke-linecap="round"/>`}
   return h+'</svg>'}
 function tapIndex(svg,ev){const n=+svg.dataset.n,M=+svg.dataset.m||64,S=(n-1)*100+2*M;let vx,vy;
@@ -1545,7 +1566,7 @@ function charCard(i){const o=OPP[i],r=oppRecord(i),nn=i>=ANIMALS,sig=SIG[i],hc=(
   <p class="cc-hi">「${esc(o.hi)}」</p></section>`}
 function renderSetup(){const sel=(id,lab,list,v,dis)=>`<label for="${id}">${lab}<select id="${id}" data-set="${id}"${dis?' disabled':''}>${list.map(([x,l])=>`<option value="${x}"${x===v?' selected':''}>${l}</option>`).join('')}</select></label>`;
   const c=F.opp>=0?OPP[F.opp]:null,nn=F.opp>=ANIMALS,card=(o,i)=>`<button type="button" data-act="opp" data-k="${i}" class="${i===F.opp?'on':''}" aria-pressed="${i===F.opp}">${ANI(o.a)}<b>${o.n}</b>${rkBadge(o.rank)}</button>`;
-  $('app').innerHTML=bar('自由對戰','選好對手，按開始')+
+  $('app').innerHTML=bar('自由對戰','選好對手，按開始',`<a class="btn phgo1" href="#count">拍照算輸贏</a>`)+
   `<div class="sg"><div class="sgL"><h3 class="grp">動物棋友｜入門，吃子棋和圍地棋都能下</h3><div class="pick opp" role="group" aria-label="動物棋友">${OPP.slice(0,ANIMALS).map(card).join('')}</div>
   <h3 class="grp">人物與機器人｜神經網路引擎，只下圍地棋</h3><div class="pick opp" role="group" aria-label="人物與機器人">${OPP_ORDER.slice(ANIMALS).map(k=>card(OPP[k],k)).join('')}</div></div>
   <div class="sgR"><div class="set">${sel('f-goal','玩法',nn?[[0,'圍地棋']]:[[1,'先吃 1 顆'],[3,'先吃 3 顆'],[5,'先吃 5 顆'],[0,'圍地棋']],nn?0:F.goal,nn)}${sel('f-n','棋盤',[9,13,19].map(v=>[v,v+' 路']),F.n)}${sel('f-hc','讓子',[[1,'自動'+(c&&(nn||!F.goal)?`（目前 ${(store.hc||{})[hcKey()]||0} 子）`:'')],[0,'不讓子']],F.hcAuto?1:0,!c||(!nn&&!!F.goal))}<button type="button" class="btn${F.teach?' on':''}" data-act="teach" aria-pressed="${F.teach}">教學${F.teach?'：開':'：關'}</button></div>
@@ -1782,6 +1803,58 @@ function renderBookUnits(b){const B=WBK[b-1],us=bookUnits(b),ids=bookIds(b),d=id
   $('app').innerHTML=bar('練習本',`${B.n}・目錄`,`做對 ${d}／${ids.length}`)+`<div class="wbu">${us.map((u,k)=>{const dn=u.filter(bkDone).length,tags=[...new Set(u.map(i=>WBQ[i][1]))];
     return`<a class="wbc${dn===u.length?' ok':''}${k===nx?' now':''}" href="#book-${b}-${k}"><b>第 ${k+1} 單元</b><span>${tags.join('・')}</span><em>${dn===u.length?'完成':`${dn}／${u.length}`}</em></a>`}).join('')}</div>
   <p class="bkn">${nx>=0?`<a class="btn pri" href="#book-${b}-${nx}">繼續做第 ${nx+1} 單元</a>`:b<3?`<a class="btn pri" href="#book-${b+1}">翻開${WBK[b].n}</a>`:''}<span>每個單元 ${UNIT} 題。答錯或看提示的題目會收進錯題本。</span></p>`}
+// ───────── 拍照算輸贏：拍真的棋盤 → 點四角 → 認黑白子 → 改錯、標死子 → 數子（中國規則）─────────
+const PH={n:19,step:'pick',cv:null,img:null,W:0,H:0,pts:[],s:null,dead:new Set(),mode:'fix',komi:null,view:'board',msg:''},PH_KOMI={7:0,9:5.5,11:5.5,13:6.5,15:6.5,19:7.5},PH_NS=[7,9,11,13,15,19],PH_C=['左上','右上','右下','左下'];
+function phLoad(file){if(!file)return;const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),W=Math.round(im.naturalWidth*k),H=Math.round(im.naturalHeight*k),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);URL.revokeObjectURL(url);
+    Object.assign(PH,{cv,img:x.getImageData(0,0,W,H),W,H,pts:[],s:null,dead:new Set(),step:'corner',view:'photo',mode:'fix',msg:''});renderCount()};
+  im.onerror=()=>{URL.revokeObjectURL(url);PH.msg='這張照片打不開，換一張試試。';renderCount()};im.src=url}
+function phRun(manual){const R=phRecognize(PH.img,PH.pts,PH.n);
+  if(!R){PH.pts=[];PH.msg='四個角好像點錯了，再點一次。';return renderCount()}
+  PH.pts=R.corners;const s=empty(PH.n);s.g=R.g.slice();PH.s=s;PH.step='result';PH.msg='';if(!manual)PH.view='board';phAutoDead();renderCount()}
+function phAutoDead(){PH.dead=PH.s?phGuessDead(PH.s):new Set()}
+function phTap(ev){const c=$('phc'),r=c.getBoundingClientRect();if(!r.width)return;const px=(ev.clientX-r.left)/r.width*PH.W,py=(ev.clientY-r.top)/r.height*PH.H;sfx('tap');
+  if(PH.pts.length<4){PH.pts.push([px,py]);if(PH.pts.length===4)return phRun(false);return renderCount()}
+  let bi=0,bd=Infinity;PH.pts.forEach((p,i)=>{const d=(p[0]-px)**2+(p[1]-py)**2;if(d<bd){bd=d;bi=i}});PH.pts[bi]=[px,py];phRun(true)}
+function tapCount(i){const s=PH.s;if(i<0||!s)return;sfx('tap');
+  if(PH.mode==='fix'){s.g[i]=s.g[i]===E?B:s.g[i]===B?W:E;PH.dead.delete(i)}
+  else{if(!s.g[i])return;const on=!PH.dead.has(i);for(const p of group(s,i).stones)on?PH.dead.add(p):PH.dead.delete(p)}
+  renderCount()}
+function phDraw(){const c=$('phc');if(!c||!PH.cv)return;const box=c.parentElement,bw=box.clientWidth,bh=box.clientHeight;if(!bw||!bh)return;
+  const k=Math.min(bw/PH.W,bh/PH.H),dpr=Math.min(2,devicePixelRatio||1),w=Math.round(PH.W*k),h=Math.round(PH.H*k);
+  Object.assign(c.style,{width:w+'px',height:h+'px',left:Math.round((bw-w)/2)+'px',top:Math.round((bh-h)/2)+'px'});c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
+  const x=c.getContext('2d');x.setTransform(dpr*k,0,0,dpr*k,0,0);x.drawImage(PH.cv,0,0);const u=1/k,n=PH.n,P=PH.pts;
+  if(P.length===4){const hg=phGrid(P,n);if(hg){x.lineWidth=3*u;x.strokeStyle='#e4572e';x.beginPath();
+    for(let t=0;t<n;t++){let a=phMap(hg,t,0),b=phMap(hg,t,n-1);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);a=phMap(hg,0,t);b=phMap(hg,n-1,t);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}x.stroke();
+    if(PH.s){const cell=Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1])/(n-1),rr=Math.max(4*u,cell*.2);
+      PH.s.g.forEach((v,i)=>{if(!v)return;const[q0,q1]=phMap(hg,i%n,(i/n)|0);x.beginPath();x.arc(q0,q1,rr,0,7);x.fillStyle=v===B?'#1d1d24':'#fff';x.fill();x.lineWidth=2.5*u;x.strokeStyle=v===B?'#fff':'#1d1d24';x.stroke();
+        if(PH.dead.has(i)){x.beginPath();x.moveTo(q0-rr,q1-rr);x.lineTo(q0+rr,q1+rr);x.moveTo(q0+rr,q1-rr);x.lineTo(q0-rr,q1+rr);x.lineWidth=3*u;x.strokeStyle='#e4572e';x.stroke()}})}}}
+  P.forEach(([px,py],i)=>{x.lineWidth=3*u;x.strokeStyle='#fff';x.beginPath();x.arc(px,py,14*u,0,7);x.stroke();x.strokeStyle='#e4572e';x.lineWidth=2*u;x.beginPath();x.arc(px,py,14*u,0,7);x.moveTo(px-20*u,py);x.lineTo(px+20*u,py);x.moveTo(px,py-20*u);x.lineTo(px,py+20*u);x.stroke();
+    x.font=`900 ${17*u}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=4*u;x.strokeStyle='#fff';x.strokeText(i+1,px+22*u,py-22*u);x.fillStyle='#e4572e';x.fillText(i+1,px+22*u,py-22*u)})}
+addEventListener('resize',()=>{if(VIEW==='count')phDraw()});
+function renderCount(){const app=$('app'),back=`<a href="#play">← 對戰</a>`;
+  if(PH.step==='pick'||!PH.cv){app.innerHTML=bar('拍照算輸贏','下完棋拍一張，馬上算輸贏','',back)+
+    `<div class="phpk"><p class="grp">棋盤大小</p><div class="phn" role="group" aria-label="棋盤大小">${PH_NS.map(n=>`<button type="button" class="btn${PH.n===n?' on':''}" data-act="ph-n" data-k="${n}" aria-pressed="${PH.n===n}">${n} 路</button>`).join('')}</div>
+    <div class="phgo"><label class="btn pri">拍照<input type="file" accept="image/*" capture="environment" data-ph="file" hidden></label><label class="btn">選一張照片<input type="file" accept="image/*" data-ph="file" hidden></label></div>
+    ${PH.msg?`<p class="fb">！ ${PH.msg}</p>`:''}
+    <ol class="isteps phtip"><li>從棋盤<b>正上方</b>拍，四個角都要拍進去。</li><li>光線平均一點，避開手和影子。</li><li>拍好後，依序點棋盤最外圈的四個角。</li><li>電腦認出黑白子、猜好死子，認錯的地方點一下就能改。</li></ol>
+    <p class="inote">照片只在這台裝置上計算，不會上傳。用數子法（中國規則）：活棋加圍住的空點，白棋再加貼目。</p></div>`;return}
+  const n=PH.n,komi=PH.komi??PH_KOMI[n],sc=PH.s?phScore(PH.s,[...PH.dead],komi):null,photo=PH.step==='corner'||PH.view==='photo';
+  const main=photo?`<div class="bw phw"><canvas id="phc" aria-label="棋盤照片，點四個角"></canvas></div>`:`<div class="bw">${boardSVG(PH.s,{own:sc.own,dead:[...PH.dead]})}</div>`;
+  if(PH.step==='corner'){const k=PH.pts.length;
+    app.innerHTML=bar('拍照算輸贏',`${n} 路・點四個角`,`${k}／4`,back)+main+sayBox('cat',k<4?`點棋盤最外圈的角。第 ${k+1} 個是「${PH_C[k]}」。`:'辨識中……')+(PH.msg?`<p class="fb">！ ${PH.msg}</p>`:'')+
+      `<ol class="phc4">${PH_C.map((t,i)=>`<li class="${i<k?'ok':i===k?'now':''}">${i+1}．${t}${i<k?'　✓':''}</li>`).join('')}</ol>`+
+      `<div class="ctl"><div class="l"><button class="btn" data-act="ph-reset"${k?'':' disabled'}>重點四角</button><button class="btn" data-act="ph-new">換照片</button></div></div>`;
+    return phDraw()}
+  const dB=[...PH.dead].filter(i=>PH.s.g[i]===B).length,dW=PH.dead.size-dB,diff=sc.diff,res=diff===0?'平手':`${diff>0?'黑':'白'}勝 ${Math.abs(diff)} 目`;
+  const tip=photo?'紅線是電腦對的格線，小圓點是認出的棋子。格線沒對準，就點正確的角，會換掉最近的那個角。':PH.mode==='fix'?'認錯的地方點一下：空→黑→白→空。':'點死掉的棋，整塊打叉；再點一次取消。';
+  app.innerHTML=bar('拍照算輸贏',`${n} 路・算輸贏`,'',back)+main+sayBox('cat',tip)+
+    `<div class="phmo" role="group" aria-label="點棋盤做什麼"><button type="button" class="btn${PH.mode==='fix'?' on':''}" data-act="ph-mode" data-k="fix" aria-pressed="${PH.mode==='fix'}"${photo?' disabled':''}>改棋子</button><button type="button" class="btn${PH.mode==='dead'?' on':''}" data-act="ph-mode" data-k="dead" aria-pressed="${PH.mode==='dead'}"${photo?' disabled':''}>標死子</button><button type="button" class="btn" data-act="ph-view">${photo?'看棋盤':'對照照片'}</button></div>`+
+    `<div class="phs"><p><span class="phk">黑</span>活子 ${sc.b} ＋ 地 ${sc.bt} ＝ <b>${sc.bs}</b></p><p><span class="phk w">白</span>活子 ${sc.w} ＋ 地 ${sc.wt} ＋ 貼 ${komi} ＝ <b>${sc.ws+komi}</b></p>
+      <p class="phr">${res}</p><p class="phd">死子：黑 ${dB}・白 ${dW}　<label>貼目 <select data-ph="komi">${[0,3.5,5.5,6.5,7.5].map(v=>`<option value="${v}"${v===komi?' selected':''}>${v||'不貼'}</option>`).join('')}</select></label></p></div>`+
+    `<div class="ctl"><div class="l"><button class="btn" data-act="ph-dead">電腦猜死子</button><button class="btn" data-act="ph-clear"${PH.dead.size?'':' disabled'}>清掉死子</button><button class="btn" data-act="ph-new">再拍一張</button></div></div>`;
+  if(photo)phDraw()}
 // ───────── 限時挑戰：1 或 3 分鐘內答越多題越好。答對自動換題，答錯可再試或跳過。最好成績存 store.TT={'60':n,'180':n,runs} ─────────
 let TM=0;
 function stopTimed(){if(TM){clearInterval(TM);TM=0}}
@@ -2006,16 +2079,21 @@ function route(){stopPL();stopTimed();PL=null;GT++;const h=location.hash.replace
   else if(h==='handout'||h==='handout-wrong'){show();if(h==='handout-wrong')HO.src='wrong';if(HO.src==='wrong'&&!Object.keys(store.W||{}).length)HO.src='all';HO.pages=null;renderHandout();tab='home'}
   else if(h==='play'){show();renderSetup()}
   else if(h==='install'){show();renderInstall();tab='home'}
+  else if(h==='count'){show();renderCount();tab='play'}
   else{if(!['lessons','videos','levels'].includes(h))tab='home';app.hidden=true;home.hidden=false;
     for(const p of home.querySelectorAll('.tab'))p.hidden=p.dataset.tab!==tab;renderHome()}
   for(const a of $('tabs').children){const on=a.dataset.t===tab;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   document.querySelector('.page').scrollTop=0}
 let VIEW='';
-$('app').addEventListener('click',ev=>{const svg=ev.target.closest('svg.board');
-  if(svg){if(VIEW==='pl'&&PL&&PL.tr)return tapTry(tapIndex(svg,ev));if(VIEW!=='game'&&VIEW!=='deck')return;const i=tapIndex(svg,ev);return VIEW==='game'?tapGame(i):tapDeck(i)}
+$('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);const svg=ev.target.closest('svg.board');
+  if(svg){if(VIEW==='pl'&&PL&&PL.tr)return tapTry(tapIndex(svg,ev));if(VIEW==='count')return tapCount(tapIndex(svg,ev));if(VIEW!=='game'&&VIEW!=='deck')return;const i=tapIndex(svg,ev);return VIEW==='game'?tapGame(i):tapDeck(i)}
   const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;if(a!=='pick')sfx('tap');
   if(a==='pick')pickDeck(+b.dataset.k);else if(a==='hint')hintDeck();else if(a==='redo')loadStep();else if(a==='next')nextDeck();
   else if(a==='goto'){deck.si=+b.dataset.k;loadStep()}
+  else if(a==='ph-n'){PH.n=+b.dataset.k;PH.komi=null;renderCount()}else if(a==='ph-reset'){PH.pts=[];PH.s=null;PH.step='corner';PH.view='photo';renderCount()}
+  else if(a==='ph-new'){Object.assign(PH,{step:'pick',cv:null,img:null,pts:[],s:null,msg:''});renderCount()}
+  else if(a==='ph-mode'){PH.mode=b.dataset.k;renderCount()}else if(a==='ph-view'){PH.view=PH.view==='photo'?'board':'photo';renderCount()}
+  else if(a==='ph-dead'){phAutoDead();renderCount()}else if(a==='ph-clear'){PH.dead=new Set();renderCount()}
   else if(a==='wk-all')openWrong(true);else if(a==='wk-go')openWrong(false);
   else if(a==='coach-undo')coachUndo();else if(a==='coach-go')coachGo();else if(a==='undo')undoGame();else if(a==='pass')passGame();else if(a==='again'){if(G.free)startFree();else launch(lvCfg(G.level),G.level)}
   else if(a==='count')countGame();
@@ -2052,10 +2130,10 @@ $('app').addEventListener('click',ev=>{const svg=ev.target.closest('svg.board');
   else if(a==='ho-print')hoPrint();else if(a==='ho-png')hoPng(+b.dataset.k);
   else if(a==='pl-form'){PL.form=!PL.form;if(PL.form)qtEv('form',1);renderPL()}
   else if(a==='pl-back'){const bk=PL&&PL.back;stopPL();PL=null;if(bk)bk();else renderGame()}});
-$('app').addEventListener('change',ev=>{if(ev.target.id==='sgfFile'){const f=ev.target.files&&ev.target.files[0];if(!f)return;if(f.size>500000){SG.msg='檔案太大，棋譜檔通常不到 100 KB。';return renderSgf()}f.arrayBuffer().then(b=>sgfOpen(sgfDecode(b),true),()=>{SG.msg='讀不到這個檔案。';renderSgf()});return}if(ev.target.id==='hoSrc'||ev.target.id==='hoFlip'){if(ev.target.id==='hoSrc')HO.src=ev.target.value;else HO.flip=ev.target.checked;hoBuild();return renderHandout()}const k=ev.target.dataset.set;if(!k)return;const v=+ev.target.value;
+$('app').addEventListener('change',ev=>{if(ev.target.dataset.ph==='file'){phLoad(ev.target.files&&ev.target.files[0]);return}if(ev.target.dataset.ph==='komi'){PH.komi=+ev.target.value;renderCount();return}if(ev.target.id==='sgfFile'){const f=ev.target.files&&ev.target.files[0];if(!f)return;if(f.size>500000){SG.msg='檔案太大，棋譜檔通常不到 100 KB。';return renderSgf()}f.arrayBuffer().then(b=>sgfOpen(sgfDecode(b),true),()=>{SG.msg='讀不到這個檔案。';renderSgf()});return}if(ev.target.id==='hoSrc'||ev.target.id==='hoFlip'){if(ev.target.id==='hoSrc')HO.src=ev.target.value;else HO.flip=ev.target.checked;hoBuild();return renderHandout()}const k=ev.target.dataset.set;if(!k)return;const v=+ev.target.value;
   if(k==='f-goal')F.goal=v;else if(k==='f-hc')F.hcAuto=!!v;else F.n=v;renderSetup()});
 // 記住目前是哪一種畫面，棋盤點擊才知道要交給誰
-for(const[fn,v]of[['renderInstall','install'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderSgf','sgf'],['renderMistEmpty','records'],['renderTimed','records'],['renderBank','records'],['renderBooks','records'],['renderBookUnits','records'],['renderSkill','records'],['renderTheme','records'],['renderHandout','handout'],['renderExport','export']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
+for(const[fn,v]of[['renderInstall','install'],['renderCount','count'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderSgf','sgf'],['renderMistEmpty','records'],['renderTimed','records'],['renderBank','records'],['renderBooks','records'],['renderBookUnits','records'],['renderSkill','records'],['renderTheme','records'],['renderHandout','handout'],['renderExport','export']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
 // 全螢幕：按下就切到放大版面（收起角色對話與設定，棋盤吃滿畫面），並試著請瀏覽器進入真正的全螢幕
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 let BIG=false;
@@ -2078,7 +2156,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.20.2',APP_DATE='2026-12-20';
+const APP_VER='1.21.0',APP_DATE='2026-12-20';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -2306,6 +2384,21 @@ html[data-theme] .wbc.now{outline-color:var(--pri)}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.wbs .bk{column-gap:8px}.wbs .wbimg{width:84px;align-self:center}.wbs .wbimg svg{width:100%;height:auto}.wbs .bkr{font-size:12px}}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.wbu{grid-template-columns:repeat(2,1fr);gap:6px}.wbc{padding:4px 8px;gap:1px}.wbc b{font-size:16px}.wbc span{font-size:12px}.wbc em{font-size:13px}.wbc.now b::after{content:''}}
 .iapk{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.iapk .btn{flex:none}
+.phgo1{min-height:40px;padding:2px 12px;font-size:15px}
+.phpk{display:grid;gap:10px;align-content:start;max-width:720px}.phn{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.phn .btn{min-height:56px;font-size:20px}
+.phn .btn.on{outline:3px solid var(--ink);outline-offset:2px;font-weight:900}.phgo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}.phgo .btn{min-height:64px;font-size:22px;justify-content:center;cursor:pointer}
+@media (min-aspect-ratio:5/4) and (min-width:900px){#app:has(>.phw){grid-template-columns:minmax(0,calc((100dvh - 20px)*1.33)) minmax(300px,360px)}}
+.phw{background:#555}.phw canvas{position:absolute;touch-action:manipulation;cursor:crosshair}
+.phc4{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}.phc4 li{border:2px solid var(--ink);border-radius:6px;padding:6px 10px;font-size:16px;background:var(--card)}
+.phc4 li.ok{color:var(--soft);border-style:dashed}.phc4 li.now{background:var(--sun);font-weight:900}
+.phmo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.phmo .btn{min-height:46px;font-size:16px;padding:2px 6px;justify-content:center}.phmo .btn.on{outline:3px solid var(--ink);outline-offset:2px;font-weight:900}
+.phs{border:2.5px solid var(--ink);border-radius:10px;background:var(--card);padding:8px 14px;margin-top:8px;font-size:17px}.phs p{margin:2px 0}.phs b{font:900 20px var(--display)}
+.phk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1d1d24;color:#fff;font-weight:900;font-size:14px;margin-right:6px;vertical-align:middle}.phk.w{background:#fff;color:#1d1d24;border:2px solid #1d1d24}
+.phr{font:900 26px var(--display);color:var(--pine)}.phd{font-size:15px;color:var(--soft)}.phd select{font:inherit;min-height:40px;padding:2px 6px}
+@media (max-aspect-ratio:5/4) and (max-width:600px){#app[data-view=count] .say{grid-template-columns:34px 1fr;gap:6px;margin:5px 0}#app[data-view=count] .say svg{width:34px;height:34px}#app[data-view=count] .say p{font-size:14.5px;line-height:1.4;min-height:0;padding:4px 10px}
+  #app[data-view=count] .phmo{margin-top:5px}#app[data-view=count] .phmo .btn{min-height:42px}#app[data-view=count] .phs{margin-top:5px;padding:4px 10px}#app[data-view=count] .phs p{margin:0}#app[data-view=count] .phs b{font-size:17px}
+  #app[data-view=count] .ctl{margin-top:5px}#app[data-view=count] .ctl .l{flex-wrap:nowrap!important;gap:5px}#app[data-view=count] .ctl .btn{min-height:44px;font-size:14.5px;padding:2px 8px}#app[data-view=count] .phc4{gap:4px;margin-top:5px}}
+@media (max-aspect-ratio:5/4) and (max-width:600px){.phgo .btn{min-height:56px;font-size:19px}.phn{grid-template-columns:repeat(3,1fr);gap:6px}.phn .btn{min-height:46px}.phgo .btn{min-height:52px!important}.phs{font-size:15px;padding:6px 10px}.phr{font-size:21px}.phmo .btn{font-size:15px}.phc4 li{font-size:14px;padding:4px 8px}}
 #prt{display:none}
 @media print{@page{size:A4;margin:0}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#prt){display:none!important}
   #prt{display:block!important}#prt svg{display:block;width:210mm;height:297mm;break-after:page;page-break-after:always}#prt svg:last-child{break-after:auto;page-break-after:auto}}

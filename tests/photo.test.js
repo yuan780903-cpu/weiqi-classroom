@@ -19,7 +19,7 @@ for(const n of [9,13,19])for(let r=0;r<6;r++){const g=[];for(let i=0;i<n*n;i++){
   const bc=[[222,184,120],[235,200,140],[205,160,95],[230,220,200]][r%4];
   const img=render(n,g,{w:IW,h:IH,corners,bc,l0:.75+rnd()*.15,l1:1.05,l2:-.1,noise:26});
   const cell=Math.hypot(corners[1][0]-corners[0][0],corners[1][1]-corners[0][1])/(n-1),j=()=>(rnd()-.5)*cell*.3;
-  const cj=corners.map(([x,y])=>[x+j(),y+j()]);const cr=phRefine(img,cj,n),F=phFeatures(img,cr,n),lab=phClassify(F,n);
+  const cj=corners.map(([x,y])=>[x+j(),y+j()]);const R=phRecognize(img,cj,n),cr=R.corners,F=phFeatures(img,cr,n),lab=R.g;
   let e=0;for(let i=0;i<n*n;i++)if(lab[i]!==g[i]){e++;if(n===9)console.log("  ",r,i%n,(i/n)|0,"want",g[i],"got",lab[i],"L",F.L[i].toFixed(0),"D",F.D[i].toFixed(0))}tot+=n*n;err+=e;res.push(n+'路#'+r+' 錯 '+e);if(e>n*n*.02)bad++}
 console.log(res.join('，'));console.log('photo accuracy',(100*(1-err/tot)).toFixed(2)+'%','boards over 2% error',bad);
 // 數子

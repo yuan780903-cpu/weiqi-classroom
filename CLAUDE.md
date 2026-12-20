@@ -8,6 +8,7 @@
 - Repo：https://github.com/yuan780903-cpu/weiqi-classroom （帳號 yuan780903-cpu，main 分支根目錄直接發佈）
 - 更新上線：改完先跑 `cd tests && npm test`，再 `git add -A && git commit -m "說明" && git push`，約 1 分鐘後生效。改到 `kata.js`、圖示或快取規則記得把 `sw.js` 的 `V` 加一。
 - **兩個網址要同步部署**：GitHub push 之後，也要把 `index.html`（以及有改到的 `kata.js`、圖示、`manifest.webmanifest`）發佈到原本的 Claude artifact：https://claude.ai/artifact/PBnckve8AM3SVJu8xEp8wG （公開分享中，發佈時要帶 shared_live=public 與標題「圍棋小教室」）。artifact 裡不會註冊 service worker，雲端存檔與下載仍走 `claude.use`。
+- **每次新版本部署完成都要產生交接包上傳大遠雲端硬碟**（使用者 2026-12-20 定的）：push＋artifact 都好了之後執行 `bash tools/更新雲端交接包.command`。它讀 `APP_VER` 當版號，打包整個專案（不含 .git、node_modules、設計樣稿），附上 Claude 記憶 `project_weiqi_classroom.md`，放到大遠帳號 Google 雲端硬碟 `claude重要檔案/圍棋小教室備份/`（最新版覆蓋、`歷史版本/` 留 10 版，CLAUDE.md、版本紀錄.md 也另外放一份免解壓）。
 - 注意：Claude App 內建瀏覽器不讓外部網站註冊 service worker，驗證離線功能要用一般的 Chrome。
 
 ## 檔案
@@ -230,3 +231,10 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 直向矮螢幕用 `@container (orientation:portrait) and (max-height:...)`（#v-home 是 size container）；選對手頁直向 ≥601 用頭像十欄（人物十一欄）。
 - 橫向高度 ≤660 用 `zoom:.86` 整頁縮小（點棋盤用 getScreenCTM，縮放下位置正確，已驗證）。
 - 量測：SCR15 只查上下溢出；左右被切到要另外查每個元素 right 是否超過 innerWidth（localStorage `__hxc` 的 HXC()）。
+
+## 拍照算輸贏（#count，v1.21.0）
+- 入口：對戰設定頁 bar 右邊「拍照算輸贏」。流程 pick（選路數 7/9/11/13/15/19＋拍照/選照片）→ corner（依序點左上、右上、右下、左下）→ result（改棋子／標死子／對照照片＋分數）。
+- CORE（不碰 DOM）：`phHomog` 透視轉換、`phFeatures`（亮度 L、彩度 S、格線被遮的程度 D）、`phClassify`（D 分有子/空，L 分黑白）、`phLineScore`＋`phRefine`（四角在 ±0.4 格內網格搜尋再微調）、`phRecognize`（原始角與微調角取品質高的）、`phEnclosed`（≤5 子被對方完全圍住當死子）、`phGuessDead`（黑先白先形勢判斷都說死＋被圍小塊）、`phScore`（數子法）。
+- 畫面：`PH` 狀態、`phLoad`（長邊縮到 1400px）、`phRun`、`phTap`（前四下是角，之後點哪裡就換最近的角重算）、`phDraw`（canvas #phc）、`renderCount`。貼目預設 `PH_KOMI`，路數清單 `PH_NS`。
+- 測試：`tests/photo.test.js`（各路數合成照片認子正確率）、`tests/photo_end.test.js`（6 種路數×4 盤終局：認子、猜死子、輸贏都要對；`SAVE=目錄` 可輸出測試照片）。都在 npm test 裡。
+- 只用合成照片驗證過；拿到真照片辨識不好時，先調 `phClassify` 門檻或 `phFeatures` 取樣帶寬，改完一定要兩支照片測試都過。
