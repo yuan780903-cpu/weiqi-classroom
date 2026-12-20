@@ -205,3 +205,11 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - `#practice` 是選級別頁 `renderBank()`；`#practice-1`～`4` 開該級、`#practice-0` 全部照順序（ui.test.js 用這個逐題解）。
 - 題組的 step 帶 `_pi`（POOL 題號），`store.P[_pi]` 記做對、錯題本鍵 `_pi:0`，所以舊存檔不用轉換。
 - `bankRec()` 依 `store.pl`（程度挑戰等級）建議級別，該級全做對就往下一級。卡片上的「適合教室 N 級」是估計，頁面上有註明不是正式認證。
+
+## 必殺技升級（#skill，v1.18.0）
+- 印章 `stampHTML(st,n,still)`：viewBox -80 -70 560 320，放射線 `stampRays`（樣式依 `sig.v` 角色編號），代表色 `sigCol`（`sig.c` 或依外框 `FRC`），頭像 `stampAv`（`sig.a` 對 `ART`）。`still`＝必殺技頁的預覽（不浮在棋盤上）。
+- 招式路線 `skillPath(t,i,c,sk)` → `{arrows}`（雙叫吃）或 `{path}`（征子，模擬追到底，挑會轉彎的那邊）；boardSVG 選項 `skp` 畫出來。stamp 物件多了 `p`。
+- 題目也蓋章：tapDeck 成功時 `skillOf(b0,r.t,i,B)` → `cur.stamp`，`.bw` 內放 stampHTML。
+- 音效 `sigPlay` 前奏＋本體＋收尾和弦；`sayMove(text)` 用 speechSynthesis 喊招式名，`store.mute` 或 `store.nv` 時不念。
+- 小棋手招式 `meSig()` 讀 `store.me={n,c,f}`；`MECOL` 8 色、`MEFR` 13 外框、`meUnlocked()`＝3＋用過次數÷2。`store.sk` 技巧次數（只算對 AI 的棋和題目），`store.ssn` 見過的角色必殺技。
+- 目前印章都是靜止的；要加動態特效得先問過（只給手機電腦，Boox 不動）。

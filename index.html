@@ -262,7 +262,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .say p{margin:0;font-size:22px;line-height:1.5;background:var(--card);border:2.5px solid var(--ink);border-radius:4px 18px 18px 18px;padding:8px 14px;min-height:64px}
 .bw{flex:1 1 0;min-height:230px;position:relative;width:100%}
 /* 必殺技印章：蓋在棋盤上方，不擋住被抓的棋子太多；不會動 */
-.sk-stamp{position:absolute;left:50%;top:6%;transform:translateX(-50%) rotate(-4deg);width:min(78%,440px);aspect-ratio:400/180;pointer-events:none;z-index:3;container-type:inline-size;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.sk-stamp{position:absolute;left:50%;top:6%;transform:translateX(-50%) rotate(-4deg);width:min(96%,660px);aspect-ratio:560/320;pointer-events:none;z-index:3;container-type:inline-size;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
 .keys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}.keys span{font:900 16px var(--display);color:var(--pine)}.keys .btn{min-height:40px;padding:4px 12px;font-size:16px;box-shadow:none}
 .itabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 10px}.itabs .btn{flex-direction:column;justify-content:center;min-height:62px;padding:6px 8px;font-size:19px;line-height:1.2}.itabs small{font-size:14px;font-weight:500}
 .ih{font-size:21px;margin:18px 0 2px;padding-top:14px;border-top:2px dashed var(--line,#999)}
@@ -1114,6 +1114,11 @@ function boardSVG(s,o={}){const n=s.n,c=100,m=o.coord?104:64,S=(n-1)*c+2*m,P=i=>
   for(const i of o.hint||[]){const[x,y]=P(i);h+=`<circle cx="${x}" cy="${y}" r="40" fill="none" stroke="#e4572e" stroke-width="8" stroke-dasharray="13 10"/>`}
   for(const i of o.tri||[]){const[x,y]=P(i);h+=`<path d="M${x} ${y-30}L${x+28} ${y+20}H${x-28}Z" fill="#ffd23f" stroke="#3a2f2a" stroke-width="5" stroke-linejoin="round"/>`}
   for(const i of o.trap||[]){const[x,y]=P(i);h+=`<circle cx="${x}" cy="${y}" r="50" fill="none" stroke="#e4572e" stroke-width="9"/><circle cx="${x}" cy="${y}" r="50" fill="none" stroke="#1d1d24" stroke-width="2.5" stroke-dasharray="10 8"/>`}
+  if(o.skp){const col='#e4572e',K2='#1d1d24',sh=(a,b,d)=>{const[x1,y1]=P(a),[x2,y2]=P(b),L=Math.hypot(x2-x1,y2-y1)||1;return[x1,y1,x2-(x2-x1)/L*d,y2-(y2-y1)/L*d,(x2-x1)/L,(y2-y1)/L]};
+    for(const[a,b]of o.skp.arrows||[]){const[x1,y1,x2,y2,ux,uy]=sh(a,b,56),hd=`M${x2+ux*30} ${y2+uy*30}L${x2-uy*24} ${y2+ux*24}L${x2+uy*24} ${y2-ux*24}Z`;
+      h+=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${K2}" stroke-width="20" stroke-linecap="round"/><path d="${hd}" fill="${K2}" stroke="${K2}" stroke-width="10" stroke-linejoin="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="${col}" stroke-width="10" stroke-linecap="round"/><path d="${hd}" fill="${col}"/>`}
+    const pa=o.skp.path;if(pa&&pa.length>1){const d=pa.map((q,k)=>{const[x,y]=P(q);return(k?'L':'M')+x+' '+y}).join(''),[ex,ey]=P(pa[pa.length-1]);
+      h+=`<path d="${d}" fill="none" stroke="${K2}" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="9" stroke-dasharray="22 14" stroke-linejoin="round" stroke-linecap="round"/><path d="M${ex-26} ${ey-26}L${ex+26} ${ey+26}M${ex+26} ${ey-26}L${ex-26} ${ey+26}" stroke="${K2}" stroke-width="12" stroke-linecap="round"/>`}}
   if(o.wrong>=0){const[x,y]=P(o.wrong);h+=`<path d="M${x-24} ${y-24}L${x+24} ${y+24}M${x+24} ${y-24}L${x-24} ${y+24}" stroke="#e4572e" stroke-width="11" stroke-linecap="round"/>`}
   return h+'</svg>'}
 function tapIndex(svg,ev){const n=+svg.dataset.n,M=+svg.dataset.m||64,S=(n-1)*100+2*M;let vx,vy;
@@ -1148,10 +1153,17 @@ function noise(t,dur,vol,hz){try{const n=Math.floor(AC.sampleRate*dur),b=AC.crea
   const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=hz||1200;f.Q.value=.8;
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);src.connect(f);f.connect(g);g.connect(AC.destination);src.start(t);src.stop(t+dur+.02)}catch(e){}}
 // 音效配方：w 波形、n 音高（依序）、d 間隔、sl 每個音往上（>1）或往下（<1）滑、hit 低音重擊、nz 噪音（風、爆炸）、bell 鐘聲
-function sigPlay(sg){if(store.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+.02,x=sg;
+function sigPlay(sg){if(store.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime+.02,x=sg,top=x.n[x.n.length-1],base=x.n[0]<330?x.n[0]*2:x.n[0];
+  // 前奏：往上衝的風聲＋三連音
+  noise(t0,.32,.1,2200);[.5,.63,.75].forEach((r,k)=>tone(top*r,t0+k*.06,.11,'triangle',.11));
+  // 收尾：本體結束後一個延長的大和弦
+  const te=t0+.22+(x.hit?.08:0)+x.n.length*x.d+.06;[1,1.26,1.5,2].forEach(r=>tone(base*r,te,.8,'sine',.08));tone(top,te,.95,x.w,.06);
+  const t=t0+.22;
   if(x.nz)noise(t,x.nz[1]||.5,x.nz[2]||.25,x.nz[0]);if(x.hit)tone(x.hit,t,.42,'sine',.4,x.hit*.4);
   x.n.forEach((f,k)=>tone(f,t+(x.hit?.08:0)+k*x.d,x.d*1.9,x.w,.21,x.sl?f*x.sl:0));
   if(x.bell)[0,1].forEach(k=>{const f0=x.bell;tone(f0,t+.05+k*.35,1.2,'sine',.16);tone(f0*2.76,t+.05+k*.35,.8,'sine',.06)})}catch(e){}}
+// 喊出招式名（瀏覽器內建語音；靜音或關掉「喊招式名」就不念）
+function sayMove(text){if(store.mute||store.nv)return;try{if(!window.speechSynthesis)return;speechSynthesis.cancel();setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.rate=1.05;u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}},1100)}catch(e){}}
 // 印章外框（寬 400、高 180 的座標）
 const FR=(()=>{const K='#1d1d24',pts=(N,f)=>{let d='';for(let k=0;k<N;k++){const a=k/N*Math.PI*2,[x,y]=f(a,k);d+=(k?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d+'Z'},
   body=`<rect x="34" y="34" width="332" height="112" rx="18" fill="#fff" stroke="${K}" stroke-width="7"/>`,
@@ -1205,14 +1217,42 @@ const SIG=[
  {m:'教授定理',f:'scroll',s:{w:'triangle',n:[440,554,659,880,1109],d:.08}},
  {m:'怒海狂濤',f:'wave',s:{w:'sawtooth',n:[110,147,196,262],d:.12,hit:55,nz:[500,1.1,.3]}}];
 const SIG_ME={m:'小棋手必殺',f:'burst',s:{w:'triangle',n:[523,659,784,1047,1319],d:.07,hit:110}};
+SIG.forEach((x,k)=>{x.v=k;x.a=OPP[k]&&OPP[k].a});
+// 代表色：依印章外框分色系（sig.c 可個別指定）。顏色只是加強，招式名、外框形狀、頭像才是分辨方式。
+const FRC={burst:'#e0602d',star:'#d4961a',bubble:'#e3a12c',petal:'#d65a8a',cloud:'#5b77b8',wave:'#1f7fb0',claw:'#c4581d',circuit:'#24908c',flame:'#e04a2d',bolt:'#7a4fb0',scroll:'#8a5a2b',leaf:'#3c8a4a',ice:'#2f86c9'};
+const MECOL=[['朱紅','#d9482b'],['橘子','#e8832e'],['金黃','#d4a017'],['青綠','#1f8a70'],['天藍','#2b7fc4'],['葡萄','#7451a8'],['桃紅','#d4508a'],['墨黑','#2a2a30']];
+const MEFR=['burst','star','bubble','petal','cloud','wave','leaf','ice','flame','bolt','claw','circuit','scroll'];
+const MENAME=['小棋手必殺','黑貓閃電擊','流星連環吃','天元大砲','火山大爆發','銀河一擊','忍者包圍網','彩虹連環扣'];
+function meSig(){const M=store.me||{};return{m:M.n||SIG_ME.m,f:MEFR.includes(M.f)?M.f:'burst',c:(MECOL[M.c|0]||MECOL[0])[1],v:40+(M.c|0),s:SIG_ME.s,me:1}}
+function skTotal(){const K=store.sk||{};return Object.values(K).reduce((a,b)=>a+b,0)}
+function meUnlocked(){return Math.min(MEFR.length,3+Math.floor(skTotal()/2))}
+function skCount(k){const K=store.sk||(store.sk={});K[k]=(K[k]||0)+1;save()}
+function hexMix(a,b,t){const p=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)),x=p(a),y=p(b);return'#'+x.map((v,k)=>Math.round(v+(y[k]-v)*t).toString(16).padStart(2,'0')).join('')}
+function sigCol(sg){return sg.c||FRC[sg.f]||'#d9482b'}
+// 招式路線：雙叫吃畫兩支箭頭，征子畫出一路被追到底的路線（只畫在棋盤上，不會動）
+function skillPath(t,i,c,sk){const o=3-c,n=t.n;try{
+  if(sk.k==='雙叫吃'){const seen=new Set(),ar=[];for(const q of nb(n,i))if(t.g[q]===o&&!seen.has(q)){const g=group(t,q);g.stones.forEach(z=>seen.add(z));if(g.libs.length===1)ar.push([i,q])}return{arrows:ar}}
+  if(sk.k==='征子'){let st=t,g0=sk.at[0];const pts=[];
+    for(let k=0;k<40;k++){const g=group(st,g0);if(g.libs.length!==1)break;const L=g.libs[0],e=move(st,L,o);if(typeof e==='string')break;pts.push(L);const gl=group(e,L).libs;if(gl.length!==2)break;
+      let nx=null,alt=null;const dl=pts.length>1?L-pts[pts.length-2]:0;for(const q of gl){const s2=move(e,q,c);if(typeof s2!=='string'&&group(s2,L).libs.length===1&&group(s2,q).libs.length>1){const L2=group(s2,L).libs[0];if(L2-L!==dl){nx=s2;break}alt=alt||s2}}nx=nx||alt;if(!nx)break;st=nx;g0=L}
+    if(pts.length<2)return null;const st0=sk.at.find(z=>nb(n,z).includes(pts[0]));return{path:(st0>=0?[st0]:[]).concat(pts)}}}catch(e){}return null}
 const SIG_W={m:'白棋必殺',f:'star',s:{w:'triangle',n:[784,988,1175,1568],d:.07,hit:130}};
 const SKD={'雙叫吃':'同時叫吃兩塊，只能救一邊','征子':'一路追到邊上，逃不掉','門吃':'把門關上，逃不掉','撲':'先送一顆，再整塊吃掉','大吃':'一口吃掉好多顆'};
-function stampHTML(st,n){const f=FR[st.sig.f]||FR.burst,y=st.at.length?st.at.reduce((a,i)=>a+((i/n)|0),0)/st.at.length:0,low=y<(n-1)/2;
-  return`<div class="sk-stamp${low?' low':''}" role="status"><svg viewBox="0 0 400 180" aria-hidden="true">${f}</svg><div class="st-t"><small>${esc(st.who)}・${esc(st.sig.m)}</small><b>${esc(st.k==='大吃'?`大吃 ${st.n} 顆`:st.k)}！</b><span>${esc(SKD[st.k]||'')}</span></div></div>`}
+function stampRays(sg,col){const v=sg.v|0,N=12+v%32,sty=v%3,K='#1d1d24';let h='';
+  for(let k=0;k<N;k++){const a=k/N*Math.PI*2,w=Math.PI/N*.55,R=(x,y)=>`${(200+Math.cos(x)*y*1.75).toFixed(1)} ${(90+Math.sin(x)*y).toFixed(1)}`;
+    if(sty===0&&k%2===0)h+=`<path d="M200 90L${R(a-w,150)}L${R(a+w,150)}Z" fill="${col}" stroke="${K}" stroke-width="2"/>`;
+    else if(sty===1)h+=`<path d="M${R(a,70)}L${R(a,k%2?132:155)}" stroke="${col}" stroke-width="${k%2?6:10}" stroke-linecap="round"/>`;
+    else if(sty===2&&k%2===0)h+=`<path d="M${R(a,72)}L${R(a,155)}" stroke="${col}" stroke-width="9" stroke-dasharray="14 9" stroke-linecap="round"/>`}
+  return h}
+function stampAv(sg){if(sg.a&&ART[sg.a])return`<circle cx="92" cy="90" r="52" fill="#fff" stroke="#1d1d24" stroke-width="6"/><g transform="translate(46 44) scale(1.44)">${ART[sg.a]}</g>`;
+  return`<circle cx="92" cy="90" r="40" fill="#1d1d24"/><ellipse cx="80" cy="76" rx="11" ry="7" fill="#fff" opacity=".35" transform="rotate(-30 80 76)"/><path d="M92 62l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="${sigCol(sg)}"/>`}
+function stampHTML(st,n,still){const sg=st.sig,col=sigCol(sg),tint=hexMix(col,'#ffffff',.84),f=(FR[sg.f]||FR.burst).replace(/fill="#fff"/g,`fill="${tint}"`),y=st.at.length?st.at.reduce((a,i)=>a+((i/n)|0),0)/st.at.length:0,low=y<(n-1)/2;
+  return`<div class="sk-stamp${low?' low':''}${still?' still':''}" role="status" style="--skc:${hexMix(col,'#000000',.38)}"><svg viewBox="-80 -70 560 320" aria-hidden="true">${stampRays(sg,col)}${f}${stampAv(sg)}</svg><div class="st-t"><small>${esc(st.who)}・${esc(sg.m)}</small><b>${esc(st.k==='大吃'?`大吃 ${st.n} 顆`:st.k)}！</b><span>${esc(SKD[st.k]||'')}</span></div></div>`}
 // 這一手有沒有用出技巧：有就記下印章、播放音效，回傳 true（就不再播普通落子聲）
 function stampMove(before,t,i,c){const sk=skillOf(before,t,i,c);if(!sk)return false;
-  const ai=G.ai&&c===W,sig=ai?(SIG[G.opp]||SIG_ME):c===B?SIG_ME:SIG_W,who=ai?oppName():G.ai?'你':(c===B?'黑棋':'白棋');
-  G.stamp={sig,k:sk.k,n:sk.n,at:sk.at,who};sigPlay(sig.s);return true}
+  const ai=G.ai&&c===W,sig=ai?(SIG[G.opp]||meSig()):c===B?meSig():SIG_W,who=ai?oppName():G.ai?'你':(c===B?'黑棋':'白棋');
+  G.stamp={sig,k:sk.k,n:sk.n,at:sk.at,who,p:skillPath(t,i,c,sk)};sigPlay(sig.s);sayMove(`${sig.m}！${sk.k==='大吃'?`大吃${sk.n}顆`:sk.k}！`);
+  if(G.ai&&c===B)skCount(sk.k);if(ai){(store.ssn||(store.ssn={}))[G.opp]=1;save()}return true}
 function sfx(k){if(store.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();SFX[k](AC.currentTime+.01)}catch(e){}}
 
 // ───────── 背景音樂：四首原創的五聲音階小曲，即時合成；每首播兩遍就換下一首 ─────────
@@ -1286,10 +1326,10 @@ function tapDeck(i){const st=deck.steps[deck.si],t=st.task;if(cur.done||i<0)retu
     else if(!tg.has(i)){cur.wrong=i;cur.msg='這個點沒有和棋子直線相連，不是氣。'}
     else{cur.marks.add(i);cur.msg=`找到 ${cur.marks.size} 口氣了，還有嗎？`;if(cur.marks.size===tg.size)win(st)}}
   else if(t.type==='choice'||t.type==='count'){return}
-  else{const r=attempt(t,cur.s,i);if(r.bad){cur.msg=WHY[r.bad];cur.bad=1}else if(r.ok){cur.s=r.t;cur.ghosts=r.t.captured;win(st)}else{cur.wrong=i;cur.msg=st.no||defNo(t)}}
+  else{const b0=cur.s,r=attempt(t,cur.s,i);if(r.bad){cur.msg=WHY[r.bad];cur.bad=1}else if(r.ok){const sk=skillOf(b0,r.t,i,B);if(sk){cur.stamp={sig:meSig(),k:sk.k,n:sk.n,at:sk.at,who:'你',p:skillPath(r.t,i,B,sk)};skCount(sk.k)}cur.s=r.t;cur.ghosts=r.t.captured;win(st)}else{cur.wrong=i;cur.msg=st.no||defNo(t)}}
   if(cur.wrong>=0)missed();
-  sfx(cur.done?(cur.ghosts.length?'cap':'ok'):cur.wrong>=0||cur.bad?'no':'put');cur.bad=0;
-  if(cur.done&&cur.ghosts.length)setTimeout(()=>sfx('ok'),320);
+  if(cur.done&&cur.stamp){sigPlay(cur.stamp.sig.s);sayMove(`${cur.stamp.sig.m}！${cur.stamp.k==='大吃'?`大吃${cur.stamp.n}顆`:cur.stamp.k}！`)}else sfx(cur.done?(cur.ghosts.length?'cap':'ok'):cur.wrong>=0||cur.bad?'no':'put');cur.bad=0;
+  if(cur.done&&cur.ghosts.length&&!cur.stamp)setTimeout(()=>sfx('ok'),320);
   renderDeck()}
 function ansOf(t){return t.type==='count'?t.opts.indexOf(count(cur.s,t.color)):t.ans}
 function pickDeck(k){const st=deck.steps[deck.si];if(cur.done)return;if(k===ansOf(st.task)){win(st);sfx('ok')}else{cur.xo.add(k);cur.msg=st.no||'再想想看。';sfx('no');missed()}renderDeck()}
@@ -1314,13 +1354,13 @@ function renderDeck(){const d=deck,app=$('app'),st=d.steps[d.si];
     app.innerHTML=bar('技巧題庫',b.n+'・完成')+`<section class="fin"><div class="stamp">${dn===ix.length?'完成':'做完'}</div><h2>${b.n}的 ${ix.length} 題做完了！</h2><p>${dn===ix.length?(nx?`每一題都做對了，可以往「${nx.n}」挑戰。`:'最難的一級也全部做對了！去闖關，把技巧用出來。'):`還有 ${ix.length-dn} 題沒做對，回去再做一次會更熟。`}</p>${qtFin()}<div class="cta">${dn<ix.length?`<a class="btn pri" href="#practice-${d.tier}" data-act="bk-again">再做沒做對的</a>`:nx?`<a class="btn pri" href="#practice-${d.tier+1}">做${nx.n}題</a>`:`<a class="btn pri" href="#level-${Math.min(100,(store.lv||0)+1)}">去闖關</a>`}<a class="btn" href="#practice">選級別</a></div></section>`;return}
   if(d.fin){const last=d.kind==='lesson'&&d.li===LESSONS.length-1;
     app.innerHTML=bar(d.kind==='lesson'?`第${NUM[d.li]}課`:'技巧題庫',d.kind==='lesson'?esc(d.title):'全部完成')+`<section class="fin"><div class="stamp">完成</div><h2>${d.kind==='lesson'?`第${NUM[d.li]}課學會了！`:'題庫全部做完了！'}</h2><p>${d.kind==='lesson'?(last?'八堂課都上完了。去看影片教學，或是開始闖關吧。':'休息一下，或是繼續上下一課。'):'去闖關，把學到的技巧用出來。'}</p>${qtFin()}<div class="cta">${d.kind==='lesson'&&!last?`<a class="btn pri" href="#lesson-${d.li+2}">上第${NUM[d.li+1]}課</a>`:`<a class="btn pri" href="#level-${Math.min(100,(store.lv||0)+1)}">去闖關</a>`}<a class="btn" href="#home">回首頁</a></div></section>`;return}
-  const t=st.task,board=boardSVG(cur.s,{libs:[...cur.marks],hint:cur.hint,wrong:cur.wrong,ghosts:cur.ghosts,tri:(st.mark||[]).map(p=>ix(cur.s,p)),last:cur.done&&t.type!=='libs'&&t.type!=='place'});
+  const t=st.task,board=boardSVG(cur.s,{libs:[...cur.marks],hint:cur.hint,wrong:cur.wrong,ghosts:cur.ghosts,tri:(st.mark||[]).map(p=>ix(cur.s,p)),last:cur.done&&t.type!=='libs'&&t.type!=='place',trap:cur.stamp?cur.stamp.at:[],skp:cur.stamp&&cur.stamp.p});
   const opts=(t.type==='choice'||t.type==='count')?`<div class="opts">${t.opts.map((o,k)=>`<button class="btn${cur.xo.has(k)?' x':''}${cur.done&&ansOf(t)===k?' on':''}" data-act="pick" data-k="${k}">${esc(o)}${t.type==='count'?' 個':''}</button>`).join('')}</div>`:'';
   const fb=cur.msg?`<div class="fb${cur.done?' ok':''}" role="status"><span class="m">${cur.done?'○':'！'}</span><span>${esc(cur.msg)}</span></div>`:`<div class="fb empty" role="status">${t.type==='choice'||t.type==='count'?'選一個答案。':'用手指點棋盤。'}</div>`;
   const dots=d.kind==='practice'?`<div class="dots" aria-label="題號">${d.steps.map((q,k)=>`<button class="${store.P[q._pi]?'s':''}${k===d.si?' c':''}" data-act="goto" data-k="${k}" aria-label="第 ${k+1} 題">${k+1}</button>`).join('')}</div>`:'';
   const nx=d.kind==='level'?'開始對戰':d.kind==='adapt'||(d.kind==='review'&&d.si<d.steps.length-1)?'下一題':d.si<d.steps.length-1?'下一步':'完成';
-  if(d.kind==='timed'){app.innerHTML=head+sayBox('cat',st.say)+`<div class="bw">${board}</div>${opts}${fb}<div class="ctl"><div class="l"><button class="btn" data-act="redo"${cur.done?' disabled':''}>重來</button></div><button class="btn pri" data-act="tm-skip"${cur.done?' disabled':''}>跳過</button></div>`;return}
-  app.innerHTML=head+sayBox('cat',st.say)+`<div class="bw">${board}</div>${opts}${fb}<div class="ctl"><div class="l"><button class="btn" data-act="hint"${cur.done?' disabled':''}>提示</button><button class="btn" data-act="redo">重來</button></div><button class="btn pri" data-act="next"${cur.done?'':' disabled'}>${nx}</button></div>${dots}`}
+  if(d.kind==='timed'){app.innerHTML=head+sayBox('cat',st.say)+`<div class="bw">${board}${cur.stamp?stampHTML(cur.stamp,cur.s.n):''}</div>${opts}${fb}<div class="ctl"><div class="l"><button class="btn" data-act="redo"${cur.done?' disabled':''}>重來</button></div><button class="btn pri" data-act="tm-skip"${cur.done?' disabled':''}>跳過</button></div>`;return}
+  app.innerHTML=head+sayBox('cat',st.say)+`<div class="bw">${board}${cur.stamp?stampHTML(cur.stamp,cur.s.n):''}</div>${opts}${fb}<div class="ctl"><div class="l"><button class="btn" data-act="hint"${cur.done?' disabled':''}>提示</button><button class="btn" data-act="redo">重來</button></div><button class="btn pri" data-act="next"${cur.done?'':' disabled'}>${nx}</button></div>${dots}`}
 
 // ───────── 對戰 ─────────
 let G=null,GT=0,F={n:9,goal:3,opp:1,teach:false,hcAuto:true};
@@ -1436,7 +1476,7 @@ function renderGame(){const who=G.ai?['你（黑棋）',oppName()]:['黑棋','�
   const end=G.over?`<button class="btn" data-act="review">看講解</button><button class="btn" data-act="export">匯出</button>${G.mk?'<a class="btn" href="#mist">練錯題</a>':''}${G.level&&G.win===B&&G.level<100?`<a class="btn pri" href="#level-${G.level+1}">下一關</a>`:`<button class="btn pri" data-act="again">再一盤</button>`}`:`<button class="btn" data-act="again">重來</button>`;
   $('app').innerHTML=head+say+
   `<p class="score">${G.ai?`<span class="face">${ANI(OPP[G.opp].a)}</span>`:''}<span>● ${G.ai?'你':'黑'}吃 ${G.s.caps[B]}</span><span>○ ${G.ai?oppName():'白'}吃 ${G.s.caps[W]}</span>${G.goal?`<span>目標 ${G.goal} 顆</span>`:`<span>圍地棋${G.hc>=2?`・讓 ${G.hc} 子`:''}</span>`}</p>
-  <div class="bw">${boardSVG(G.s,{...markOpt(G.recs,G.s),last:true,ghosts:G.ghosts,own:G.own,hint:tip&&tip.at>=0?[tip.at]:G.hintAt>=0&&!G.s.g[G.hintAt]&&myTurn?[G.hintAt]:[],tri:K?(K.at>=0?[K.at]:[]):tip&&tip.tri||[],wrong:K?K.x:-1,trap:G.stamp?G.stamp.at:[]})}${G.stamp?stampHTML(G.stamp,G.n):''}</div>${fb}${G.own&&G.form&&!G.goal?formHTML(G.form,G.ai?oppName():''):''}
+  <div class="bw">${boardSVG(G.s,{...markOpt(G.recs,G.s),last:true,ghosts:G.ghosts,own:G.own,hint:tip&&tip.at>=0?[tip.at]:G.hintAt>=0&&!G.s.g[G.hintAt]&&myTurn?[G.hintAt]:[],tri:K?(K.at>=0?[K.at]:[]):tip&&tip.tri||[],wrong:K?K.x:-1,trap:G.stamp?G.stamp.at:[],skp:G.stamp&&G.stamp.p})}${G.stamp?stampHTML(G.stamp,G.n):''}</div>${fb}${G.own&&G.form&&!G.goal?formHTML(G.form,G.ai?oppName():''):''}
   <div class="ctl">${K?`<div class="l">${K.at>=0?'<button class="btn pri" data-act="coach-undo">退回重下</button>':''}<button class="btn" data-act="coach-go">繼續下</button></div><div class="l"></div>`:''}<div class="l"${K?' hidden':''}><button class="btn" data-act="undo"${G.recs.some(r=>!G.ai||r.c===B)&&!G.busy?'':' disabled'}>悔棋</button>${G.goal?'':`<button class="btn" data-act="pass"${G.over||G.busy?' disabled':''}>虛手</button><button class="btn${G.own&&!G.over?' on':''}" data-act="count"${G.busy||G.over?' disabled':''} aria-pressed="${!!(G.own&&!G.over)}">形勢</button>`}<button class="btn${F.teach?' on':''}" data-act="teach" aria-pressed="${F.teach}">教學${F.teach?'開':'關'}</button>${markBtns()}</div><div class="l"${K?' hidden':''}>${end}</div></div>`}
 
 // ───────── 播放器：影片教學與講解共用 ─────────
@@ -1462,7 +1502,7 @@ function renderPL(){const T=PL.tr;if(T)return renderTry();const f=PL.frames[PL.f
   ${PL.kind==='video'&&endA?`<div class="cta">${PL.title&&VIDEOS[+PL.k.slice(-1)]?`<a class="btn" href="#video-${+PL.k.slice(-1)+1}">看下一支</a>`:''}<a class="btn" href="#practice">去做題</a></div>`:''}`}
 function renderTry(){const T=PL.tr,s=T.s,first=!T.moves.length;
   $('app').innerHTML=bar('試下看看',`第 ${T.k+1} 手`,`試 ${Math.ceil(T.moves.length/2)} 手`,'<button data-act="try-end">← 回講解</button>')+sayBox('cat',T.msg)+
-  `<div class="bw">${boardSVG(s,{coord:!!store.coord,last:!first,ghosts:T.ghosts,tri:first?T.tri:[],trap:T.stamp?T.stamp.at:[]})}${T.stamp?stampHTML(T.stamp,s.n):''}</div>
+  `<div class="bw">${boardSVG(s,{coord:!!store.coord,last:!first,ghosts:T.ghosts,tri:first?T.tri:[],trap:T.stamp?T.stamp.at:[],skp:T.stamp&&T.stamp.p})}${T.stamp?stampHTML(T.stamp,s.n):''}</div>
   <div class="fb" role="status"><span class="m">${T.busy?'…':'●'}</span><span>${T.busy?'對方正在想…':`換你（${T.c===B?'黑棋':'白棋'}）下。點棋盤。`}</span></div>
   <div class="ctl"><div class="l"><button class="btn" data-act="try-undo"${first||T.busy?' disabled':''}>退一步</button><button class="btn" data-act="try"${T.busy?' disabled':''}>重來</button></div><div class="l"><button class="btn pri" data-act="try-end">結束試下</button></div></div>`}
 
@@ -1601,6 +1641,20 @@ function srcOfLog(e){let s=initBoard(e.n,e.hc||0);const init=s,recs=[];
 function sgfOf(x){const n=x.n,p=i=>AZ[i%n]+AZ[(i/n)|0],nm=t=>String(t).replace(/[\]\\]/g,'');let s=`(;GM[1]FF[4]CA[UTF-8]SZ[${n}]KM[0]PB[${nm(x.pb)}]PW[${nm(x.pw)}]`;const ab=[];
   x.init.g.forEach((v,i)=>{if(v===B)ab.push(p(i))});if(ab.length)s+=`HA[${ab.length}]AB`+ab.map(q=>`[${q}]`).join('');if(x.result)s+=`RE[${x.result}]`;if(x.log&&x.log.note)s+=`C[${String(x.log.note).replace(/([\]\\])/g,'\\$1')}]`;
   for(const r of x.recs)s+=`;${r.c===B?'B':'W'}[${r.i<0?'':p(r.i)}]`;return s+')'}
+// ───────── 必殺技頁（#skill）：自己的招式（名字、顏色、印章外框）＋技巧圖鑑＋見過的角色必殺技 ─────────
+let SKV=null;  // 正在預覽的角色編號（null＝自己的）
+function renderSkill(){const M=store.me||{},K=store.sk||{},U=meUnlocked(),tot=skTotal(),seen=store.ssn||{},ns=Object.keys(seen).length,me=meSig();
+  const pv=SKV!==null&&SIG[SKV]?{sig:SIG[SKV],k:'雙叫吃',n:2,at:[],who:OPP[SKV].n}:{sig:me,k:'雙叫吃',n:2,at:[],who:'你'};
+  const fr=k=>`<svg viewBox="-10 -10 420 200" aria-hidden="true">${FR[k].replace(/fill="#fff"/g,`fill="${hexMix(me.c,'#ffffff',.84)}"`)}</svg>`;
+  $('app').innerHTML=bar('必殺技','我的招式和圖鑑',`<span class="skt">用過 ${tot} 次</span>`)+`<div class="skg"><section class="skm">
+  <div class="skpv">${stampHTML(pv,9,1)}</div>
+  <div class="skrow"><label class="xl" for="meN">招式名</label><input id="meN" maxlength="8" value="${esc(M.n||SIG_ME.m)}" autocomplete="off"><button class="btn" data-act="sk-name">換一個</button><button class="btn pri" data-act="sk-test">試聽</button></div>
+  <div class="skrow skcol" role="group" aria-label="顏色">${MECOL.map((c,k)=>`<button class="btn${(M.c|0)===k?' on':''}" data-act="sk-col" data-k="${k}" aria-pressed="${(M.c|0)===k}"><i style="background:${c[1]}"></i>${c[0]}</button>`).join('')}</div>
+  <div class="skfr" role="group" aria-label="印章外框">${MEFR.map((k,j)=>j<U?`<button class="${me.f===k?'on':''}" data-act="sk-fr" data-k="${k}" aria-pressed="${me.f===k}" aria-label="外框 ${j+1}">${fr(k)}</button>`:`<span class="lock">再用 ${(j-2)*2-tot} 次</span>`).join('')}</div>
+  <p class="skn"><button class="btn" data-act="sk-voice" aria-pressed="${!store.nv}">喊招式名：${store.nv?'關':'開'}</button>用出技巧時蓋上你的印章。每用 2 次技巧，解鎖一個新外框。</p></section>
+  <section class="skc"><h3 class="qh">技巧圖鑑</h3><ul class="skl">${['雙叫吃','征子','門吃','撲','大吃'].map(k=>`<li class="${K[k]?'':'no'}"><b>${k}</b><span>${esc(SKD[k])}</span><em>${K[k]?`用過 ${K[k]} 次`:'還沒用過'}</em></li>`).join('')}</ul>
+  <h3 class="qh">見過的角色必殺技<small>${ns}／${SIG.length}</small></h3><div class="sks">${SIG.map((g,k)=>seen[k]?`<button data-act="sk-see" data-k="${k}" class="${SKV===k?'on':''}" title="${esc(OPP[k].n)}・${esc(g.m)}" aria-label="${esc(OPP[k].n)}：${esc(g.m)}">${ANI(OPP[k].a)}</button>`:`<span aria-label="還沒見過">？</span>`).join('')}</div>
+  <p class="skn">和角色對戰時，對方用出必殺技就會收進來。點頭像可以看他的印章。</p></section></div>`}
 // ───────── 題庫依級分：用 PLV（技巧難度）把 POOL 分四級；store.P 仍以 POOL 題號記做對 ─────────
 const BANK=[{n:'入門',r:'30–25 級',lo:1,hi:2},{n:'初級',r:'24–18 級',lo:3,hi:4},{n:'中級',r:'17–10 級',lo:5,hi:6},{n:'高級',r:'9–1 級',lo:7,hi:99}];
 function bankIdx(t){const b=BANK[t-1];return POOL.map((_,i)=>i).filter(i=>PLV[i]>=b.lo&&PLV[i]<=b.hi)}
@@ -1706,7 +1760,7 @@ function countGame(){if(G.busy||G.goal)return;if(G.own){G.own=null;G.form=null;G
 function renderRecords(){const L=(store.log||[]).slice().reverse(),ai=L.filter(e=>e.o>=0),won=ai.filter(e=>e.w===B).length,D=store.daily||{};
   const row=(e,k)=>{const d=new Date(e.t),ts=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,who=e.o>=0?'對 '+OPP[e.o].n:'兩人對下',res=e.o>=0?(e.w===B?'贏':e.w===W?'輸':'平手'):(e.w===B?'黑勝':e.w===W?'白勝':'平手');
     return`<li><button type="button" data-act="rec" data-k="${L.length-1-k}"><span class="k">${ts}</span><span><b>${e.lv?`第 ${e.lv} 關`:'自由對戰'}・${esc(who)}</b><small>${e.n} 路${e.g?`吃子棋（先吃 ${e.g} 顆）`:'圍地棋'}${e.hc?`・讓 ${e.hc} 子`:''}・${(e.m.length/3)|0} 手${e.note?'・有心得':''}</small></span><span class="res${e.o>=0&&e.w===B?' w':''}">${res}</span></button></li>`};
-  $('app').innerHTML=bar('紀錄',esc(SAVE.cur),'<a class="btn" href="#sgf">匯入棋譜</a>')+(()=>{const c=mistCount();return c.all?`<p class="mrow"><a class="btn${c.un?' due':''}" href="#mist">實戰錯題・${c.un?`${c.un} 題要練`:'全部做對'}</a><span>從你的對局找出來的：能吃沒吃、被叫吃沒逃、漏掉雙叫吃。</span></p>`:''})()+`<p class="score"><span>對戰 ${L.length} 盤</span><span>對 AI ${won} 勝 ${ai.length-won} 負${ai.length?`（勝率 ${Math.round(won/ai.length*100)}%）`:''}</span><span>闖關 ${store.lv||0}／100</span><span>今日三題連續 ${D.d===today()||D.d===today(1)?D.streak||0:0} 天</span><span>題目等級 ${Math.round(store.pl||1)}</span><span>徽章 ${(store.bdg||[]).length} 枚</span></p>`+
+  $('app').innerHTML=bar('紀錄',esc(SAVE.cur),'<span class="rbt"><a class="btn" href="#skill">必殺技</a><a class="btn" href="#sgf">匯入棋譜</a></span>')+(()=>{const c=mistCount();return c.all?`<p class="mrow"><a class="btn${c.un?' due':''}" href="#mist">實戰錯題・${c.un?`${c.un} 題要練`:'全部做對'}</a><span>從你的對局找出來的：能吃沒吃、被叫吃沒逃、漏掉雙叫吃。</span></p>`:''})()+`<p class="score"><span>對戰 ${L.length} 盤</span><span>對 AI ${won} 勝 ${ai.length-won} 負${ai.length?`（勝率 ${Math.round(won/ai.length*100)}%）`:''}</span><span>闖關 ${store.lv||0}／100</span><span>今日三題連續 ${D.d===today()||D.d===today(1)?D.streak||0:0} 天</span><span>題目等級 ${Math.round(store.pl||1)}</span><span>徽章 ${(store.bdg||[]).length} 枚</span></p>`+
   (L.length?`<ol class="recs">${L.map(row).join('')}</ol>`:'<div class="fb empty" role="status">還沒有對戰紀錄。去闖關或自由對戰，下完一盤就會記在這裡。</div>')}
 
 // ───────── 匯出：棋譜、GIF 動畫、MP4 影片 ─────────
@@ -1797,7 +1851,7 @@ function tryUndo(){const T=PL&&PL.tr;if(!T||T.busy||!T.moves.length)return;let m
 function tryScore(t,c,hist){if(!NN.ready||PL.src.goal)return null;const o=3-c,e=nnEval(t,o,hist);let v=0;for(const x of e.own)v-=x;return{v,w:1-e.win}}
 function tapTry(i){const T=PL&&PL.tr;if(!T||T.busy||i<0)return;const c=T.c,t=move(T.s,i,c);if(typeof t==='string'){T.msg=WHY[t];sfx('no');return renderPL()}
   const before=T.s,first=!T.moves.length,sk=skillOf(before,t,i,c),src=PL.src;T.moves.push({c,i,before,after:t});T.hist=T.hist.concat([{c,i,before,after:t}]);T.s=t;T.last=i;T.ghosts=t.captured.slice();
-  T.stamp=sk?{sig:SIG_ME,k:sk.k,n:sk.n,at:sk.at,who:'你'}:null;if(sk)sigPlay(SIG_ME.s);else sfx(t.captured.length?'cap':'put');
+  T.stamp=sk?{sig:meSig(),k:sk.k,n:sk.n,at:sk.at,who:'你',p:skillPath(t,i,c,sk)}:null;if(sk)sigPlay(SIG_ME.s);else sfx(t.captured.length?'cap':'put');
   let m=t.captured.length?`吃掉 ${t.captured.length} 顆！`:'下好了。';
   if(first){const r=src.recs[T.k];if(r.i===i)m+='這就是原本的下法。';else{try{const a=tryScore(t,c,T.hist),b=tryScore(r.after,c,src.recs.slice(0,T.k+1));
       if(a&&b){const d=Math.round(a.v-b.v),dw=Math.round((a.w-b.w)*100);  // 點數和勝率都同意才說好或不好
@@ -1809,7 +1863,7 @@ function tapTry(i){const T=PL&&PL.tr;if(!T||T.busy||i<0)return;const c=T.c,t=mov
     const tt=j>=0?move(s,j,o):null;T.busy=false;
     if(!tt||typeof tt==='string'){T.msg=m+' 對方虛手。再下下看。';return renderPL()}
     T.moves.push({c:o,i:j,before:s,after:tt});T.hist=T.hist.concat([{c:o,i:j,before:s,after:tt}]);T.s=tt;T.last=j;T.ghosts=tt.captured.slice();
-    const sk2=skillOf(s,tt,j,o);if(sk2){T.stamp={sig:SIG_W,k:sk2.k,n:sk2.n,at:sk2.at,who:'對方'};sigPlay(SIG_W.s)}else sfx(tt.captured.length?'cap':'put2');
+    const sk2=skillOf(s,tt,j,o);if(sk2){T.stamp={sig:SIG_W,k:sk2.k,n:sk2.n,at:sk2.at,who:'對方',p:skillPath(tt,j,o,sk2)};sigPlay(SIG_W.s)}else sfx(tt.captured.length?'cap':'put2');
     T.msg=m+` 對方回在這裡${tt.captured.length?`，吃掉你 ${tt.captured.length} 顆`:''}。${inAtari(tt,c)?'小心，你有棋子被叫吃了！':'再下下看。'}`;renderPL()},450)}
 
 // ───────── 路由與事件 ─────────
@@ -1827,6 +1881,7 @@ function route(){stopPL();stopTimed();PL=null;GT++;const h=location.hash.replace
   else if(h==='sgf'){show();renderSgf();tab='home'}
   else if(h==='mist'){show();openMist();tab='home'}
   else if(h==='timed'){show();renderTimed();tab='home'}
+  else if(h==='skill'){show();SKV=null;renderSkill();tab='home'}
   else if(h==='handout'||h==='handout-wrong'){show();if(h==='handout-wrong')HO.src='wrong';if(HO.src==='wrong'&&!Object.keys(store.W||{}).length)HO.src='all';HO.pages=null;renderHandout();tab='home'}
   else if(h==='play'){show();renderSetup()}
   else if(h==='install'){show();renderInstall();tab='home'}
@@ -1856,6 +1911,13 @@ $('app').addEventListener('click',ev=>{const svg=ev.target.closest('svg.board');
   else if(a==='pl-speak'){PL.speak=!PL.speak;if(!PL.speak){try{speechSynthesis.cancel()}catch(e){}}renderPL();sayPL()}
   else if(a==='mk-coord'||a==='mk-num'){const k=a==='mk-coord'?'coord':'mvn';store[k]=!store[k];save();if(PL&&VIEW==='pl')renderPL();else if(G&&VIEW==='game')renderGame()}
   else if(a==='mist-again'){openMist()}
+  else if(a.slice(0,3)==='sk-'){const M=store.me||(store.me={}),nm=$('meN');if(nm&&nm.value.trim())M.n=nm.value.trim().slice(0,8);
+    if(a==='sk-name'){const k=(MENAME.indexOf(M.n||SIG_ME.m)+1)%MENAME.length;M.n=MENAME[k];SKV=null}
+    else if(a==='sk-col'){M.c=+b.dataset.k;SKV=null}else if(a==='sk-fr'){M.f=b.dataset.k;SKV=null}
+    else if(a==='sk-voice'){store.nv=store.nv?0:1}
+    else if(a==='sk-see'){SKV=+b.dataset.k;const g=SIG[SKV];sigPlay(g.s);sayMove(`${g.m}！`)}
+    else if(a==='sk-test'){SKV=null;const g=meSig();sigPlay(g.s);sayMove(`${g.m}！雙叫吃！`)}
+    save();renderSkill()}
   else if(a==='bk-again'){openDeck('practice',deck.tier)}
   else if(a==='tm-go'){if(location.hash!=='#timed')history.replaceState(null,'','#timed');openTimed(+b.dataset.s)}
   else if(a==='tm-menu'){stopTimed();renderTimed()}
@@ -1870,7 +1932,7 @@ $('app').addEventListener('click',ev=>{const svg=ev.target.closest('svg.board');
 $('app').addEventListener('change',ev=>{if(ev.target.id==='sgfFile'){const f=ev.target.files&&ev.target.files[0];if(!f)return;if(f.size>500000){SG.msg='檔案太大，棋譜檔通常不到 100 KB。';return renderSgf()}f.arrayBuffer().then(b=>sgfOpen(sgfDecode(b),true),()=>{SG.msg='讀不到這個檔案。';renderSgf()});return}if(ev.target.id==='hoSrc'||ev.target.id==='hoFlip'){if(ev.target.id==='hoSrc')HO.src=ev.target.value;else HO.flip=ev.target.checked;hoBuild();return renderHandout()}const k=ev.target.dataset.set;if(!k)return;const v=+ev.target.value;
   if(k==='f-goal')F.goal=v;else if(k==='f-hc')F.hcAuto=!!v;else F.n=v;renderSetup()});
 // 記住目前是哪一種畫面，棋盤點擊才知道要交給誰
-for(const[fn,v]of[['renderInstall','install'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderSgf','sgf'],['renderMistEmpty','records'],['renderTimed','records'],['renderBank','records'],['renderHandout','handout'],['renderExport','export']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
+for(const[fn,v]of[['renderInstall','install'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderSgf','sgf'],['renderMistEmpty','records'],['renderTimed','records'],['renderBank','records'],['renderSkill','records'],['renderHandout','handout'],['renderExport','export']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
 // 全螢幕：按下就切到放大版面（收起角色對話與設定，棋盤吃滿畫面），並試著請瀏覽器進入真正的全螢幕
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 let BIG=false;
@@ -1893,7 +1955,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.17.0',APP_DATE='2026-12-20';
+const APP_VER='1.18.0',APP_DATE='2026-12-20';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -2071,6 +2133,36 @@ body{background:var(--bg)}
 .bkn{display:flex;gap:14px;align-items:center;margin:14px 0 0;font-size:15px;color:var(--soft)}.bkn .btn{flex:none}
 @media (min-height:640px) and (min-width:700px){.bk{padding:20px 24px}.bkh b{font-size:clamp(26px,4.4vh,40px)}.bkh small{font-size:17px}.bkt{font-size:clamp(16px,2.4vh,21px)}.bkp{font-size:17px}.bkp .qbar{height:16px;max-width:none}.bkd,.bkr{font-size:17px}}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.bks{grid-template-columns:1fr;gap:8px;margin-top:8px}.bk{padding:8px 12px;gap:4px}.bkh b{font-size:21px}.bkt{font-size:14px}.bkn{flex-direction:column;align-items:stretch;gap:6px;font-size:13px}}
+/* 必殺技印章 v1.18：放射線＋代表色＋頭像；文字放在外框右側 */
+.sk-stamp .st-t{inset:31% 18% 31% 36%;color:#1d1d24}
+.sk-stamp b{color:var(--skc,#1d1d24);font-size:clamp(16px,6.2cqw,48px)}
+.sk-stamp small{font-size:clamp(10px,2.6cqw,18px)}.sk-stamp span{font-size:clamp(9px,2.05cqw,15px);white-space:nowrap}
+.sk-stamp.still{position:relative;left:auto;top:auto;bottom:auto;transform:rotate(-3deg);width:100%;max-width:520px;margin:0 auto}
+/* 必殺技頁 */
+#app:has(.skg){display:flex;flex-direction:column;height:100%;min-height:0}
+.skg{flex:1;min-height:0;display:grid;grid-template-columns:1.15fr 1fr;gap:22px;margin-top:8px}
+.skm,.skc{display:flex;flex-direction:column;gap:10px;min-height:0}
+.skpv{flex:1 1 0;display:flex;justify-content:center;align-items:center;min-height:90px;container-type:size}.skpv .sk-stamp.still{width:min(100%,calc(100cqh * 1.7))}
+.skrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.skrow .xl{font-weight:700}
+#meN{flex:1;min-width:8em;font:inherit;font-size:18px;padding:8px 10px;border:2px solid var(--ink);border-radius:4px;background:var(--card);min-height:44px}
+.skcol{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.skcol .btn{min-height:44px;padding:4px 4px;font-size:15px;gap:4px;justify-content:center;white-space:nowrap}.skcol i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);flex:none}
+.skcol .btn.on{outline:3px solid var(--ink);outline-offset:2px;background:var(--card);color:var(--ink);font-weight:900}
+.skfr{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.skfr button,.skfr .lock{min-height:44px;border:2px solid var(--ink);border-radius:4px;background:var(--card);padding:3px;display:grid;place-items:center}
+.skfr svg{width:100%;height:34px}.skfr button.on{outline:3px solid var(--ink);outline-offset:2px;border-width:3px}
+.skfr .lock{border-style:dashed;font-size:12px;color:var(--soft);text-align:center;line-height:1.2}
+.skn{display:flex;gap:10px;align-items:center;margin:0;font-size:15px;color:var(--soft)}.skn .btn{flex:none}
+.skl{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}.skl li{display:grid;grid-template-columns:5em 1fr auto;gap:10px;align-items:baseline;padding:7px 2px;border-bottom:2px solid var(--ink)}
+.skl b{font:900 20px var(--display)}.skl span{font-size:15px;color:var(--soft)}.skl em{font-style:normal;font-weight:700;white-space:nowrap}.skl li.no em{color:var(--soft);font-weight:400}
+.sks{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.sks button,.sks span{aspect-ratio:1;border:2px solid var(--ink);border-radius:4px;background:var(--card);display:grid;place-items:center;padding:2px;min-height:36px}
+.sks svg{width:100%;height:100%}.sks span{border-style:dashed;color:var(--soft);font:900 18px var(--display)}.sks button.on{outline:3px solid var(--ink);outline-offset:1px}
+.skt{font:700 17px var(--display);white-space:nowrap}
+.rbt{display:flex;gap:8px}
+@media (min-aspect-ratio:5/4) and (max-height:820px){.skl span{display:none}.skl li{grid-template-columns:1fr auto;padding:3px 2px}.skc .skn{font-size:13px}.skl b{font-size:18px}.sks{gap:4px}.sks button,.sks span{min-height:0}.skc{gap:6px}}
+@media (max-aspect-ratio:5/4){.skg{gap:14px}.skfr{grid-template-columns:repeat(5,1fr)}.skcol{grid-template-columns:repeat(4,1fr)}}
+@media (max-aspect-ratio:5/4) and (max-width:600px){.skg{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:10px}}
+@media (max-aspect-ratio:5/4) and (max-width:600px){.skrow .xl{display:none}#meN{font-size:16px}.skcol{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.skcol .btn{font-size:13px;padding:2px 4px;min-height:40px}
+  .skfr{gap:4px}.skfr svg{height:22px}.skfr .lock{font-size:10px}.skn{font-size:12px}.skc .skl{display:none}.skc>.qh:first-child{display:none}.sks{grid-template-columns:repeat(11,1fr);gap:2px}.sks button,.sks span{min-height:0;border-width:1.5px}.skfr{grid-template-columns:repeat(7,1fr)}
+  .rbt .btn{padding:4px 8px;font-size:14px}}
 #prt{display:none}
 @media print{@page{size:A4;margin:0}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#prt){display:none!important}
   #prt{display:block!important}#prt svg{display:block;width:210mm;height:297mm;break-after:page;page-break-after:always}#prt svg:last-child{break-after:auto;page-break-after:auto}}
