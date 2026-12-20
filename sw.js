@@ -1,5 +1,6 @@
 // 圍棋小教室的離線快取。
 // 改了 kata.js、圖示或這支檔案的快取規則時，把 V 的數字加一，舊快取會自動清掉。
+// 只是「不快取某種檔案」（例如 .apk）不用改 V，因為舊快取裡本來就沒有它。
 // index.html 每次都先上網拿新的（3 秒內沒回應或離線才用快取），所以只改 index.html 不用動 V。
 const V = 'weiqi-v1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
@@ -51,6 +52,7 @@ self.addEventListener('fetch', e => {
   const sameOrigin = url.origin === self.location.origin;
   const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (!sameOrigin && !isFont) return;
+  if (/\.apk$/.test(url.pathname)) return; // 安卓安裝檔每次都上網拿最新的，不放快取
   if (req.mode === 'navigate' || (sameOrigin && /\/(index\.html)?$/.test(url.pathname))) {
     e.respondWith(networkFirst(req));
   } else {

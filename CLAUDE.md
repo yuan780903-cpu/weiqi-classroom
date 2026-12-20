@@ -104,6 +104,14 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 在 Claude artifact 裡不能安裝，會顯示連到 GitHub 網址（`APP_URL`）的連結。
 - 安裝程式要放在第一次 `route()` 之前（否則直接打開 #install 會因為 INST 還沒宣告而空白）；`matchMedia` 要包 try（jsdom 測試沒有）。
 
+## 安卓 App（APK，2026-12）
+
+- 原生殼專案在 `~/Downloads/weiqi-app`（Capacitor 6，**不在這個 repo**），先讀那裡的 README.md。
+- App 打開的是線上網址，所以改網站照常 git push 就好，App 自動同步；只有改 App 名稱／圖示／版本號才要雙擊 `建置Android.command` 重做，產出會放到這個 repo 的 `weiqi-classroom.apk`，再 push。
+- 安裝頁安卓分頁有「下載 APK 安裝檔」（`APK_URL`）。App 的瀏覽器字串含 `WeiqiApp`，`isApp()` 判斷後當作已安裝。
+- sw.js 不快取 `.apk`（否則永遠拿到舊安裝檔）。
+- 簽章金鑰在 `~/Downloads/weiqi-app/signing/`，絕對不要放進這個公開 repo。
+
 ## 版面原則：棋盤最大
 
 - 任何模式（對戰、闖關、講解、試下、影片、題目）的棋盤都要撐滿視窗、放到最大。說明文字可以縮小、收合或隱藏，讓位給棋盤。新增畫面或改版面時，先在 930×1240（Boox）、375×812（手機）、1280×800（電腦）量棋盤尺寸，而且頁面不能捲動。

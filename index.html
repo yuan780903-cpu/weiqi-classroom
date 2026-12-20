@@ -180,6 +180,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .sk-stamp{position:absolute;left:50%;top:6%;transform:translateX(-50%) rotate(-4deg);width:min(78%,440px);aspect-ratio:400/180;pointer-events:none;z-index:3;container-type:inline-size;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
 .keys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}.keys span{font:900 16px var(--display);color:var(--pine)}.keys .btn{min-height:40px;padding:4px 12px;font-size:16px;box-shadow:none}
 .itabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 10px}.itabs .btn{flex-direction:column;justify-content:center;min-height:62px;padding:6px 8px;font-size:19px;line-height:1.2}.itabs small{font-size:14px;font-weight:500}
+.ih{font-size:21px;margin:18px 0 2px;padding-top:14px;border-top:2px dashed var(--line,#999)}
 .ibody{border:2.5px solid var(--ink);border-radius:16px;background:var(--card);padding:16px 20px}
 .ibig{width:100%;justify-content:center;font-size:26px;min-height:72px}
 .isteps{margin:8px 0;padding-left:1.6em;font-size:22px;line-height:1.6}.isteps li{margin:6px 0}
@@ -1521,11 +1522,12 @@ $('slots').addEventListener('click',ev=>{const b=ev.target.closest('[data-p]');i
 $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.value)){i.value='';i.blur()}else{i.focus();i.placeholder='請輸入還沒用過的新名字'}});
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
-const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/';
+const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
 addEventListener('appinstalled',()=>{DEFER=null;INST.msg='安裝好了！到主畫面（或應用程式）找「圍棋小教室」的圖示。';if(VIEW==='install')renderInstall();homeInst()});
-const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const isApp=()=>/WeiqiApp/.test(navigator.userAgent);
+const isStandalone=()=>{if(isApp())return true;try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 function devOf(){const u=navigator.userAgent;if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return'ios';if(/Android/.test(u))return'android';if(/Macintosh/.test(u))return'mac';if(/Windows/.test(u))return'win';return'android'}
 const isSafari=()=>/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|CriOS|Edg|FxiOS|Firefox/.test(navigator.userAgent);
 function homeInst(){const g=$('goInst');if(g)g.hidden=isStandalone()}
@@ -1540,7 +1542,7 @@ function renderInstall(){const dev=devOf();if(!INST.tab)INST.tab=dev;const t=INS
   const steps=a=>`<ol class="isteps">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
   const big=`<button class="btn pri ibig" data-act="inst-go">📲 立即安裝</button><p class="inote">按下去以後，再按一次「安裝」就好了。</p>`;
   let body='';
-  if(t==='android')body=(can?big+'<p class="inote">沒有跳出視窗的話，照下面的步驟做：</p>':'')+steps(['用 <b>Chrome</b> 打開這個網頁。',`點右上角的 ${IC.dots}。`,'選「<b>安裝應用程式</b>」（有的手機寫「加到主畫面」）。','再按「<b>安裝</b>」，主畫面就會出現圍棋小教室。'])+'<p class="inote">Boox 閱讀器：內建瀏覽器找不到這個選項時，先到 Google Play 安裝 Chrome，再照上面做。</p>';
+  if(t==='android')body=(can?big+'<p class="inote">沒有跳出視窗的話，照下面的步驟做：</p>':'')+steps(['用 <b>Chrome</b> 打開這個網頁。',`點右上角的 ${IC.dots}。`,'選「<b>安裝應用程式</b>」（有的手機寫「加到主畫面」）。','再按「<b>安裝</b>」，主畫面就會出現圍棋小教室。'])+`<h3 class="ih">或是下載安裝檔（APK）</h3><p class="inote">Boox 閱讀器、沒有 Chrome 的手機用這個。</p><a class="btn ibig" href="${APK_URL}" download>⬇ 下載 APK 安裝檔</a>`+steps(['下載好以後，點通知列或「下載」資料夾裡的 <b>weiqi-classroom.apk</b>。','第一次會問「允許安裝不明來源的應用程式」，按「<b>設定</b>」→ 打開允許 → 返回。','按「<b>安裝</b>」，完成後按「開啟」。'])+'<p class="inote">App 打開的是同一個網站，網站更新時 App 也會跟著更新，不用重新下載。</p>';
   if(t==='ios')body=steps(['用 <b>Safari</b> 打開這個網頁。',`點下面（iPad 在上面）的分享按鈕 ${IC.share}。`,`往下滑，點「<b>加入主畫面</b>」${IC.plus}。`,'右上角點「<b>新增</b>」，主畫面就會出現圍棋小教室。'])+'<p class="inote">蘋果不讓網頁自己安裝，所以要照這四步做。</p>';
   if(t==='mac')body=(can?big:'')+steps([`<b>Chrome 或 Edge</b>：點網址列最右邊的安裝圖示 ${IC.inst}，再按「安裝」。`,'<b>Safari</b>：點最上面選單的「檔案」→「<b>加入 Dock</b>」。','裝好以後，在 Dock 或「應用程式」資料夾就找得到。']);
   if(t==='win')body=(can?big:'')+steps([`<b>Chrome 或 Edge</b>：點網址列最右邊的安裝圖示 ${IC.inst}，再按「安裝」。`,'Edge 也可以點右上角「⋯」→「應用程式」→「將此網站安裝為應用程式」。','裝好以後，在桌面或開始選單就找得到。']);
