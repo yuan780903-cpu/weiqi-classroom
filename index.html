@@ -212,6 +212,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 <details class="note">
   <summary>給爸媽的說明<small class="ver" id="ver"></small></summary>
   <p class="hoin"><a class="btn" href="#handout">印練習講義</a>從題庫或錯題本挑題，排成 A4 題目頁和解答頁，可以列印或下載成圖片。</p>
+  <p class="hoin"><a class="btn" href="#sgf">匯入棋譜</a>把老師或比賽的棋譜（SGF）貼進來，用講解畫面一手一手看。</p>
   <ul>
     <li>闖關共一百關、二十位守關者，每位五關。前十關是「吃子棋」（先吃到指定顆數的人獲勝，兒童入門最常用），第十一關起是數地盤的圍地棋，第五十一關起由神經網路角色守關。</li>
     <li>圍地棋對 AI 輸了，下一盤會自動多讓你一子，贏了就少讓一子；可以在選角畫面關掉。</li>
@@ -1439,14 +1440,16 @@ function stopPL(){if(PL&&PL.timer){clearInterval(PL.timer);PL.timer=0}try{speech
 function openVideo(k){const v=VIDEOS[k];let s=parse(v.board);const fr=[{s,cap:v.intro}];let cap=v.intro;
   for(const[c,x,y,t]of v.steps){const r=move(s,x+y*s.n,c);if(typeof r==='string')break;s=r;cap=t||cap;fr.push({s,cap,ghosts:r.captured})}
   PL={kind:'video',k:`影片教學 ${k+1}`,title:v.t,frames:fr,fi:0,timer:0,speak:false,a:'cat'};renderPL()}
-function openReview(src,back){src=src||srcOfGame();qtEv('rv',1);PL={kind:'review',k:'講解',title:src.title,src,back:back||null,frames:commentary(src.recs,src.ai?'你':'黑棋',src.pw),fi:0,timer:0,speak:false,a:'cat'};renderPL()}
+function openReview(src,back){src=src||srcOfGame();qtEv('rv',1);PL={kind:'review',k:'講解',title:src.title,src,back:back||null,frames:commentary(src.recs,src.ai?'你':'黑棋',src.ai?src.pw:'白棋'),fi:0,timer:0,speak:false,a:'cat'};
+  if(src.notes)PL.frames.forEach((f,k)=>{const c=(src.notes[k]||'').replace(/\s+/g,' ').trim();if(c)f.cap+=` 棋譜註解：${c.length>160?c.slice(0,160)+'…':c}`});
+  if(src.stop&&PL.frames.length){const w=`（${src.stop}，後面讀不到，只看到第 ${src.recs.length} 手。）`;PL.frames[0].cap+=' '+w;if(PL.frames.length>1)PL.frames[PL.frames.length-1].cap+=' '+w}renderPL()}
 function sayPL(){if(!PL.speak)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(PL.frames[PL.fi].cap);u.lang='zh-TW';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 function stepPL(d){const n=PL.frames.length;PL.fi=Math.max(0,Math.min(n-1,PL.fi+d));if(PL.fi===n-1&&PL.timer){clearInterval(PL.timer);PL.timer=0}renderPL();sayPL()}
 function playPL(){if(PL.timer){clearInterval(PL.timer);PL.timer=0}else{if(PL.fi===PL.frames.length-1)PL.fi=0;PL.timer=setInterval(()=>stepPL(1),PL.kind==='video'?3400:2600);sayPL()}renderPL()}
 function plForm(){const f=PL.frames[PL.fi];if(!PL.form||!f||!PL.src||PL.src.goal)return null;PL.fc=PL.fc||{};
   if(!PL.fc[PL.fi]){const rs=PL.src.recs,nx=rs[PL.fi]?rs[PL.fi].c:rs.length?3-rs[rs.length-1].c:B;PL.fc[PL.fi]=judge(f.s,nx,rs.slice(0,PL.fi))}return PL.fc[PL.fi]}
 function renderPL(){const T=PL.tr;if(T)return renderTry();const f=PL.frames[PL.fi],n=PL.frames.length,endA=PL.fi===n-1,rv=PL.kind==='review',fm=rv?plForm():null;
-  const back=rv?`<button data-act="pl-back">← ${PL.back?'紀錄':'回棋局'}</button>`:'';
+  const back=rv?`<button data-act="pl-back">← ${PL.src&&PL.src.imp?'匯入':PL.back?'紀錄':'回棋局'}</button>`:'';
   const keys=rv&&PL.keys&&PL.keys.length?`<div class="keys" role="group" aria-label="關鍵手"><span>關鍵手</span>${PL.keys.map(k=>`<button class="btn${PL.fi===k?' on':''}" data-act="pl-go" data-k="${k}">△ 第 ${k} 手</button>`).join('')}</div>`:'';
   $('app').innerHTML=bar(PL.k,esc(PL.title),`${PL.fi+1}／${n}`,back)+sayBox(PL.a,PL.note||(f?f.cap:'這盤棋還沒有下任何一手。'))+
   `<div class="bw">${f?boardSVG(f.s,{...markOpt(rv&&PL.src?PL.src.recs.slice(0,PL.fi):null,f.s),last:true,ghosts:f.ghosts,hint:f.hint,tri:f.tri,own:fm&&fm.own}):''}</div>${fm?formHTML(fm,PL.src.ai?PL.src.pw:'')+`<p class="fnote">${PL.fi?`下完第 ${PL.fi} 手`:'開局'}：${leadWords(fm,f.s.n,PL.src.ai?PL.src.pw:'',PL.fi)}</p>`:''}${keys}
@@ -1593,6 +1596,39 @@ function srcOfLog(e){let s=initBoard(e.n,e.hc||0);const init=s,recs=[];
 function sgfOf(x){const n=x.n,p=i=>AZ[i%n]+AZ[(i/n)|0],nm=t=>String(t).replace(/[\]\\]/g,'');let s=`(;GM[1]FF[4]CA[UTF-8]SZ[${n}]KM[0]PB[${nm(x.pb)}]PW[${nm(x.pw)}]`;const ab=[];
   x.init.g.forEach((v,i)=>{if(v===B)ab.push(p(i))});if(ab.length)s+=`HA[${ab.length}]AB`+ab.map(q=>`[${q}]`).join('');if(x.result)s+=`RE[${x.result}]`;if(x.log&&x.log.note)s+=`C[${String(x.log.note).replace(/([\]\\])/g,'\\$1')}]`;
   for(const r of x.recs)s+=`;${r.c===B?'B':'W'}[${r.i<0?'':p(r.i)}]`;return s+')'}
+// ───────── 匯入 SGF 打譜：只讀主線（每個分支取第一條），AB/AW/AE 擺子、B/W 落子、C 註解 ─────────
+function sgfParse(t){let i=t.indexOf('(');if(i<0)throw new Error('找不到棋譜開頭「(;」');const ws=()=>{while(i<t.length&&/\s/.test(t[i]))i++};
+  const val=()=>{let v='';i++;while(i<t.length&&t[i]!==']'){if(t[i]==='\\'){i++;if(t[i]==='\n'||t[i]==='\r'){i++;continue}}v+=t[i++]}i++;return v};
+  const node=()=>{const p={};i++;ws();while(i<t.length&&/[A-Za-z]/.test(t[i])){let id='';while(i<t.length&&/[A-Za-z]/.test(t[i]))id+=t[i++];id=id.replace(/[a-z]/g,'');ws();const vs=[];while(t[i]==='['){vs.push(val());ws()}(p[id]=p[id]||[]).push(...vs)}return p};
+  const tree=d=>{if(d>500)throw new Error('分支太深');i++;ws();const ns=[];while(t[i]===';'){ns.push(node());ws()}let first=null;while(t[i]==='('){const sub=tree(d+1);if(!first)first=sub;ws()}i++;return first?ns.concat(first):ns};
+  return tree(0)}
+function sgfSrc(text){const N=sgfParse(text);if(!N.length)throw new Error('棋譜是空的');const R=N[0],g1=k=>R[k]&&R[k][0]!==undefined?R[k][0].trim():'';
+  if(g1('GM')&&g1('GM')!=='1')throw new Error('這不是圍棋棋譜（GM 不是 1）');
+  const n=parseInt(g1('SZ')||'19',10);if(!(n>=5&&n<=19))throw new Error(`棋盤 ${g1('SZ')} 路不支援，只能看 5 到 19 路`);
+  const pt=v=>{if(!v||v.length<2)return -1;const x=v.charCodeAt(0)-97,y=v.charCodeAt(1)-97;return x>=0&&y>=0&&x<n&&y<n?x+y*n:-2};
+  const pts=vs=>{const r=[];for(const v of vs||[]){const m=/^([a-s]{2}):([a-s]{2})$/.exec(v);if(m){const a=pt(m[1]),b=pt(m[2]);if(a<0||b<0)continue;for(let y=Math.min(a/n|0,b/n|0);y<=Math.max(a/n|0,b/n|0);y++)for(let x=Math.min(a%n,b%n);x<=Math.max(a%n,b%n);x++)r.push(x+y*n)}else{const q=pt(v);if(q>=0)r.push(q)}}return r};
+  const setup=(s,p)=>{if(!p.AB&&!p.AW&&!p.AE)return s;const g=s.g.slice();for(const i of pts(p.AE))g[i]=E;for(const i of pts(p.AB))g[i]=B;for(const i of pts(p.AW))g[i]=W;return Object.assign({},s,{g,ko:-1})};
+  let s=setup(empty(n),R);const init=s,recs=[],notes=[(R.C||[]).join(' ')];let stop='';
+  for(let k=0;k<N.length;k++){const p=N[k];if(k)s=setup(s,p);const c=p.B?B:p.W?W:0;if(!c){if(k&&p.C)notes[recs.length]=((notes[recs.length]||'')+' '+p.C.join(' ')).trim();continue}
+    const v=(p.B||p.W)[0]||'',i=v===''||(v==='tt'&&n<=19)?-1:pt(v);if(i===-2){stop=`第 ${recs.length+1} 手的位置超出棋盤`;break}
+    const t=i<0?s:move(s,i,c);if(typeof t==='string'){stop=`第 ${recs.length+1} 手不合這裡的規則（${WHY[t]||t}）`;break}
+    recs.push({c,i,before:s,after:t});s=t;if(p.C)notes[recs.length]=p.C.join(' ')}
+  const pb=g1('PB')||'黑棋',pw=g1('PW')||'白棋',gn=g1('GN')||g1('EV');
+  return{n,init,recs,ai:false,goal:0,pb,pw,result:g1('RE'),title:gn||(g1('PB')||g1('PW')?`${pb} 對 ${pw}`:'匯入的棋譜'),log:null,imp:true,notes,stop,dt:g1('DT'),km:g1('KM')}}
+let SG={msg:'',text:''};
+function sgfOpen(text,keep){let src;try{src=sgfSrc(text)}catch(e){SG.msg='讀不懂這份棋譜：'+e.message;SG.text=text;return renderSgf()}
+  if(!src.recs.length){SG.msg=src.stop?src.stop+'。':'這份棋譜沒有任何一手棋。';SG.text=text;return renderSgf()}
+  if(keep){const L=store.sgf||(store.sgf=[]),k=L.findIndex(e=>e.s===text);if(k>=0)L.splice(k,1);L.unshift({t:Date.now(),title:src.title,n:src.n,m:src.recs.length,s:text.length>60000?text.slice(0,60000):text});L.length=Math.min(L.length,8);save()}
+  SG.text='';SG.msg='';openReview(src,()=>renderSgf())}
+function sgfDecode(buf){const u=new Uint8Array(buf);try{return new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(e){}
+  const head=new TextDecoder('latin1').decode(u.slice(0,400)),ca=/CA\[([^\]]+)\]/i.exec(head),tries=[ca&&ca[1].trim().toLowerCase(),'big5','gb18030'].filter(Boolean);
+  for(const enc of tries){try{return new TextDecoder(enc,{fatal:true}).decode(u)}catch(e){}}return new TextDecoder('big5').decode(u)}
+function renderSgf(){const L=store.sgf||[],fmt=t=>{const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()}`};
+  $('app').innerHTML=bar('匯入棋譜','打譜：一手一手看')+`<div class="sgi"><div class="sgl">
+  <label class="xl" for="sgfIn">把棋譜（SGF）貼在這裡</label><textarea id="sgfIn" spellcheck="false" placeholder="(;GM[1]SZ[19]PB[…]PW[…];B[pd];W[dp]…)">${esc(SG.text)}</textarea>
+  <div class="hon"><button class="btn pri" data-act="sg-go">開始打譜</button><label class="btn sgf-file">選棋譜檔<input type="file" id="sgfFile" accept=".sgf,.txt,application/x-go-sgf,text/plain"></label></div>
+  <p class="hom${SG.msg?' sgerr':''}" role="status">${esc(SG.msg||'只讀主線，分支會略過。棋譜裡的註解會出現在講解文字裡。')}</p></div>
+  <div class="sgr"><h3 class="qh">最近看過<small>${L.length?`最多留 8 盤`:'還沒有'}</small></h3>${L.length?`<ol class="recs">${L.map((e,k)=>`<li><button type="button" data-act="sg-old" data-k="${k}"><span class="k">${fmt(e.t)}</span><span><b>${esc(e.title)}</b><small>${e.n} 路・${e.m} 手</small></span><span class="res">看</span></button></li>`).join('')}</ol>`:'<div class="fb empty">匯入過的棋譜會留在這裡，下次點一下就能再看。</div>'}</div></div>`;SG.msg=''}
 // ───────── 形勢判斷：誰領先、領先多少、哪裡是誰的地（棋子上有方塊＝可能是死子）─────────
 function judge(s,toMove,recs){return NN.ready&&s.n<=19?nnScore(nnEval(s,toMove,recs||[]),s,toMove):estimate(s,toMove,s.n>13?80:160)}
 function leadWords(e,n,me,mv){const d=Math.abs(e.b-e.w),r=d/(n*n),who=e.b>e.w?(me?'你':'黑棋'):(me?me:'白棋');
@@ -1608,7 +1644,7 @@ function countGame(){if(G.busy||G.goal)return;if(G.own){G.own=null;G.form=null;G
 function renderRecords(){const L=(store.log||[]).slice().reverse(),ai=L.filter(e=>e.o>=0),won=ai.filter(e=>e.w===B).length,D=store.daily||{};
   const row=(e,k)=>{const d=new Date(e.t),ts=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,who=e.o>=0?'對 '+OPP[e.o].n:'兩人對下',res=e.o>=0?(e.w===B?'贏':e.w===W?'輸':'平手'):(e.w===B?'黑勝':e.w===W?'白勝':'平手');
     return`<li><button type="button" data-act="rec" data-k="${L.length-1-k}"><span class="k">${ts}</span><span><b>${e.lv?`第 ${e.lv} 關`:'自由對戰'}・${esc(who)}</b><small>${e.n} 路${e.g?`吃子棋（先吃 ${e.g} 顆）`:'圍地棋'}${e.hc?`・讓 ${e.hc} 子`:''}・${(e.m.length/3)|0} 手${e.note?'・有心得':''}</small></span><span class="res${e.o>=0&&e.w===B?' w':''}">${res}</span></button></li>`};
-  $('app').innerHTML=bar('紀錄',esc(SAVE.cur))+`<p class="score"><span>對戰 ${L.length} 盤</span><span>對 AI ${won} 勝 ${ai.length-won} 負${ai.length?`（勝率 ${Math.round(won/ai.length*100)}%）`:''}</span><span>闖關 ${store.lv||0}／100</span><span>今日三題連續 ${D.d===today()||D.d===today(1)?D.streak||0:0} 天</span><span>題目等級 ${Math.round(store.pl||1)}</span><span>徽章 ${(store.bdg||[]).length} 枚</span></p>`+
+  $('app').innerHTML=bar('紀錄',esc(SAVE.cur),'<a class="btn" href="#sgf">匯入棋譜</a>')+`<p class="score"><span>對戰 ${L.length} 盤</span><span>對 AI ${won} 勝 ${ai.length-won} 負${ai.length?`（勝率 ${Math.round(won/ai.length*100)}%）`:''}</span><span>闖關 ${store.lv||0}／100</span><span>今日三題連續 ${D.d===today()||D.d===today(1)?D.streak||0:0} 天</span><span>題目等級 ${Math.round(store.pl||1)}</span><span>徽章 ${(store.bdg||[]).length} 枚</span></p>`+
   (L.length?`<ol class="recs">${L.map(row).join('')}</ol>`:'<div class="fb empty" role="status">還沒有對戰紀錄。去闖關或自由對戰，下完一盤就會記在這裡。</div>')}
 
 // ───────── 匯出：棋譜、GIF 動畫、MP4 影片 ─────────
@@ -1725,6 +1761,7 @@ function route(){stopPL();PL=null;GT++;const h=location.hash.replace('#','')||'h
   else if(h==='records'){show();renderRecords();tab='home'}
   else if(h==='wrong'){show();openWrong(false);tab='home'}
   else if(h==='week'){show();renderQuest();tab='home'}
+  else if(h==='sgf'){show();renderSgf();tab='home'}
   else if(h==='handout'||h==='handout-wrong'){show();if(h==='handout-wrong')HO.src='wrong';if(HO.src==='wrong'&&!Object.keys(store.W||{}).length)HO.src='all';HO.pages=null;renderHandout();tab='home'}
   else if(h==='play'){show();renderSetup()}
   else if(h==='install'){show();renderInstall();tab='home'}
@@ -1753,15 +1790,17 @@ $('app').addEventListener('click',ev=>{const svg=ev.target.closest('svg.board');
   else if(a==='pl-prev')stepPL(-1);else if(a==='pl-next')stepPL(1);else if(a==='pl-play')playPL();
   else if(a==='pl-speak'){PL.speak=!PL.speak;if(!PL.speak){try{speechSynthesis.cancel()}catch(e){}}renderPL();sayPL()}
   else if(a==='mk-coord'||a==='mk-num'){const k=a==='mk-coord'?'coord':'mvn';store[k]=!store[k];save();if(PL&&VIEW==='pl')renderPL();else if(G&&VIEW==='game')renderGame()}
+  else if(a==='sg-go'){const t=($('sgfIn')||{}).value||'';if(t.trim())sgfOpen(t,true);else{SG.msg='先貼上棋譜，或按「選棋譜檔」。';renderSgf()}}
+  else if(a==='sg-old'){const e=(store.sgf||[])[+b.dataset.k];if(e)sgfOpen(e.s,false)}
   else if(a==='ho-n'){HO.n=+b.dataset.n;hoBuild();renderHandout()}
   else if(a==='ho-new'){HO.seed=(Math.random()*4294967295)>>>0;hoBuild();renderHandout()}
   else if(a==='ho-print')hoPrint();else if(a==='ho-png')hoPng(+b.dataset.k);
   else if(a==='pl-form'){PL.form=!PL.form;if(PL.form)qtEv('form',1);renderPL()}
   else if(a==='pl-back'){const bk=PL&&PL.back;stopPL();PL=null;if(bk)bk();else renderGame()}});
-$('app').addEventListener('change',ev=>{if(ev.target.id==='hoSrc'||ev.target.id==='hoFlip'){if(ev.target.id==='hoSrc')HO.src=ev.target.value;else HO.flip=ev.target.checked;hoBuild();return renderHandout()}const k=ev.target.dataset.set;if(!k)return;const v=+ev.target.value;
+$('app').addEventListener('change',ev=>{if(ev.target.id==='sgfFile'){const f=ev.target.files&&ev.target.files[0];if(!f)return;if(f.size>500000){SG.msg='檔案太大，棋譜檔通常不到 100 KB。';return renderSgf()}f.arrayBuffer().then(b=>sgfOpen(sgfDecode(b),true),()=>{SG.msg='讀不到這個檔案。';renderSgf()});return}if(ev.target.id==='hoSrc'||ev.target.id==='hoFlip'){if(ev.target.id==='hoSrc')HO.src=ev.target.value;else HO.flip=ev.target.checked;hoBuild();return renderHandout()}const k=ev.target.dataset.set;if(!k)return;const v=+ev.target.value;
   if(k==='f-goal')F.goal=v;else if(k==='f-hc')F.hcAuto=!!v;else F.n=v;renderSetup()});
 // 記住目前是哪一種畫面，棋盤點擊才知道要交給誰
-for(const[fn,v]of[['renderInstall','install'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderHandout','handout'],['renderExport','export']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
+for(const[fn,v]of[['renderInstall','install'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderSgf','sgf'],['renderHandout','handout'],['renderExport','export']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
 // 全螢幕：按下就切到放大版面（收起角色對話與設定，棋盤吃滿畫面），並試著請瀏覽器進入真正的全螢幕
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 let BIG=false;
@@ -1784,7 +1823,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.13.0',APP_DATE='2026-12-20';
+const APP_VER='1.14.0',APP_DATE='2026-12-20';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -1935,6 +1974,14 @@ body{background:var(--bg)}
 .hoin{display:flex;gap:12px;align-items:center;margin:8px 0;font-size:17px}.hoin .btn{flex:none}
 @media (max-aspect-ratio:5/4){.ho{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:12px}.hoc{gap:8px}.hoc .xl{display:none}}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.hoc select{font-size:16px}.hof{font-size:14px}.hom{font-size:13px}.hoc .btn{min-height:44px;font-size:15px;padding:4px 8px}.hov{gap:8px}.hov figcaption{font-size:13px}}
+/* 匯入棋譜：左邊貼上，右邊最近看過 */
+#app[data-view=sgf]{display:flex;flex-direction:column;min-height:0;height:100%}
+.sgi{flex:1;min-height:0;display:grid;grid-template-columns:1fr minmax(280px,380px);gap:22px;margin-top:10px}
+.sgl{display:flex;flex-direction:column;gap:10px;min-height:0}.sgl textarea{flex:1;min-height:120px;font:15px/1.45 ui-monospace,Menlo,monospace;padding:10px;border:2px solid var(--ink);border-radius:4px;background:#fff;resize:none}
+.sgf-file{position:relative;overflow:hidden;cursor:pointer}.sgf-file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.sgr{display:flex;flex-direction:column;min-height:0}.sgr .recs b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sgr .recs button>span:nth-child(2){min-width:0}.sgr .recs{overflow:hidden;margin:0}.sgerr{color:var(--kaki)!important;font-weight:700}
+@media (max-aspect-ratio:5/4){.sgi{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:12px}.sgr .recs{flex:none;min-height:0}.sgr .recs li:nth-child(n+5){display:none}}
+@media (max-aspect-ratio:5/4) and (max-width:600px){.sgl textarea{font-size:13px;min-height:90px}.sgr .recs li:nth-child(n+3){display:none}}
 #prt{display:none}
 @media print{@page{size:A4;margin:0}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#prt){display:none!important}
   #prt{display:block!important}#prt svg{display:block;width:210mm;height:297mm;break-after:page;page-break-after:always}#prt svg:last-child{break-after:auto;page-break-after:auto}}

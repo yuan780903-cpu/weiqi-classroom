@@ -172,3 +172,11 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 解答一律用 `solutions(task,s)` 算（點題、吃子、征子、殺棋都適用），選擇題用 `opts[ans]`；不要手寫答案。
 - 列印：`#prt` 放在 body 最後，`@media print` 只印它；在講義頁時 `#prt` 隨時存在（用瀏覽器選單列印也對），離開講義頁 `route()` 會移除。
 - 題目不夠時開「翻轉方向」會用 `SYMS` 補，每題最多 5 種方向，不會重複同一方向。
+
+## 匯入 SGF 打譜（#sgf，v1.14.0）
+
+- `sgfParse(text)` 回傳主線節點陣列（每個分支只走第一條；屬性名去掉小寫字母，相容舊格式）。`sgfSrc(text)` 轉成講解用的 src：`{n,init,recs,pb,pw,result,title,imp:true,notes,stop}`。
+- 支援：SZ 5–19、AB/AW/AE（含 `aa:cc` 壓縮）、B/W 落子、空值或 `tt` 虛手、C 註解（`notes[k]` 對應講解第 k 格，在 `openReview` 併進文字）。
+- 落子用 `move()` 檢查，不合規則（打劫、已有子、自殺）就停在前一手，`stop` 說明原因，講解第一格與最後一格會寫出來。
+- 檔案編碼 `sgfDecode()`：先試 UTF-8，再試 CA 屬性、Big5、GB18030。
+- 最近看過存在 `store.sgf`（最多 8 筆，原文超過 60000 字會截斷）。
