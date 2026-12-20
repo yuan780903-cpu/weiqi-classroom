@@ -211,6 +211,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 <ul class="cast" id="cast" aria-label="教室裡的朋友"></ul>
 <details class="note">
   <summary>給爸媽的說明<small class="ver" id="ver"></small></summary>
+  <p class="hoin"><a class="btn" href="#handout">印練習講義</a>從題庫或錯題本挑題，排成 A4 題目頁和解答頁，可以列印或下載成圖片。</p>
   <ul>
     <li>闖關共一百關、二十位守關者，每位五關。前十關是「吃子棋」（先吃到指定顆數的人獲勝，兒童入門最常用），第十一關起是數地盤的圍地棋，第五十一關起由神經網路角色守關。</li>
     <li>圍地棋對 AI 輸了，下一盤會自動多讓你一子，贏了就少讓一子；可以在選角畫面關掉。</li>
@@ -1486,7 +1487,7 @@ function renderWrongBook(){const W=store.W||{},all=Object.keys(W),due=wkDue();
   const next=all.map(k=>W[k].d).sort()[0];
   const fmt=d=>{const m=d.split('-');return `${+m[1]} 月 ${+m[2]} 日`};
   $('app').innerHTML=bar('錯題本',all.length?`本子裡有 ${all.length} 題`:'還沒有錯題')+`<section class="fin"><div class="stamp">${all.length?'複習':'空白'}</div>`+
-  (all.length?`<h2>今天沒有要複習的題目</h2><p>下一次複習是 ${fmt(next)}。也可以現在先練。</p><div class="cta"><button class="btn pri" data-act="wk-all">現在先練</button><a class="btn" href="#home">回首頁</a></div>`
+  (all.length?`<h2>今天沒有要複習的題目</h2><p>下一次複習是 ${fmt(next)}。也可以現在先練，或印成講義。</p><div class="cta"><button class="btn pri" data-act="wk-all">現在先練</button><a class="btn" href="#handout-wrong">印成講義</a><a class="btn" href="#home">回首頁</a></div>`
   :`<h2>錯題本是空的</h2><p>做技巧題、今日三題、程度挑戰時，答錯或按了提示的題目會收進這裡。隔天再考，連續答對兩次就拿掉。</p><div class="cta"><a class="btn pri" href="#practice">去做技巧題</a><a class="btn" href="#home">回首頁</a></div>`)+`</section>`}
 // ───────── 每週任務與徽章 ─────────
 // store.qt = {w:'這週一的日期', t:[三個任務代號], c:{事件:次數}, ok:三個都完成}；store.bdg = [拿到徽章那週的週一, …]
@@ -1522,6 +1523,59 @@ function renderQuest(){const q=qtCur(),Bg=store.bdg||[],w=q.w,end=new Date(new D
   $('app').innerHTML=bar('本週任務',rng,`${nd}／3`)+`<section class="quest"><ol class="qrows">${rows}</ol>`+
   `<p class="qinfo">${q.ok?`這週的徽章拿到了！下週一會換三個新任務。`:`三個都完成，就能拿到徽章「${nx[0]}」（${nx[1]}）。${left?`這週還剩 ${left+1} 天。`:'今天是這週最後一天。'}`}</p>`+
   `<h3 class="qh">我的徽章<small>${Bg.length?`共 ${Bg.length} 枚`:'還沒有，從這週開始'}</small></h3><ul class="seals">${shown.map((x,i)=>sealHTML(off+i,x)).join('')}${q.ok?'':sealHTML(Bg.length,'',true)}</ul></section>`}
+// ───────── 講義出圖：A4 題目頁＋解答頁（白底黑線，列印與電子紙都清楚）─────────
+// 一頁 1240×1754（A4、150dpi）。畫面預覽、列印、下載 PNG 用同一份 SVG。
+let HO={src:'all',n:6,flip:true,seed:1,pages:null,msg:''};
+const HOF="'Noto Serif TC','Songti TC','PMingLiU',serif";
+function hoCands(){if(HO.src==='wrong')return Object.keys(store.W||{}).map(k=>k.split(':').map(Number)).filter(([pi])=>POOL[pi]);
+  return POOL.map((p,i)=>[i,0]).filter(([i])=>HO.src==='all'||POOL[i].tag===HO.src)}
+function hoPick(){let r=HO.seed>>>0||1;const rnd=()=>(r=(r*1103515245+12345)>>>0)/4294967296;const c=hoCands().slice();
+  for(let i=c.length-1;i>0;i--){const j=rnd()*(i+1)|0;[c[i],c[j]]=[c[j],c[i]]}
+  const out=[],lim=Math.min(HO.n,HO.flip?c.length*SYMS.length:c.length),o0=rnd()*SYMS.length|0;for(let k=0;k<lim;k++){const[pi,sy]=c[k%c.length];out.push(tfPuzzle(POOL[pi],HO.flip?SYMS[((k/c.length|0)+o0+pi)%SYMS.length]:sy))}return out}
+function hoWrap(t,w,max){const L=[];let line='',lw=0;for(const ch of t){const cw=/[\x00-\xff]/.test(ch)?.55:1;if(lw+cw>w&&!'，。！？、；：」』）…'.includes(ch)){L.push(line);line='';lw=0}line+=ch;lw+=cw}if(line)L.push(line);
+  if(L.length>max){L.length=max;L[max-1]=L[max-1].slice(0,-1)+'…'}return L}
+function hoBoard(pz,x,y,size,ans){const s=parse(pz.board),n=s.n,c=size/(n+.1),m=(size-(n-1)*c)/2,P=i=>[x+m+(i%n)*c,y+m+((i/n)|0)*c];
+  let h=`<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="#fff"/>`;
+  for(let k=0;k<n;k++){const a=m+k*c,w=k===0||k===n-1?3.2:1.6;h+=`<path d="M${x+m} ${y+a}H${x+size-m}M${x+a} ${y+m}V${y+size-m}" stroke="#000" stroke-width="${w}"/>`}
+  for(const i of stars(n)){const[px,py]=P(i);h+=`<circle cx="${px}" cy="${py}" r="${c*.09}" fill="#000"/>`}
+  const st=(i,col,lab)=>{const[px,py]=P(i);h+=`<circle cx="${px}" cy="${py}" r="${c*.45}" fill="${col===B?'#000':'#fff'}" stroke="#000" stroke-width="2.4"/>`;
+    if(lab)h+=`<text x="${px}" y="${py}" font-size="${c*.5}" font-weight="900" fill="${col===B?'#fff':'#000'}" text-anchor="middle" dominant-baseline="central" font-family="${HOF}">${lab}</text>`};
+  for(let i=0;i<s.g.length;i++)if(s.g[i])st(i,s.g[i]);
+  for(const q of pz.mark||[]){const[px,py]=P(ix(s,q)),r=c*.24,col=s.g[ix(s,q)]===B?'#fff':'#000';h+=`<path d="M${px} ${py-r}L${px+r*.87} ${py+r*.5}H${px-r*.87}Z" fill="none" stroke="${col}" stroke-width="3"/>`}
+  if(ans&&ans.length){const col=pz.task.color||B;if(ans.length===1)st(ans[0],col,'1');else for(const i of ans){const[px,py]=P(i),r=c*.2;h+=`<rect x="${px-r}" y="${py-r}" width="${2*r}" height="${2*r}" fill="#000"/>`}}
+  return h}
+function hoAns(pz){const t=pz.task;if(t.type==='choice'){const a=t.opts[t.ans];return{txt:'答案：'+a,ok:(pz.ok||'').replace(new RegExp('^'+a+'[。！，]?'),'')}}const s=parse(pz.board);let a=[];try{a=solutions(t,s)}catch(e){}
+  return{pts:a,txt:a.length>1?'答案：黑色方塊的點都對。':a.length?'答案：下在寫 1 的地方。':'',ok:pz.ok||''}}
+function hoPage(list,ans){const W=1240,H=1754,M=64,cols=HO.n>6?3:2,rows=Math.ceil(HO.n/cols),top=ans?180:236,gw=(W-2*M)/cols,gh=(H-top-M)/rows,big=cols===2;
+  const fs=big?26:21,lh=fs*1.35,src=HO.src==='all'?'技巧題':HO.src==='wrong'?'錯題本':HO.src,dt=today().split('-');
+  let h=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="hopg"><rect width="${W}" height="${H}" fill="#fff"/><g font-family="${HOF}" fill="#000">`;
+  h+=`<text x="${M}" y="${M+50}" font-size="58" font-weight="900">${ans?'解答':'圍棋練習講義'}</text><text x="${W-M}" y="${M+50}" font-size="24" text-anchor="end">圍棋小教室・${esc(src)}・${list.length} 題・${+dt[1]}/${+dt[2]}</text>`;
+  h+=`<path d="M${M} ${M+76}H${W-M}M${M} ${M+83}H${W-M}" stroke="#000" stroke-width="2.5"/>`;
+  if(!ans)h+=`<text x="${M}" y="${M+140}" font-size="28">姓名＿＿＿＿＿＿＿　日期＿＿＿＿＿　答對＿＿＿／${list.length}　　題目都是黑棋先下</text>`;
+  const Q=list.map(pz=>{const A=ans?hoAns(pz):null,tw=(gw-2*(big?22:14))/fs-1;return{A,q:ans?[A.txt].concat(A.ok?hoWrap(A.ok,tw,2):[]):(pz.task.type==='choice'?hoWrap(pz.say,tw,big?2:3).concat(['　'+pz.task.opts.map(o=>'□ '+o).join('　　')]):hoWrap(pz.say,tw,big?3:4))}});
+  list.forEach((pz,k)=>{const cx=M+(k%cols)*gw,cy=top+((k/cols)|0)*gh,pad=big?22:14,{A,q}=Q[k],r0=k-k%cols,nl=Math.max(...Q.slice(r0,r0+cols).map(o=>o.q.length));
+    let ty=cy+fs+6;h+=`<text x="${cx+pad}" y="${ty}" font-size="${fs+6}" font-weight="900">${k+1}.</text><text x="${cx+pad+(fs+6)*(k>=9?1.9:1.4)}" y="${ty}" font-size="${fs-2}">【${esc(pz.tag)}】</text>`;
+    for(const L of q){ty+=lh;h+=`<text x="${cx+pad}" y="${ty}" font-size="${fs}"${ans&&L===q[0]?' font-weight="900"':''}>${esc(L)}</text>`}
+    const by=cy+fs+6+lh*nl+16,sz=Math.min(gw-2*pad,cy+gh-by-pad);h+=hoBoard(pz,cx+(gw-sz)/2,by,sz,A&&A.pts);
+    if(k%cols)h+=`<path d="M${cx} ${cy+10}V${cy+gh-10}" stroke="#000" stroke-width="1" stroke-dasharray="6 8"/>`;
+    if((k/cols|0)&&k%cols===0)h+=`<path d="M${M} ${cy}H${W-M}" stroke="#000" stroke-width="1" stroke-dasharray="6 8"/>`});
+  return h+`</g></svg>`}
+function hoBuild(){const L=hoPick();HO.pages=L.length?[hoPage(L,false),hoPage(L,true)]:null}
+function renderHandout(){if(!HO.pages)hoBuild();const tags=[...new Set(POOL.map(p=>p.tag))],nw=Object.keys(store.W||{}).length,cand=hoCands().length;
+  const opt=(v,l)=>`<option value="${v}"${HO.src===v?' selected':''}>${l}</option>`;
+  $('app').innerHTML=bar('講義出圖','印成紙本練習')+`<div class="ho"><div class="hoc">
+  <label class="xl" for="hoSrc">題目</label><select id="hoSrc">${opt('all',`全部技巧題（${POOL.length}）`)}${nw?opt('wrong',`錯題本（${nw}）`):''}${tags.map(t=>opt(t,`${t}（${POOL.filter(p=>p.tag===t).length}）`)).join('')}</select>
+  <span class="xl">一頁幾題</span><div class="hon">${[6,12].map(n=>`<button class="btn${HO.n===n?' on':''}" data-act="ho-n" data-n="${n}" aria-pressed="${HO.n===n}">${n} 題</button>`).join('')}<button class="btn" data-act="ho-new">換一批</button></div>
+  <label class="hof"><input type="checkbox" id="hoFlip"${HO.flip?' checked':''}> 翻轉方向（同一題變新樣子，題目不夠時補滿）</label>
+  <button class="btn pri" data-act="ho-print"${HO.pages?'':' disabled'}>列印／存成 PDF</button>
+  <div class="hon"><button class="btn" data-act="ho-png" data-k="0"${HO.pages?'':' disabled'}>下載題目圖</button><button class="btn" data-act="ho-png" data-k="1"${HO.pages?'':' disabled'}>下載解答圖</button></div>
+  <p class="hom" role="status">${esc(HO.msg||(cand<HO.n?(HO.flip?`這一類只有 ${cand} 題，用翻轉方向補到 ${Math.min(HO.n,cand*SYMS.length)} 題。`:`這一類只有 ${cand} 題。`):'列印時紙張選 A4，邊界選「無」。'))}</p></div>
+  <div class="hov">${HO.pages?HO.pages.map((p,i)=>`<figure><div class="hopv">${p}</div><figcaption>${i?'解答頁':'題目頁'}</figcaption></figure>`).join(''):'<div class="fb empty">這一類沒有題目。</div>'}</div></div>`;HO.msg='';hoPrt()}
+function hoPrt(){let d=$('prt');if(!HO.pages){if(d)d.remove();return}if(!d){d=document.createElement('div');d.id='prt';document.body.appendChild(d)}d.innerHTML=HO.pages.join('')}
+function hoPrint(){if(!HO.pages)return;hoPrt();window.print()}
+function hoPng(k){const svg=HO.pages&&HO.pages[k];if(!svg)return;const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=1240;cv.height=1754;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1240,1754);g.drawImage(img,0,0);
+  cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`圍棋講義_${k?'解答':'題目'}_${today()}.png`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);HO.msg=`已下載${k?'解答':'題目'}圖。`;renderHandout()},'image/png')};
+  img.onerror=()=>{HO.msg='這台裝置不支援直接下載圖片，請改用「列印／存成 PDF」。';renderHandout()};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 function openWrong(all){const steps=wkDeck(all);if(!steps.length)return renderWrongBook();deck={kind:'review',steps,si:0,fin:false};loadStep()}
 
 // ───────── 讓子、對局紀錄、棋譜 ─────────
@@ -1661,7 +1715,7 @@ function tapTry(i){const T=PL&&PL.tr;if(!T||T.busy||i<0)return;const c=T.c,t=mov
     T.msg=m+` 對方回在這裡${tt.captured.length?`，吃掉你 ${tt.captured.length} 顆`:''}。${inAtari(tt,c)?'小心，你有棋子被叫吃了！':'再下下看。'}`;renderPL()},450)}
 
 // ───────── 路由與事件 ─────────
-function route(){stopPL();PL=null;GT++;const h=location.hash.replace('#','')||'home',m=/^(lesson|video|level)-(\d+)$/.exec(h),home=$('v-home'),app=$('v-app'),k=m?+m[2]:0;
+function route(){stopPL();PL=null;GT++;const h=location.hash.replace('#','')||'home',pr=$('prt');if(pr&&!h.startsWith('handout'))pr.remove();const m=/^(lesson|video|level)-(\d+)$/.exec(h),home=$('v-home'),app=$('v-app'),k=m?+m[2]:0;
   const show=()=>{home.hidden=true;app.hidden=false};let tab=m?m[1]+'s':h;
   if(m&&m[1]==='lesson'&&LESSONS[k-1]){show();openDeck('lesson',k-1)}
   else if(m&&m[1]==='video'&&VIDEOS[k-1]){show();openVideo(k-1)}
@@ -1671,6 +1725,7 @@ function route(){stopPL();PL=null;GT++;const h=location.hash.replace('#','')||'h
   else if(h==='records'){show();renderRecords();tab='home'}
   else if(h==='wrong'){show();openWrong(false);tab='home'}
   else if(h==='week'){show();renderQuest();tab='home'}
+  else if(h==='handout'||h==='handout-wrong'){show();if(h==='handout-wrong')HO.src='wrong';if(HO.src==='wrong'&&!Object.keys(store.W||{}).length)HO.src='all';HO.pages=null;renderHandout();tab='home'}
   else if(h==='play'){show();renderSetup()}
   else if(h==='install'){show();renderInstall();tab='home'}
   else{if(!['lessons','videos','levels'].includes(h))tab='home';app.hidden=true;home.hidden=false;
@@ -1698,12 +1753,15 @@ $('app').addEventListener('click',ev=>{const svg=ev.target.closest('svg.board');
   else if(a==='pl-prev')stepPL(-1);else if(a==='pl-next')stepPL(1);else if(a==='pl-play')playPL();
   else if(a==='pl-speak'){PL.speak=!PL.speak;if(!PL.speak){try{speechSynthesis.cancel()}catch(e){}}renderPL();sayPL()}
   else if(a==='mk-coord'||a==='mk-num'){const k=a==='mk-coord'?'coord':'mvn';store[k]=!store[k];save();if(PL&&VIEW==='pl')renderPL();else if(G&&VIEW==='game')renderGame()}
+  else if(a==='ho-n'){HO.n=+b.dataset.n;hoBuild();renderHandout()}
+  else if(a==='ho-new'){HO.seed=(Math.random()*4294967295)>>>0;hoBuild();renderHandout()}
+  else if(a==='ho-print')hoPrint();else if(a==='ho-png')hoPng(+b.dataset.k);
   else if(a==='pl-form'){PL.form=!PL.form;if(PL.form)qtEv('form',1);renderPL()}
   else if(a==='pl-back'){const bk=PL&&PL.back;stopPL();PL=null;if(bk)bk();else renderGame()}});
-$('app').addEventListener('change',ev=>{const k=ev.target.dataset.set;if(!k)return;const v=+ev.target.value;
+$('app').addEventListener('change',ev=>{if(ev.target.id==='hoSrc'||ev.target.id==='hoFlip'){if(ev.target.id==='hoSrc')HO.src=ev.target.value;else HO.flip=ev.target.checked;hoBuild();return renderHandout()}const k=ev.target.dataset.set;if(!k)return;const v=+ev.target.value;
   if(k==='f-goal')F.goal=v;else if(k==='f-hc')F.hcAuto=!!v;else F.n=v;renderSetup()});
 // 記住目前是哪一種畫面，棋盤點擊才知道要交給誰
-for(const[fn,v]of[['renderInstall','install'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderExport','export']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
+for(const[fn,v]of[['renderInstall','install'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderHandout','handout'],['renderExport','export']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
 // 全螢幕：按下就切到放大版面（收起角色對話與設定，棋盤吃滿畫面），並試著請瀏覽器進入真正的全螢幕
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 let BIG=false;
@@ -1726,7 +1784,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.12.0',APP_DATE='2026-12-20';
+const APP_VER='1.13.0',APP_DATE='2026-12-20';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -1863,6 +1921,23 @@ body{background:var(--bg)}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.qrows li{grid-template-columns:30px 1fr auto;gap:8px;padding:7px 2px}.qn{font-size:20px}.qx b{font-size:17px}.qx small{font-size:13px}
   .qc{flex-direction:column;gap:4px}.qc b{font-size:16px}.qc .btn{min-height:44px;padding:4px 10px;font-size:15px}.qc .stamp{width:44px;height:44px;font-size:14px}
   .qinfo{font-size:15px}.qh{font-size:18px;margin:10px 0 4px}.seals{grid-template-columns:repeat(6,1fr);gap:4px}.seal b{width:46px;height:46px;font-size:26px}.seal small{font-size:12px}}
+/* 講義出圖：左邊設定、右邊兩頁預覽（依高度縮放）；列印時只印 #prt */
+#v-app:has(.ho){max-width:1500px}
+#app[data-view=handout]{display:flex;flex-direction:column;min-height:0;height:100%}
+.ho{flex:1;min-height:0;display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:22px;margin-top:10px}
+.hoc{display:flex;flex-direction:column;gap:10px;min-width:0}.hoc select{font:inherit;font-size:18px;padding:8px;border:2px solid var(--ink);border-radius:4px;background:var(--card);min-height:44px}
+.hon{display:flex;gap:8px}.hon .btn{flex:1;white-space:nowrap;padding-left:8px;padding-right:8px}.hof{display:flex;gap:8px;align-items:flex-start;font-size:16px;line-height:1.4}.hof input{width:22px;height:22px;flex:none;margin-top:1px}
+.hom{margin:0;font-size:16px;color:var(--soft)}
+.hov{display:flex;gap:16px;min-height:0;justify-content:center;align-items:flex-start;container-type:size}
+.hov figure{margin:0;display:flex;flex-direction:column;align-items:center;min-width:0}
+.hopv{height:min(calc(100cqh - 30px),calc((50cqw - 12px)*1.4145));aspect-ratio:1240/1754;border:2px solid var(--ink);background:#fff}.hopv svg{display:block;width:100%;height:100%}
+.hov figcaption{font-size:16px;margin-top:4px}
+.hoin{display:flex;gap:12px;align-items:center;margin:8px 0;font-size:17px}.hoin .btn{flex:none}
+@media (max-aspect-ratio:5/4){.ho{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:12px}.hoc{gap:8px}.hoc .xl{display:none}}
+@media (max-aspect-ratio:5/4) and (max-width:600px){.hoc select{font-size:16px}.hof{font-size:14px}.hom{font-size:13px}.hoc .btn{min-height:44px;font-size:15px;padding:4px 8px}.hov{gap:8px}.hov figcaption{font-size:13px}}
+#prt{display:none}
+@media print{@page{size:A4;margin:0}html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#prt){display:none!important}
+  #prt{display:block!important}#prt svg{display:block;width:210mm;height:297mm;break-after:page;page-break-after:always}#prt svg:last-child{break-after:auto;page-break-after:auto}}
 /* 下方／左邊的模式列：音樂、音效、全螢幕不要黃色，和其他鈕一樣是紙色 */
 .tabs{border-top:3px solid var(--ink)}
 .tabs button{background:var(--bg);font-weight:700}

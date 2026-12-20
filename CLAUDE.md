@@ -164,3 +164,11 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 計數一律呼叫 `qtEv(事件, 安靜)`：回傳要接在訊息後面的字（題目答對、對局結束、形勢）；安靜模式存到 `QTM`，由完成畫面的 `qtFin()` 顯示（上完一課、今日三題）。
 - 事件接點：`win()`→pz（上課不算）、上課完成→ls、`dailyDone()`→daily、`gOver()`→game/win/lv、`openReview()`→rv、`countGame()`／`pl-form`→form、心得第一次寫→note（log 上記 `nq`）。新增事件要加在這些地方，不要另外掃紀錄。
 - 徽章字 `SEAL` 十二個圍棋字輪流；任務頁最多顯示最近 11 枚＋下一枚，橫向固定一排 12 格（不會長高）。
+
+## 講義出圖（#handout，v1.13.0）
+
+- 一頁是一張 1240×1754 的 SVG（A4、150dpi），`hoPage(題目陣列, 是否解答)` 產生；畫面預覽、列印、下載 PNG 都用同一份（`HO.pages`）。
+- 講義棋盤用 `hoBoard()` 自己畫（白底黑線，列印與電子紙清楚），不要改用 `boardSVG`（那個有木紋色、CSS 依賴）。
+- 解答一律用 `solutions(task,s)` 算（點題、吃子、征子、殺棋都適用），選擇題用 `opts[ans]`；不要手寫答案。
+- 列印：`#prt` 放在 body 最後，`@media print` 只印它；在講義頁時 `#prt` 隨時存在（用瀏覽器選單列印也對），離開講義頁 `route()` 會移除。
+- 題目不夠時開「翻轉方向」會用 `SYMS` 補，每題最多 5 種方向，不會重複同一方向。
