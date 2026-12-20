@@ -1095,14 +1095,18 @@ function loginAs(name){name=String(name||'').trim().slice(0,8);if(!name)return;
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function stars(n){if(n<7)return[(n*n-1)/2];const h=n>=13?3:2,a=[h,n-1-h],m=(n-1)/2,r=[];for(const y of a)for(const x of a)r.push(x+y*n);r.push(m+m*n);if(n>=15)for(const v of a)r.push(v+m*n,m+v*n);return r}
-function boardSVG(s,o={}){const n=s.n,c=100,m=64,S=(n-1)*c+2*m,P=i=>[m+(i%n)*c,m+((i/n)|0)*c],K='#4a3418';
-  let h=`<svg class="board" viewBox="0 0 ${S} ${S}" data-n="${n}" role="img" aria-label="${n} 路棋盤"><rect x="5" y="5" width="${S-10}" height="${S-10}" rx="4" fill="#f3cd82" stroke="${K}" stroke-width="7"/>`;
+function boardSVG(s,o={}){const n=s.n,c=100,m=o.coord?104:64,S=(n-1)*c+2*m,P=i=>[m+(i%n)*c,m+((i/n)|0)*c],K='#4a3418';
+  let h=`<svg class="board" viewBox="0 0 ${S} ${S}" data-n="${n}" data-m="${m}" role="img" aria-label="${n} 路棋盤"><rect x="5" y="5" width="${S-10}" height="${S-10}" rx="4" fill="#f3cd82" stroke="${K}" stroke-width="7"/>`;
   for(let k=0;k<n;k++){const p=m+k*c;h+=`<path d="M${m} ${p}H${S-m}M${p} ${m}V${S-m}" stroke="${K}" stroke-width="${k===0||k===n-1?6:3}" stroke-linecap="square"/>`}
   for(const i of stars(n)){const[x,y]=P(i);h+=`<circle cx="${x}" cy="${y}" r="10" fill="${K}"/>`}
+  if(o.coord){const ft=`font-size="34" font-weight="700" fill="${K}" text-anchor="middle" dominant-baseline="central" font-family="'Noto Serif TC',serif"`;
+    for(let k=0;k<n;k++){const p=m+k*c,col=COLS[k],row=n-k;h+=`<text x="${p}" y="34" ${ft}>${col}</text><text x="${p}" y="${S-32}" ${ft}>${col}</text><text x="34" y="${p}" ${ft}>${row}</text><text x="${S-34}" y="${p}" ${ft}>${row}</text>`}}
   for(const i of o.ghosts||[]){if(s.g[i])continue;const[x,y]=P(i);h+=`<circle cx="${x}" cy="${y}" r="42" fill="none" stroke="${K}" stroke-width="4" stroke-dasharray="7 9"/>`}
   s.g.forEach((v,i)=>{if(!v)return;const[x,y]=P(i);
-    h+=v===B?`<circle cx="${x}" cy="${y}" r="45" fill="#1d1d24"/><ellipse cx="${x-15}" cy="${y-17}" rx="13" ry="8" fill="#fff" opacity=".28" transform="rotate(-30 ${x-15} ${y-17})"/>`:`<circle cx="${x}" cy="${y}" r="43.500" fill="#fff" stroke="#3a2f2a" stroke-width="4"/>`;
-    if(i===s.last&&o.last)h+=`<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#e4572e" stroke-width="8"/>`});
+    h+=v===B?`<circle cx="${x}" cy="${y}" r="45" fill="#1d1d24"/>`+(o.nums&&o.nums[i]?'':`<ellipse cx="${x-15}" cy="${y-17}" rx="13" ry="8" fill="#fff" opacity=".28" transform="rotate(-30 ${x-15} ${y-17})"/>`):`<circle cx="${x}" cy="${y}" r="43.500" fill="#fff" stroke="#3a2f2a" stroke-width="4"/>`;
+    const num=o.nums&&o.nums[i];
+    if(num){h+=`<text x="${x}" y="${y+2}" text-anchor="middle" dominant-baseline="central" font-size="${num>99?34:42}" font-weight="900" fill="${v===B?'#fff':'#1d1d24'}" font-family="'Noto Serif TC',serif">${num}</text>`;if(i===s.last&&o.last)h+=`<rect x="${x-24}" y="${y+24}" width="48" height="7" fill="${v===B?'#fff':'#e4572e'}"/>`}
+    else if(i===s.last&&o.last)h+=`<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#e4572e" stroke-width="8"/>`});
   if(o.own)o.own.forEach((v,i)=>{if(!v||s.g[i]===v)return;const[x,y]=P(i);h+=`<rect x="${x-17}" y="${y-17}" width="34" height="34" rx="4" fill="${v===B?'#1d1d24':'#fff'}" stroke="#1d1d24" stroke-width="4"/>`});
   for(const i of o.libs||[]){const[x,y]=P(i);h+=`<circle cx="${x}" cy="${y}" r="35" fill="#fff" stroke="#1f6b52" stroke-width="6"/><text x="${x}" y="${y+16}" text-anchor="middle" font-size="44" font-weight="700" fill="#1f6b52" font-family="'LXGW WenKai TC','BiauKai',serif">氣</text>`}
   for(const i of o.hint||[]){const[x,y]=P(i);h+=`<circle cx="${x}" cy="${y}" r="40" fill="none" stroke="#e4572e" stroke-width="8" stroke-dasharray="13 10"/>`}
@@ -1110,11 +1114,15 @@ function boardSVG(s,o={}){const n=s.n,c=100,m=64,S=(n-1)*c+2*m,P=i=>[m+(i%n)*c,m
   for(const i of o.trap||[]){const[x,y]=P(i);h+=`<circle cx="${x}" cy="${y}" r="50" fill="none" stroke="#e4572e" stroke-width="9"/><circle cx="${x}" cy="${y}" r="50" fill="none" stroke="#1d1d24" stroke-width="2.5" stroke-dasharray="10 8"/>`}
   if(o.wrong>=0){const[x,y]=P(o.wrong);h+=`<path d="M${x-24} ${y-24}L${x+24} ${y+24}M${x+24} ${y-24}L${x-24} ${y+24}" stroke="#e4572e" stroke-width="11" stroke-linecap="round"/>`}
   return h+'</svg>'}
-function tapIndex(svg,ev){const n=+svg.dataset.n,S=(n-1)*100+128;let vx,vy;
+function tapIndex(svg,ev){const n=+svg.dataset.n,M=+svg.dataset.m||64,S=(n-1)*100+2*M;let vx,vy;
   try{const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse());vx=q.x;vy=q.y}
   catch(e){const r=svg.getBoundingClientRect();vx=(ev.clientX-r.left)/r.width*S;vy=(ev.clientY-r.top)/r.height*S}
-  const fx=(vx-64)/100,fy=(vy-64)/100,x=Math.round(fx),y=Math.round(fy);
+  const fx=(vx-M)/100,fy=(vy-M)/100,x=Math.round(fx),y=Math.round(fy);
   if(x<0||y<0||x>=n||y>=n||Math.abs(fx-x)>.49||Math.abs(fy-y)>.49)return-1;return x+y*n}
+const COLS='ABCDEFGHJKLMNOPQRST';
+function numsOf(recs,s){const m=[];recs.forEach((r,k)=>{if(r.i>=0)m[r.i]=k+1});return s.g.map((v,i)=>v&&m[i]?m[i]:0)}
+const markOpt=(recs,s)=>({coord:!!store.coord,nums:store.mvn&&recs?numsOf(recs,s):null});
+const markBtns=()=>`<button class="btn mk${store.coord?' on':''}" data-act="mk-coord" aria-pressed="${!!store.coord}">座標</button><button class="btn mk${store.mvn?' on':''}" data-act="mk-num" aria-pressed="${!!store.mvn}">手數</button>`;
 const backTo=()=>{const m=/^#(lesson|video|level)-/.exec(location.hash);return m?`<a href="#${m[1]}s">← 返回</a>`:'<a href="#home">← 首頁</a>'};
 const bar=(k,t,pg,back)=>`<header class="bar">${back||backTo()}<h2><span class="k">${k}</span>${t}</h2><span class="pg">${pg||''}</span></header>`;
 const sayBox=(a,t)=>`<div class="say">${ANI(a)}<p>${esc(t)}</p></div>`;
@@ -1419,8 +1427,8 @@ function renderGame(){const who=G.ai?['你（黑棋）',oppName()]:['黑棋','�
   const end=G.over?`<button class="btn" data-act="review">看講解</button><button class="btn" data-act="export">匯出</button>${G.level&&G.win===B&&G.level<100?`<a class="btn pri" href="#level-${G.level+1}">下一關</a>`:`<button class="btn pri" data-act="again">再一盤</button>`}`:`<button class="btn" data-act="again">重來</button>`;
   $('app').innerHTML=head+say+
   `<p class="score">${G.ai?`<span class="face">${ANI(OPP[G.opp].a)}</span>`:''}<span>● ${G.ai?'你':'黑'}吃 ${G.s.caps[B]}</span><span>○ ${G.ai?oppName():'白'}吃 ${G.s.caps[W]}</span>${G.goal?`<span>目標 ${G.goal} 顆</span>`:`<span>圍地棋${G.hc>=2?`・讓 ${G.hc} 子`:''}</span>`}</p>
-  <div class="bw">${boardSVG(G.s,{last:true,ghosts:G.ghosts,own:G.own,hint:tip&&tip.at>=0?[tip.at]:G.hintAt>=0&&!G.s.g[G.hintAt]&&myTurn?[G.hintAt]:[],tri:K?(K.at>=0?[K.at]:[]):tip&&tip.tri||[],wrong:K?K.x:-1,trap:G.stamp?G.stamp.at:[]})}${G.stamp?stampHTML(G.stamp,G.n):''}</div>${fb}
-  <div class="ctl">${K?`<div class="l">${K.at>=0?'<button class="btn pri" data-act="coach-undo">退回重下</button>':''}<button class="btn" data-act="coach-go">繼續下</button></div><div class="l"></div>`:''}<div class="l"${K?' hidden':''}><button class="btn" data-act="undo"${G.recs.some(r=>!G.ai||r.c===B)&&!G.busy?'':' disabled'}>悔棋</button>${G.goal?'':`<button class="btn" data-act="pass"${G.over||G.busy?' disabled':''}>虛手</button><button class="btn" data-act="count"${G.busy?' disabled':''}>算地</button>`}<button class="btn${F.teach?' on':''}" data-act="teach" aria-pressed="${F.teach}">教學${F.teach?'開':'關'}</button></div><div class="l"${K?' hidden':''}>${end}</div></div>`}
+  <div class="bw">${boardSVG(G.s,{...markOpt(G.recs,G.s),last:true,ghosts:G.ghosts,own:G.own,hint:tip&&tip.at>=0?[tip.at]:G.hintAt>=0&&!G.s.g[G.hintAt]&&myTurn?[G.hintAt]:[],tri:K?(K.at>=0?[K.at]:[]):tip&&tip.tri||[],wrong:K?K.x:-1,trap:G.stamp?G.stamp.at:[]})}${G.stamp?stampHTML(G.stamp,G.n):''}</div>${fb}
+  <div class="ctl">${K?`<div class="l">${K.at>=0?'<button class="btn pri" data-act="coach-undo">退回重下</button>':''}<button class="btn" data-act="coach-go">繼續下</button></div><div class="l"></div>`:''}<div class="l"${K?' hidden':''}><button class="btn" data-act="undo"${G.recs.some(r=>!G.ai||r.c===B)&&!G.busy?'':' disabled'}>悔棋</button>${G.goal?'':`<button class="btn" data-act="pass"${G.over||G.busy?' disabled':''}>虛手</button><button class="btn" data-act="count"${G.busy?' disabled':''}>算地</button>`}<button class="btn${F.teach?' on':''}" data-act="teach" aria-pressed="${F.teach}">教學${F.teach?'開':'關'}</button>${markBtns()}</div><div class="l"${K?' hidden':''}>${end}</div></div>`}
 
 // ───────── 播放器：影片教學與講解共用 ─────────
 let PL=null;
@@ -1436,12 +1444,12 @@ function renderPL(){const T=PL.tr;if(T)return renderTry();const f=PL.frames[PL.f
   const back=rv?`<button data-act="pl-back">← ${PL.back?'紀錄':'回棋局'}</button>`:'';
   const keys=rv&&PL.keys&&PL.keys.length?`<div class="keys" role="group" aria-label="關鍵手"><span>關鍵手</span>${PL.keys.map(k=>`<button class="btn${PL.fi===k?' on':''}" data-act="pl-go" data-k="${k}">△ 第 ${k} 手</button>`).join('')}</div>`:'';
   $('app').innerHTML=bar(PL.k,esc(PL.title),`${PL.fi+1}／${n}`,back)+sayBox(PL.a,PL.note||(f?f.cap:'這盤棋還沒有下任何一手。'))+
-  `<div class="bw">${f?boardSVG(f.s,{last:true,ghosts:f.ghosts,hint:f.hint,tri:f.tri}):''}</div>${keys}
-  <div class="ctl"><div class="l"><button class="btn" data-act="pl-prev"${PL.fi?'':' disabled'}>← 上一步</button><button class="btn pri" data-act="pl-play">${PL.timer?'暫停':endA?'重播':'播放'}</button><button class="btn" data-act="pl-next"${endA?' disabled':''}>下一步</button></div><div class="l">${rv&&PL.src&&PL.src.recs.length?`<button class="btn${f&&f.key?' pri':''}" data-act="try"${PL.busy?' disabled':''}>試下看看</button>`:''}${rv&&PL.src&&!PL.src.goal?`<button class="btn" data-act="deep"${PL.busy||PL.deep||!PL.src.recs.length?' disabled':''}>${PL.deep?'AI 已講解':'AI 深度講解'}</button>`:''}${rv?'<button class="btn" data-act="export">匯出</button>':''}<button class="btn${PL.speak?' on':''}" data-act="pl-speak" aria-pressed="${PL.speak}">朗讀${PL.speak?'開':'關'}</button></div></div>
+  `<div class="bw">${f?boardSVG(f.s,{...markOpt(rv&&PL.src?PL.src.recs.slice(0,PL.fi):null,f.s),last:true,ghosts:f.ghosts,hint:f.hint,tri:f.tri}):''}</div>${keys}
+  <div class="ctl"><div class="l"><button class="btn" data-act="pl-prev"${PL.fi?'':' disabled'}>← 上一步</button><button class="btn pri" data-act="pl-play">${PL.timer?'暫停':endA?'重播':'播放'}</button><button class="btn" data-act="pl-next"${endA?' disabled':''}>下一步</button></div><div class="l">${rv&&PL.src&&PL.src.recs.length?`<button class="btn${f&&f.key?' pri':''}" data-act="try"${PL.busy?' disabled':''}>試下看看</button>`:''}${rv&&PL.src&&!PL.src.goal?`<button class="btn" data-act="deep"${PL.busy||PL.deep||!PL.src.recs.length?' disabled':''}>${PL.deep?'AI 已講解':'AI 深度講解'}</button>`:''}${rv?'<button class="btn" data-act="export">匯出</button>':''}<button class="btn${PL.speak?' on':''}" data-act="pl-speak" aria-pressed="${PL.speak}">朗讀${PL.speak?'開':'關'}</button>${rv?markBtns():''}</div></div>
   ${PL.kind==='video'&&endA?`<div class="cta">${PL.title&&VIDEOS[+PL.k.slice(-1)]?`<a class="btn" href="#video-${+PL.k.slice(-1)+1}">看下一支</a>`:''}<a class="btn" href="#practice">去做題</a></div>`:''}`}
 function renderTry(){const T=PL.tr,s=T.s,first=!T.moves.length;
   $('app').innerHTML=bar('試下看看',`第 ${T.k+1} 手`,`試 ${Math.ceil(T.moves.length/2)} 手`,'<button data-act="try-end">← 回講解</button>')+sayBox('cat',T.msg)+
-  `<div class="bw">${boardSVG(s,{last:!first,ghosts:T.ghosts,tri:first?T.tri:[],trap:T.stamp?T.stamp.at:[]})}${T.stamp?stampHTML(T.stamp,s.n):''}</div>
+  `<div class="bw">${boardSVG(s,{coord:!!store.coord,last:!first,ghosts:T.ghosts,tri:first?T.tri:[],trap:T.stamp?T.stamp.at:[]})}${T.stamp?stampHTML(T.stamp,s.n):''}</div>
   <div class="fb" role="status"><span class="m">${T.busy?'…':'●'}</span><span>${T.busy?'對方正在想…':`換你（${T.c===B?'黑棋':'白棋'}）下。點棋盤。`}</span></div>
   <div class="ctl"><div class="l"><button class="btn" data-act="try-undo"${first||T.busy?' disabled':''}>退一步</button><button class="btn" data-act="try"${T.busy?' disabled':''}>重來</button></div><div class="l"><button class="btn pri" data-act="try-end">結束試下</button></div></div>`}
 
@@ -1485,13 +1493,13 @@ function hcPoints(n,k){const a=n>=13?3:2,b=n-1-a,m=(n-1)/2,P=(x,y)=>x+y*n,c=[P(b
 const hcMax=n=>n===9?5:9,hcKey=()=>F.opp+':'+F.n;
 function initBoard(n,hc){const s=empty(n);if(hc>=2)for(const i of hcPoints(n,hc))s.g[i]=B;return s}
 function movesStr(recs,n){return recs.map(r=>(r.c===B?'b':'w')+(r.i<0?'--':AZ[r.i%n]+AZ[(r.i/n)|0])).join('')}
-function logGame(win,text){const L=store.log||(store.log=[]);L.push({t:Date.now(),lv:G.level||0,o:G.ai?G.opp:-1,n:G.n,g:G.goal,w:win,r:text,hc:G.hc||0,m:movesStr(G.recs,G.n)});while(L.length>100)L.shift()}
-function srcOfGame(){return{n:G.n,init:G.init,recs:G.recs,ai:!!G.ai,goal:G.goal,pb:G.ai?SAVE.cur:'黑棋',pw:oppName(),result:G.win===B?'B+':G.win===W?'W+':G.over?'0':'',title:G.level?`第 ${G.level} 關`:'這一盤棋'}}
+function logGame(win,text){const L=store.log||(store.log=[]);G.logE={t:Date.now(),lv:G.level||0,o:G.ai?G.opp:-1,n:G.n,g:G.goal,w:win,r:text,hc:G.hc||0,m:movesStr(G.recs,G.n)};L.push(G.logE);while(L.length>100)L.shift()}
+function srcOfGame(){return{n:G.n,init:G.init,recs:G.recs,ai:!!G.ai,goal:G.goal,pb:G.ai?SAVE.cur:'黑棋',pw:oppName(),result:G.win===B?'B+':G.win===W?'W+':G.over?'0':'',title:G.level?`第 ${G.level} 關`:'這一盤棋',log:G.over&&G.logE||null}}
 function srcOfLog(e){let s=initBoard(e.n,e.hc||0);const init=s,recs=[];
   for(let k=0;k+2<e.m.length;k+=3){const c=e.m[k]==='b'?B:W,i=e.m[k+1]==='-'?-1:AZ.indexOf(e.m[k+1])+AZ.indexOf(e.m[k+2])*e.n,t=i<0?s:move(s,i,c);if(typeof t==='string')break;recs.push({c,i,before:s,after:t});s=t}
-  return{n:e.n,init,recs,ai:e.o>=0,goal:e.g,pb:e.o>=0?SAVE.cur:'黑棋',pw:e.o>=0?OPP[e.o].n:'白棋',result:e.w===B?'B+':e.w===W?'W+':'0',title:e.lv?`第 ${e.lv} 關`:'自由對戰'}}
+  return{n:e.n,init,recs,ai:e.o>=0,goal:e.g,pb:e.o>=0?SAVE.cur:'黑棋',pw:e.o>=0?OPP[e.o].n:'白棋',result:e.w===B?'B+':e.w===W?'W+':'0',title:e.lv?`第 ${e.lv} 關`:'自由對戰',log:e}}
 function sgfOf(x){const n=x.n,p=i=>AZ[i%n]+AZ[(i/n)|0],nm=t=>String(t).replace(/[\]\\]/g,'');let s=`(;GM[1]FF[4]CA[UTF-8]SZ[${n}]KM[0]PB[${nm(x.pb)}]PW[${nm(x.pw)}]`;const ab=[];
-  x.init.g.forEach((v,i)=>{if(v===B)ab.push(p(i))});if(ab.length)s+=`HA[${ab.length}]AB`+ab.map(q=>`[${q}]`).join('');if(x.result)s+=`RE[${x.result}]`;
+  x.init.g.forEach((v,i)=>{if(v===B)ab.push(p(i))});if(ab.length)s+=`HA[${ab.length}]AB`+ab.map(q=>`[${q}]`).join('');if(x.result)s+=`RE[${x.result}]`;if(x.log&&x.log.note)s+=`C[${String(x.log.note).replace(/([\]\\])/g,'\\$1')}]`;
   for(const r of x.recs)s+=`;${r.c===B?'B':'W'}[${r.i<0?'':p(r.i)}]`;return s+')'}
 function countGame(){if(G.busy||G.goal)return;const e=G.ai&&G.ai.nn&&NN.ready?nnScore(nnEval(G.s,G.turn,G.recs),G.s,G.turn):estimate(G.s,G.turn,G.n>13?80:160);G.own=e.own;
   G.msg=`算地（估計）：黑棋 ${e.b} 點、白棋 ${e.w} 點，${e.b>e.w?'黑棋領先 '+(e.b-e.w)+' 點':e.w>e.b?'白棋領先 '+(e.w-e.b)+' 點':'一樣多'}。方塊是各自的地盤。`;renderGame()}
@@ -1499,16 +1507,19 @@ function countGame(){if(G.busy||G.goal)return;const e=G.ai&&G.ai.nn&&NN.ready?nn
 // ───────── 紀錄 ─────────
 function renderRecords(){const L=(store.log||[]).slice().reverse(),ai=L.filter(e=>e.o>=0),won=ai.filter(e=>e.w===B).length,D=store.daily||{};
   const row=(e,k)=>{const d=new Date(e.t),ts=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,who=e.o>=0?'對 '+OPP[e.o].n:'兩人對下',res=e.o>=0?(e.w===B?'贏':e.w===W?'輸':'平手'):(e.w===B?'黑勝':e.w===W?'白勝':'平手');
-    return`<li><button type="button" data-act="rec" data-k="${L.length-1-k}"><span class="k">${ts}</span><span><b>${e.lv?`第 ${e.lv} 關`:'自由對戰'}・${esc(who)}</b><small>${e.n} 路${e.g?`吃子棋（先吃 ${e.g} 顆）`:'圍地棋'}${e.hc?`・讓 ${e.hc} 子`:''}・${(e.m.length/3)|0} 手</small></span><span class="res${e.o>=0&&e.w===B?' w':''}">${res}</span></button></li>`};
+    return`<li><button type="button" data-act="rec" data-k="${L.length-1-k}"><span class="k">${ts}</span><span><b>${e.lv?`第 ${e.lv} 關`:'自由對戰'}・${esc(who)}</b><small>${e.n} 路${e.g?`吃子棋（先吃 ${e.g} 顆）`:'圍地棋'}${e.hc?`・讓 ${e.hc} 子`:''}・${(e.m.length/3)|0} 手${e.note?'・有心得':''}</small></span><span class="res${e.o>=0&&e.w===B?' w':''}">${res}</span></button></li>`};
   $('app').innerHTML=bar('紀錄',esc(SAVE.cur))+`<p class="score"><span>對戰 ${L.length} 盤</span><span>對 AI ${won} 勝 ${ai.length-won} 負${ai.length?`（勝率 ${Math.round(won/ai.length*100)}%）`:''}</span><span>闖關 ${store.lv||0}／100</span><span>今日三題連續 ${D.d===today()||D.d===today(1)?D.streak||0:0} 天</span><span>題目等級 ${Math.round(store.pl||1)}</span></p>`+
   (L.length?`<ol class="recs">${L.map(row).join('')}</ol>`:'<div class="fb empty" role="status">還沒有對戰紀錄。去闖關或自由對戰，下完一盤就會記在這裡。</div>')}
 
 // ───────── 匯出：棋譜、GIF 動畫、MP4 影片 ─────────
 let XS=null,XMSG='',XBACK=null,XBUSY=false,DL=null;
+let NOTET=0;
+document.addEventListener('input',ev=>{if(ev.target.id!=='xnote'||!XS||!XS.log)return;XS.log.note=ev.target.value.trim();const g=$('sgf');if(g)g.value=sgfOf(XS);clearTimeout(NOTET);NOTET=setTimeout(save,600)});
 function openExport(src,back){XS=src;XBACK=back;XMSG='';XBUSY=false;renderExport();if(DL===null&&window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d||false},()=>{DL=false})}
 function mp4Type(){try{for(const t of['video/mp4;codecs=avc1.42E01E','video/mp4'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t}catch(e){}return''}
 function renderExport(){const mp=mp4Type();
   $('app').innerHTML=bar('匯出',esc(XS.title),`${XS.recs.length} 手`,'<button data-act="x-back">← 返回</button>')+
+  (XS.log?`<label class="xl" for="xnote">心得：哪一手不懂、想問老師什麼（會一起存進棋譜）</label><textarea id="xnote" rows="2" maxlength="300" placeholder="例如：第 12 手為什麼被吃？">${esc(XS.log.note||'')}</textarea>`:'')+
   `<label class="xl" for="sgf">棋譜（SGF 格式，可貼到其他圍棋 App）</label><textarea id="sgf" readonly rows="5">${esc(sgfOf(XS))}</textarea>
   <div class="opts"><button class="btn" data-act="x-copy"${XBUSY?' disabled':''}>複製棋譜</button><button class="btn" data-act="x-txt"${XBUSY?' disabled':''}>存成文字檔</button><button class="btn pri" data-act="x-gif"${XBUSY?' disabled':''}>做成 GIF 動畫</button><button class="btn pri" data-act="x-mp4"${XBUSY||!mp?' disabled':''}>錄成 MP4 影片</button></div>
   <div class="fb${XMSG?'':' empty'}" role="status">${esc(XMSG||(mp?'GIF 和 MP4 都能傳到 LINE。MP4 是邊播邊錄，要等一下。':'這個瀏覽器不能錄 MP4，請用 GIF 動畫，一樣能傳到 LINE。'))}</div>
@@ -1639,6 +1650,7 @@ $('app').addEventListener('click',ev=>{const svg=ev.target.closest('svg.board');
   else if(a==='review')openReview();
   else if(a==='pl-prev')stepPL(-1);else if(a==='pl-next')stepPL(1);else if(a==='pl-play')playPL();
   else if(a==='pl-speak'){PL.speak=!PL.speak;if(!PL.speak){try{speechSynthesis.cancel()}catch(e){}}renderPL();sayPL()}
+  else if(a==='mk-coord'||a==='mk-num'){const k=a==='mk-coord'?'coord':'mvn';store[k]=!store[k];save();if(PL&&VIEW==='pl')renderPL();else if(G&&VIEW==='game')renderGame()}
   else if(a==='pl-back'){const bk=PL&&PL.back;stopPL();PL=null;if(bk)bk();else renderGame()}});
 $('app').addEventListener('change',ev=>{const k=ev.target.dataset.set;if(!k)return;const v=+ev.target.value;
   if(k==='f-goal')F.goal=v;else if(k==='f-hc')F.hcAuto=!!v;else F.n=v;renderSetup()});
@@ -1666,7 +1678,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.9.0',APP_DATE='2026-12-20';
+const APP_VER='1.10.0',APP_DATE='2026-12-20';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -1765,6 +1777,7 @@ body{background:var(--bg)}
 .rk{border-radius:2px;border-width:1.5px}
 /* 錯題本今天有題目要複習：按鈕框加粗，前面一顆朱紅點（文字也會寫「今天 N 題」，不只靠顏色） */
 .btn.due{border-width:3px;font-weight:900}.btn.due::before{content:'';width:11px;height:11px;border-radius:50%;background:var(--kaki);flex:none}
+#xnote{width:100%;border:2px solid var(--ink);border-radius:4px;padding:6px 10px;font:inherit;font-size:18px;line-height:1.5;background:var(--card);color:var(--ink);resize:vertical}
 /* 下方／左邊的模式列：音樂、音效、全螢幕不要黃色，和其他鈕一樣是紙色 */
 .tabs{border-top:3px solid var(--ink)}
 .tabs button{background:var(--bg);font-weight:700}

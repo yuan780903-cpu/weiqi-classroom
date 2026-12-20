@@ -142,3 +142,10 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 題目都來自 POOL＋`tfPuzzle` 轉向，所以出題要用 `wkPz(題號,轉向)`（會帶 `_k`），不要直接呼叫 `tfPuzzle`，不然那題收不進錯題本。
 - 上課（lesson）不收。答錯或按提示 → `wkMiss()` 收進來、明天到期；之後一次就答對 → `wkWin()` 三天後再考（`WK_GAP`），連續答對兩次（`WK_OK`）拿掉。
 - 一輪最多 10 題，先出最早到期、錯最多次的。
+
+## 座標、手數、對局心得（v1.10.0）
+
+- `store.coord`／`store.mvn` 是開關（對戰與講解控制列的「座標」「手數」鈕）。`boardSVG` 收 `o.coord`（邊距 64→104，座標字母用 `COLS`，跳過 I）和 `o.nums`（陣列：每個點的手數，`numsOf(recs,s)` 產生）。
+- 點擊換算 `tapIndex` 讀 svg 的 `data-m`，新增棋盤畫法時邊距要寫進 `data-m`。
+- 講解第 fi 格對應 `src.recs.slice(0,fi)`（第 0 格是空盤）。
+- 心得存在對局紀錄 `store.log[k].note`；`srcOfGame()`／`srcOfLog()` 帶 `log` 參照；`sgfOf` 把心得寫成根節點 `C[]`（`]`、`\` 要跳脫）。
