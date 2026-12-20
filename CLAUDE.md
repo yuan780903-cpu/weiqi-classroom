@@ -238,3 +238,8 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 畫面：`PH` 狀態、`phLoad`（長邊縮到 1400px）、`phRun`、`phTap`（前四下是角，之後點哪裡就換最近的角重算）、`phDraw`（canvas #phc）、`renderCount`。貼目預設 `PH_KOMI`，路數清單 `PH_NS`。
 - 測試：`tests/photo.test.js`（各路數合成照片認子正確率）、`tests/photo_end.test.js`（6 種路數×4 盤終局：認子、猜死子、輸贏都要對；`SAVE=目錄` 可輸出測試照片）。都在 npm test 裡。
 - 只用合成照片驗證過；拿到真照片辨識不好時，先調 `phClassify` 門檻或 `phFeatures` 取樣帶寬，改完一定要兩支照片測試都過。
+
+## 手機矮螢幕（v1.21.1）
+- iPhone 在 LINE 內建瀏覽器實際可視約 375×636（扣掉上方標題列、下方工具列），小手機可到 375×560。驗收一定要跑 375×560、375×636、390×700、430×760、375×812。
+- 規則在 `@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px)` 那幾段：底部選單 44＋32px；`#v-home`、`#v-app:not(:has(.bw))` 依高度 zoom .9/.84/.8/.72；有棋盤的頁面 bar/say/ctl 緊縮、空的 fb 隱藏、`.bw` 最小 170px。
+- 必殺技圖樣 `stampHTML` 包一層：非 still 的圖樣第一次畫出記 `t0`，0.75 秒後移除，之後重畫也不再出現。玩家有取名時 who「你」改顯示 `SAVE.cur`。

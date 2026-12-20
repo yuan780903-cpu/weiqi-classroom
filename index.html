@@ -1352,8 +1352,13 @@ function stampRays(sg,col){const v=sg.v|0,N=12+v%32,sty=v%3,K='#1d1d24';let h=''
   return h}
 function stampAv(sg){if(sg.a&&ART[sg.a])return`<circle cx="92" cy="90" r="52" fill="#fff" stroke="#1d1d24" stroke-width="6"/><g transform="translate(46 44) scale(1.44)">${ART[sg.a]}</g>`;
   return`<circle cx="92" cy="90" r="40" fill="#1d1d24"/><ellipse cx="80" cy="76" rx="11" ry="7" fill="#fff" opacity=".35" transform="rotate(-30 80 76)"/><path d="M92 62l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="${sigCol(sg)}"/>`}
-function stampHTML(st,n,still){const sg=st.sig,col=sigCol(sg),tint=hexMix(col,'#ffffff',.84),f=(FR[sg.f]||FR.burst).replace(/fill="#fff"/g,`fill="${tint}"`),y=st.at.length?st.at.reduce((a,i)=>a+((i/n)|0),0)/st.at.length:0,low=y<(n-1)/2;
-  return`<div class="sk-stamp${low?' low':''}${still?' still':''}" role="status" style="--skc:${hexMix(col,'#000000',.38)}"><svg viewBox="-80 -70 560 320" aria-hidden="true">${stampRays(sg,col)}${f}${stampAv(sg)}</svg><div class="st-t"><small>${esc(st.who)}・${esc(sg.m)}</small><b>${esc(st.k==='大吃'?`大吃 ${st.n} 顆`:st.k)}！</b><span>${esc(SKD[st.k]||'')}</span></div></div>`}
+// 必殺技圖樣：出現 0.75 秒後自動消失（使用者 2026-12-21 定的），之後重畫也不再出現
+let SKID=0;
+function stampHTML(st,n,still){if(!still){const now=Date.now();if(st.t0==null){st.t0=now;st.id=++SKID}else if(now-st.t0>=750)return'';
+    const id=st.id;setTimeout(()=>{const e=document.querySelector(`.sk-stamp[data-sk="${id}"]`);if(e)e.remove()},750-(now-st.t0))}
+  return stampHTML0(st,n,still)}
+function stampHTML0(st,n,still){const sg=st.sig,col=sigCol(sg),tint=hexMix(col,'#ffffff',.84),f=(FR[sg.f]||FR.burst).replace(/fill="#fff"/g,`fill="${tint}"`),y=st.at.length?st.at.reduce((a,i)=>a+((i/n)|0),0)/st.at.length:0,low=y<(n-1)/2;
+  return`<div class="sk-stamp${low?' low':''}${still?' still':''}"${st.id?` data-sk="${st.id}"`:''} role="status" style="--skc:${hexMix(col,'#000000',.38)}"><svg viewBox="-80 -70 560 320" aria-hidden="true">${stampRays(sg,col)}${f}${stampAv(sg)}</svg><div class="st-t"><small>${esc(st.who==='你'&&SAVE.cur&&SAVE.cur!=='小棋手'?SAVE.cur:st.who)}・${esc(sg.m)}</small><b>${esc(st.k==='大吃'?`大吃 ${st.n} 顆`:st.k)}！</b><span>${esc(SKD[st.k]||'')}</span></div></div>`}
 // 這一手有沒有用出技巧：有就記下印章、播放音效，回傳 true（就不再播普通落子聲）
 function stampMove(before,t,i,c){const sk=skillOf(before,t,i,c);if(!sk)return false;
   const ai=G.ai&&c===W,sig=ai?(SIG[G.opp]||meSig()):c===B?meSig():SIG_W,who=ai?oppName():G.ai?'你':(c===B?'黑棋':'白棋');
@@ -2156,7 +2161,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.21.0',APP_DATE='2026-12-20';
+const APP_VER='1.21.1',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -2368,6 +2373,22 @@ body{background:var(--bg)}
 @media (max-aspect-ratio:5/4) and (min-width:601px) and (max-height:1150px){.skl span{display:none}.skl li{grid-template-columns:1fr auto;padding:4px 2px}.skl b{font-size:18px}.sks{gap:4px}.sks button,.sks span{min-height:0}.skfr svg{height:26px}.skc{gap:6px}.skg{gap:10px}}
 /* 很矮的橫向螢幕（例如文石把顯示大小調大後橫放，高度只剩 600 左右）：整頁等比例縮小一點，排版跟 700 高的畫面一樣、不用捲動 */
 @media (min-aspect-ratio:5/4) and (min-width:900px) and (max-height:660px){#v-home,#v-app{zoom:.86}}
+/* 矮的手機直向（LINE／Safari 內建瀏覽器扣掉網址列、工具列約 375×560～740）：底部選單壓扁，沒有棋盤的頁面整頁等比例縮小，一頁放得下 */
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
+  .tabs a{min-height:44px;font-size:15px}.tabs button{min-height:32px;font-size:14px}
+  #v-home,#v-app:not(:has(.bw)){zoom:.9}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
+  #app:has(>.bw)>.bar{padding-bottom:4px;margin-bottom:4px;min-height:0}#app:has(>.bw)>.bar button{min-height:40px;font-size:15px;padding:2px 10px}
+  #app:has(>.bw)>.bar h2{font-size:19px}#app:has(>.bw)>.bar .k{font-size:12px}#app:has(>.bw)>.bar .pg{font-size:20px}
+  #app:has(>.bw)>.say{grid-template-columns:1fr;margin:4px 0;gap:0}#app:has(>.bw)>.say>svg{display:none}#app:has(>.bw)>.say p{font-size:14px;line-height:1.35;padding:3px 8px;min-height:0}
+  #app:has(>.bw)>.fb{min-height:0;font-size:14px;padding:3px 8px;margin:4px 0}#app:has(>.bw)>.fb.empty{display:none}
+  #app:has(>.bw)>.bw{min-height:170px}
+  #app[data-view=count]>.say{grid-template-columns:1fr!important}#app[data-view=count]>.phs{line-height:1.25;font-size:14px}#app[data-view=count]>.phs b{font-size:16px!important}#app[data-view=count]>.phs select{min-height:32px}#app[data-view=count]>.phmo .btn{min-height:40px}
+  #app:has(>.bw)>.ctl{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}#app:has(>.bw)>.ctl>.l{display:contents}
+  #app:has(>.bw)>.ctl .btn{flex:1 1 44px;min-width:0;min-height:42px;padding:2px 3px;font-size:14px;white-space:nowrap}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:720px){#v-home,#v-app:not(:has(.bw)){zoom:.84}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:660px){#v-home,#v-app:not(:has(.bw)){zoom:.8}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){#v-home,#v-app:not(:has(.bw)){zoom:.72}#app[data-view=count]>.say{display:none}#app[data-view=count]>.phs p{margin:0}}
 /* 首頁按鈕多了練習本：矮的橫向螢幕把按鈕排緊一點 */
 @media (min-aspect-ratio:5/4) and (max-height:900px){#v-home .cta{gap:6px}#v-home .cta .btn{min-height:42px;padding:4px 10px;font-size:16px}}
 /* 練習本 */
