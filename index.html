@@ -178,6 +178,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .bw{flex:1 1 0;min-height:230px;position:relative;width:100%}
 /* 必殺技印章：蓋在棋盤上方，不擋住被抓的棋子太多；不會動 */
 .sk-stamp{position:absolute;left:50%;top:6%;transform:translateX(-50%) rotate(-4deg);width:min(78%,440px);aspect-ratio:400/180;pointer-events:none;z-index:3;container-type:inline-size;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.keys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}.keys span{font:900 16px var(--display);color:var(--pine)}.keys .btn{min-height:40px;padding:4px 12px;font-size:16px;box-shadow:none}
 .sk-stamp.low{top:auto;bottom:6%}
 .sk-stamp svg{position:absolute;inset:0;width:100%;height:100%}
 .sk-stamp .st-t{position:absolute;inset:18% 12%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15;color:#1d1d24}
@@ -273,6 +274,27 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   #app:has(>.bw) .opts,#app:has(>.bw) .ctl{margin-top:8px}
   #app:has(>.bw) .dots{margin-top:6px}
 }
+/* 直向平板／Boox：棋盤被高度卡住，文字縮小讓位給棋盤（原則：任何模式棋盤最大，文字可縮小） */
+@media (max-aspect-ratio:5/4) and (min-width:601px){
+  #app:has(>.bw)>.bar{padding-bottom:5px;border-bottom-width:4px;gap:10px}
+  #app:has(>.bw)>.bar h2{font-size:23px}
+  #app:has(>.bw)>.bar .k{font-size:13px}
+  #app:has(>.bw)>.bar .pg{font-size:20px}
+  #app:has(>.bw)>.bar a,#app:has(>.bw)>.bar button{min-height:40px;padding:3px 12px}
+  #app:has(>.bw) .say{grid-template-columns:44px 1fr;gap:8px;margin:5px 0}
+  #app:has(>.bw) .say svg{width:44px;height:44px}
+  #app:has(>.bw) .say p{font-size:18px;line-height:1.4;min-height:0;padding:5px 12px}
+  #app:has(>.bw) .score{font-size:16px;margin:3px 0 2px}
+  #app:has(>.bw) .score .face svg{width:28px;height:28px}
+  #app:has(>.bw) .fb{min-height:42px;padding:3px 14px;font-size:18px;margin-top:5px}
+  #app:has(>.bw) .fb .m{font-size:20px}
+  #app:has(>.bw) .ctl{margin-top:6px}
+  #app:has(>.bw) .ctl .btn,#app:has(>.bw) .opts .btn{min-height:46px;padding:4px 16px;box-shadow:0 3px 0 var(--ink)}
+  #app:has(>.bw) .dots{margin-top:4px;padding:3px}
+  #app:has(>.bw) .dots button{width:36px;height:36px;font-size:15px}
+}
+/* 關鍵手按鈕列：小而扁，盡量不吃棋盤高度 */
+#app:has(>.bw) .keys{margin:5px 0 0;gap:5px}#app:has(>.bw) .keys .btn{min-height:34px;padding:2px 10px;font-size:15px}
 /* 手機：六個模式按鈕一排（每顆約 62px 寬），音樂／音效／全螢幕放第二排，按起來不擠 */
 @media (max-width:600px){
   .tabs{grid-template-columns:repeat(6,1fr)}
@@ -529,9 +551,9 @@ function commentary(recs,nameB,nameW){const fr=[];if(!recs.length)return fr;
     else if(k<4)m='先佔一塊地方。';
     else m='穩穩的一手。';
     if(libs===1&&!cap)m+='可是這顆棋自己只剩一口氣，很危險。';
-    if(bc.b>cap){m+=`其實這時候下在虛線圈的位置，可以吃掉 ${bc.b} 顆。`;hint=[bc.at]}
+    if(bc.b>cap){if(m==='先佔一塊地方。'||m==='穩穩的一手。')m='';m+=`這裡下更好：三角形的位置可以吃掉 ${bc.b} 顆。`;hint=[bc.at]}
     else if(was&&now>=was&&!cap)m+='有棋子被叫吃了，卻沒有去救。';
-    fr.push({s:t,cap:no+m,hint,ghosts:t.captured})});
+    fr.push({s:t,cap:no+m,tri:hint,ghosts:t.captured})});
   return fr}
 
 // ───────── 神經網路棋力引擎（開源 KataGo g170e-b10c128 權重；特徵與前向計算依其公開規格重寫）─────────
@@ -1285,12 +1307,18 @@ function openReview(src,back){src=src||srcOfGame();PL={kind:'review',k:'講解',
 function sayPL(){if(!PL.speak)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(PL.frames[PL.fi].cap);u.lang='zh-TW';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 function stepPL(d){const n=PL.frames.length;PL.fi=Math.max(0,Math.min(n-1,PL.fi+d));if(PL.fi===n-1&&PL.timer){clearInterval(PL.timer);PL.timer=0}renderPL();sayPL()}
 function playPL(){if(PL.timer){clearInterval(PL.timer);PL.timer=0}else{if(PL.fi===PL.frames.length-1)PL.fi=0;PL.timer=setInterval(()=>stepPL(1),PL.kind==='video'?3400:2600);sayPL()}renderPL()}
-function renderPL(){const f=PL.frames[PL.fi],n=PL.frames.length,endA=PL.fi===n-1;
-  const back=PL.kind==='review'?`<button data-act="pl-back">← ${PL.back?'紀錄':'回棋局'}</button>`:'';
+function renderPL(){const T=PL.tr;if(T)return renderTry();const f=PL.frames[PL.fi],n=PL.frames.length,endA=PL.fi===n-1,rv=PL.kind==='review';
+  const back=rv?`<button data-act="pl-back">← ${PL.back?'紀錄':'回棋局'}</button>`:'';
+  const keys=rv&&PL.keys&&PL.keys.length?`<div class="keys" role="group" aria-label="關鍵手"><span>關鍵手</span>${PL.keys.map(k=>`<button class="btn${PL.fi===k?' on':''}" data-act="pl-go" data-k="${k}">△ 第 ${k} 手</button>`).join('')}</div>`:'';
   $('app').innerHTML=bar(PL.k,esc(PL.title),`${PL.fi+1}／${n}`,back)+sayBox(PL.a,PL.note||(f?f.cap:'這盤棋還沒有下任何一手。'))+
-  `<div class="bw">${f?boardSVG(f.s,{last:true,ghosts:f.ghosts,hint:f.hint}):''}</div>
-  <div class="ctl"><div class="l"><button class="btn" data-act="pl-prev"${PL.fi?'':' disabled'}>← 上一步</button><button class="btn pri" data-act="pl-play">${PL.timer?'暫停':endA?'重播':'播放'}</button><button class="btn" data-act="pl-next"${endA?' disabled':''}>下一步 →</button></div><div class="l">${PL.kind==='review'&&PL.src&&!PL.src.goal?`<button class="btn" data-act="deep"${PL.busy||PL.deep||!PL.src.recs.length?' disabled':''}>${PL.deep?'AI 已講解':'AI 深度講解'}</button>`:''}${PL.kind==='review'?'<button class="btn" data-act="export">匯出</button>':''}<button class="btn${PL.speak?' on':''}" data-act="pl-speak" aria-pressed="${PL.speak}">朗讀${PL.speak?'開':'關'}</button></div></div>
+  `<div class="bw">${f?boardSVG(f.s,{last:true,ghosts:f.ghosts,hint:f.hint,tri:f.tri}):''}</div>${keys}
+  <div class="ctl"><div class="l"><button class="btn" data-act="pl-prev"${PL.fi?'':' disabled'}>← 上一步</button><button class="btn pri" data-act="pl-play">${PL.timer?'暫停':endA?'重播':'播放'}</button><button class="btn" data-act="pl-next"${endA?' disabled':''}>下一步 →</button></div><div class="l">${rv&&PL.src&&PL.src.recs.length?`<button class="btn${f&&f.key?' pri':''}" data-act="try"${PL.busy?' disabled':''}>試下看看</button>`:''}${rv&&PL.src&&!PL.src.goal?`<button class="btn" data-act="deep"${PL.busy||PL.deep||!PL.src.recs.length?' disabled':''}>${PL.deep?'AI 已講解':'AI 深度講解'}</button>`:''}${rv?'<button class="btn" data-act="export">匯出</button>':''}<button class="btn${PL.speak?' on':''}" data-act="pl-speak" aria-pressed="${PL.speak}">朗讀${PL.speak?'開':'關'}</button></div></div>
   ${PL.kind==='video'&&endA?`<div class="cta">${PL.title&&VIDEOS[+PL.k.slice(-1)]?`<a class="btn" href="#video-${+PL.k.slice(-1)+1}">看下一支</a>`:''}<a class="btn" href="#practice">去做題</a></div>`:''}`}
+function renderTry(){const T=PL.tr,s=T.s,first=!T.moves.length;
+  $('app').innerHTML=bar('試下看看',`第 ${T.k+1} 手`,`試 ${Math.ceil(T.moves.length/2)} 手`,'<button data-act="try-end">← 回講解</button>')+sayBox('cat',T.msg)+
+  `<div class="bw">${boardSVG(s,{last:!first,ghosts:T.ghosts,tri:first?T.tri:[],trap:T.stamp?T.stamp.at:[]})}${T.stamp?stampHTML(T.stamp,s.n):''}</div>
+  <div class="fb" role="status"><span class="m">${T.busy?'…':'●'}</span><span>${T.busy?'對方正在想…':`換你（${T.c===B?'黑棋':'白棋'}）下。點棋盤。`}</span></div>
+  <div class="ctl"><div class="l"><button class="btn" data-act="try-undo"${first||T.busy?' disabled':''}>退一步</button><button class="btn" data-act="try"${T.busy?' disabled':''}>重來</button></div><div class="l"><button class="btn pri" data-act="try-end">結束試下</button></div></div>`}
 
 // ───────── 題目等級、每日三題、程度挑戰 ─────────
 const TAGLV={吃子:1,逃跑:2,佈局:2,連接:3,切斷:3,官子:3,雙叫吃:4,往邊上趕:4,打劫:4,征子:5,門吃:6,撲:6,對殺:6,死活:7};
@@ -1383,16 +1411,48 @@ async function exportAct(a){if(!XS||XBUSY)return;const base='weiqi-'+today().rep
 // ───────── AI 深度講解：用神經網路找出勝率掉最多的幾手 ─────────
 async function deepReview(){const my=PL,src=my&&my.src;if(!src||my.busy||my.deep||!src.recs.length)return;my.busy=true;stopPL();my.note='正在載入棋力引擎（第一次約 8 MB）…';renderPL();
   try{await nnLoad()}catch(e){my.busy=false;my.note='棋力引擎載入失敗，請確認網路後再試。';if(PL===my&&VIEW==='pl')renderPL();return}
-  const recs=src.recs,N=recs.length,wb=[],best=[];
-  for(let k=0;k<=N;k++){if(PL!==my)return;const s=k<N?recs[k].before:recs[N-1].after,c=k<N?recs[k].c:3-recs[N-1].c,e=nnEval(s,c,recs.slice(0,k)),HW=s.n*s.n;wb.push(c===B?e.win:1-e.win);
+  const recs=src.recs,N=recs.length,wb=[],best=[],own=[],sc=[];
+  // 每個局面算：黑棋勝率、黑棋領先幾點（地盤總和）、引擎最想下哪裡
+  for(let k=0;k<=N;k++){if(PL!==my)return;const s=k<N?recs[k].before:recs[N-1].after,c=k<N?recs[k].c:3-recs[N-1].c,e=nnEval(s,c,recs.slice(0,k)),HW=s.n*s.n,sg=c===B?1:-1;
+    wb.push(c===B?e.win:1-e.win);const ob=new Float32Array(HW);let t=0;for(let i=0;i<HW;i++){ob[i]=e.own[i]*sg;t+=ob[i]}own.push(ob);sc.push(t);
     let bi=-1,bp=e.pr[HW];for(let i=0;i<HW;i++)if(e.pr[i]>bp){bp=e.pr[i];bi=i}best.push(bi);
     if(k%2===0){my.note=`AI 正在看第 ${k}／${N} 手…`;if(VIEW==='pl')renderPL();await new Promise(r=>setTimeout(r,0))}}
-  const drops=[];for(let k=0;k<N;k++){const r=recs[k];if(src.ai&&r.c!==B)continue;drops.push([r.c===B?wb[k]-wb[k+1]:wb[k+1]-wb[k],k])}
-  drops.sort((a,b)=>b[0]-a[0]);const key=drops.filter(d=>d[0]>.08).slice(0,3).map(d=>d[1]).sort((a,b)=>a-b),pc=v=>Math.round(v*100)+'%';
-  for(let k=0;k<N;k++){const f=my.frames[k+1];if(!f)break;f.cap+=` 黑棋勝率 ${pc(wb[k])} → ${pc(wb[k+1])}。`;
-    if(key.includes(k)){const sug=best[k]>=0&&best[k]!==recs[k].i;f.cap='【關鍵】'+f.cap+(sug?'AI 會下在虛線圈。':'');if(sug)f.hint=[best[k]]}}
-  my.frames[0].cap=key.length?`AI 看完了，找到 ${key.length} 個關鍵手：第 ${key.map(k=>k+1).join('、')} 手。按「下一步」逐手看。`:'AI 看完了：沒有明顯的大失誤，下得很穩。';
+  // 每一手少了幾點：下之前的領先 − 下之後的領先（白棋反過來）
+  const n=src.n,thr=n>13?8:n>9?6:4,loss=k=>recs[k].c===B?sc[k]-sc[k+1]:sc[k+1]-sc[k],drops=[];
+  for(let k=0;k<N;k++){const r=recs[k];if(r.i<0||(src.ai&&r.c!==B))continue;const l=loss(k),wd=r.c===B?wb[k]-wb[k+1]:wb[k+1]-wb[k];if(l>=thr||wd>.08)drops.push([l+wd*40,k,l])}
+  drops.sort((a,b)=>b[0]-a[0]);const key=drops.slice(0,N>80?5:N>40?4:3).map(d=>d[1]).sort((a,b)=>a-b),pc=v=>Math.round(v*100)+'%';
+  for(let k=0;k<N;k++){const f=my.frames[k+1];if(!f)break;
+    if(key.includes(k)){const r=recs[k],sug=best[k]>=0&&best[k]!==r.i,l=Math.round(loss(k)),sg=r.c===B?1:-1,R=new Array(9).fill(0);
+      for(let i=0;i<n*n;i++)R[areaOf(i,n)]+=(own[k][i]-own[k+1][i])*sg;let rk=0;for(let q=1;q<9;q++)if(R[q]>R[rk])rk=q;
+      f.cap='【關鍵】'+f.cap.replace(/穩穩的一手。|先佔一塊地方。/,'')+(l>=2?` 這手少了大約 ${l} 點`:' 這手有點可惜')+(Math.abs(wb[k]-wb[k+1])>=.03?`（黑棋勝率 ${pc(wb[k])} → ${pc(wb[k+1])}）。`:'。')+(sug?`三角形是更好的地方${R[rk]>=2?`，差最多的在${AREA[rk]}`:''}。`:'')+'按「試下看看」自己下下看。';
+      if(sug){f.tri=[best[k]];f.hint=[]}f.key=true}}
+  my.keys=key.map(k=>k+1);
+  my.frames[0].cap=key.length?`AI 看完了，找到 ${key.length} 個關鍵手：第 ${key.map(k=>k+1).join('、')} 手。按下面的「第○手」直接跳過去看。`:'AI 看完了：沒有明顯的大失誤，下得很穩。';
   my.deep=true;my.busy=false;my.note='';my.fi=0;if(PL===my&&VIEW==='pl')renderPL()}
+
+// ───────── 試下看看：回到某一手之前，自己換個下法，AI 會回一手 ─────────
+function tryStart(){const my=PL,src=my&&my.src;if(!src||!src.recs.length)return;stopPL();const k=Math.max(0,my.fi-1),r=src.recs[k];
+  my.tr={k,c:r.c,s:r.before,hist:src.recs.slice(0,k),moves:[],msg:`回到第 ${k+1} 手之前。換你（${r.c===B?'黑棋':'白棋'}）下下看，${my.frames[k+1]&&my.frames[k+1].tri&&my.frames[k+1].tri.length?'可以試試三角形，':''}也可以下別的地方。`,tri:my.frames[k+1]&&my.frames[k+1].tri||[],busy:false};renderPL()}
+function tryEnd(){if(!PL)return;PL.tr=null;renderPL()}
+function tryUndo(){const T=PL&&PL.tr;if(!T||T.busy||!T.moves.length)return;let m=T.moves.pop();if(m.c!==T.c&&T.moves.length)m=T.moves.pop();T.s=m.before;T.hist=T.hist.slice(0,T.k+T.moves.length);T.last=T.moves.length?T.moves[T.moves.length-1].i:null;T.ghosts=[];T.stamp=null;T.msg='退回一步。再下下看。';renderPL()}
+// 這個盤面，c 下完以後 c 領先幾點（引擎）；沒有引擎就回傳 null
+function tryScore(t,c,hist){if(!NN.ready||PL.src.goal)return null;const o=3-c,e=nnEval(t,o,hist);let v=0;for(const x of e.own)v-=x;return{v,w:1-e.win}}
+function tapTry(i){const T=PL&&PL.tr;if(!T||T.busy||i<0)return;const c=T.c,t=move(T.s,i,c);if(typeof t==='string'){T.msg=WHY[t];sfx('no');return renderPL()}
+  const before=T.s,first=!T.moves.length,sk=skillOf(before,t,i,c),src=PL.src;T.moves.push({c,i,before,after:t});T.hist=T.hist.concat([{c,i,before,after:t}]);T.s=t;T.last=i;T.ghosts=t.captured.slice();
+  T.stamp=sk?{sig:SIG_ME,k:sk.k,n:sk.n,at:sk.at,who:'你'}:null;if(sk)sigPlay(SIG_ME.s);else sfx(t.captured.length?'cap':'put');
+  let m=t.captured.length?`吃掉 ${t.captured.length} 顆！`:'下好了。';
+  if(first){const r=src.recs[T.k];if(r.i===i)m+='這就是原本的下法。';else{try{const a=tryScore(t,c,T.hist),b=tryScore(r.after,c,src.recs.slice(0,T.k+1));
+      if(a&&b){const d=Math.round(a.v-b.v),dw=Math.round((a.w-b.w)*100);  // 點數和勝率都同意才說好或不好
+        m+=(dw>=5&&d>-2)||d>=3?(d>=2?`比原本那手好大約 ${d} 點！`:`比原本那手好！勝率多了 ${dw}%。`):(dw<=-5&&d<2)||d<=-3?(d<=-2?`比原本那手少大約 ${-d} 點。`:`比原本那手差一點，勝率少了 ${-dw}%。`):'和原本那手差不多。'}}catch(e){}}}
+  T.msg=m+' 換對方想…';T.busy=true;renderPL();const my=PL;
+  setTimeout(()=>{if(PL!==my||my.tr!==T)return;const o=3-c,s=T.s;let j=-1;
+    if(NN.ready&&!src.goal){const e=nnEval(s,o,T.hist),cs=nnCands(s,o,e);for(const q of cs.list)if(j<0||e.pr[q]>e.pr[j])j=q}
+    else{const r=aiMove(s,o,2,0);if(r)j=r.i}
+    const tt=j>=0?move(s,j,o):null;T.busy=false;
+    if(!tt||typeof tt==='string'){T.msg=m+' 對方虛手。再下下看。';return renderPL()}
+    T.moves.push({c:o,i:j,before:s,after:tt});T.hist=T.hist.concat([{c:o,i:j,before:s,after:tt}]);T.s=tt;T.last=j;T.ghosts=tt.captured.slice();
+    const sk2=skillOf(s,tt,j,o);if(sk2){T.stamp={sig:SIG_W,k:sk2.k,n:sk2.n,at:sk2.at,who:'對方'};sigPlay(SIG_W.s)}else sfx(tt.captured.length?'cap':'put2');
+    T.msg=m+` 對方回在這裡${tt.captured.length?`，吃掉你 ${tt.captured.length} 顆`:''}。${inAtari(tt,c)?'小心，你有棋子被叫吃了！':'再下下看。'}`;renderPL()},450)}
 
 // ───────── 路由與事件 ─────────
 function route(){stopPL();PL=null;GT++;const h=location.hash.replace('#','')||'home',m=/^(lesson|video|level)-(\d+)$/.exec(h),home=$('v-home'),app=$('v-app'),k=m?+m[2]:0;
@@ -1410,7 +1470,7 @@ function route(){stopPL();PL=null;GT++;const h=location.hash.replace('#','')||'h
   document.querySelector('.page').scrollTop=0}
 let VIEW='';
 $('app').addEventListener('click',ev=>{const svg=ev.target.closest('svg.board');
-  if(svg){if(VIEW!=='game'&&VIEW!=='deck')return;const i=tapIndex(svg,ev);return VIEW==='game'?tapGame(i):tapDeck(i)}
+  if(svg){if(VIEW==='pl'&&PL&&PL.tr)return tapTry(tapIndex(svg,ev));if(VIEW!=='game'&&VIEW!=='deck')return;const i=tapIndex(svg,ev);return VIEW==='game'?tapGame(i):tapDeck(i)}
   const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;if(a!=='pick')sfx('tap');
   if(a==='pick')pickDeck(+b.dataset.k);else if(a==='hint')hintDeck();else if(a==='redo')loadStep();else if(a==='next')nextDeck();
   else if(a==='goto'){deck.si=+b.dataset.k;loadStep()}
@@ -1418,7 +1478,7 @@ $('app').addEventListener('click',ev=>{const svg=ev.target.closest('svg.board');
   else if(a==='count')countGame();
   else if(a==='export'){if(VIEW==='pl'){const my=PL;stopPL();openExport(my.src,()=>{PL=my;renderPL()})}else openExport(srcOfGame(),()=>renderGame())}
   else if(a.slice(0,2)==='x-'){if(a==='x-back'){if(!XBUSY&&XBACK)XBACK()}else exportAct(a)}
-  else if(a==='deep')deepReview();
+  else if(a==='deep')deepReview();else if(a==='try')tryStart();else if(a==='try-end')tryEnd();else if(a==='try-undo')tryUndo();else if(a==='pl-go'){stopPL();PL.fi=+b.dataset.k;renderPL();sayPL()}
   else if(a==='rec'){const e=(store.log||[])[+b.dataset.k];if(e)openReview(srcOfLog(e),()=>renderRecords())}
   else if(a==='opp'){F.opp=+b.dataset.k;renderSetup()}
   else if(a==='teach'){F.teach=!F.teach;if(VIEW==='setup')renderSetup();else renderGame()}
