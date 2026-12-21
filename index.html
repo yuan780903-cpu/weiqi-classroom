@@ -1431,7 +1431,7 @@ if(!SAVE.profiles[SAVE.cur])SAVE.profiles[SAVE.cur]=fresh();
 let store=SAVE.profiles[SAVE.cur];
 // 存檔：空間滿了先把舊棋譜縮減再試一次，還是存不進去就提醒一次（不默默丟進度）
 let SAVE_WARN=0;
-function save(){const put=()=>localStorage.setItem(KEY2,JSON.stringify(SAVE));try{put()}catch(e){
+function save(){try{if(store)hnCheck()}catch(e){}const put=()=>localStorage.setItem(KEY2,JSON.stringify(SAVE));try{put()}catch(e){
   try{for(const p of Object.values(SAVE.profiles||{})){if(Array.isArray(p.sgf)&&p.sgf.length>2)p.sgf=p.sgf.slice(-2);if(Array.isArray(p.log))p.log=p.log.slice(-40)}put()}catch(e2){
     if(!SAVE_WARN){SAVE_WARN=1;setTimeout(()=>alert('這台裝置的存檔空間滿了，已經先清掉一些舊棋譜，但最新進度還是可能沒存到。請家長清出手機或瀏覽器的空間，再重新打開。'),50)}}}cloudPush()}
 // 雲端存檔：開啟的人有登入 Claude、而且有權限時，才會同步；否則只存在這台裝置
@@ -1838,7 +1838,7 @@ function launch(cfg,level){LOADMSG='';if(cfg.ai&&cfg.ai.nn&&!NN.ready){renderLoa
 const oppName=()=>G.ai?OPP[G.opp].n:'白棋';
 function gOver(win,text){if(G.mt&&!G.mt.done){G.mt.done=1;text+=mkResult(win)}if(G.free&&G.ai&&!G.goal&&F.hcAuto&&win){const H=store.hc||(store.hc={}),k=G.opp+':'+G.n,cur0=H[k]||0,nx=win===B?(cur0<=2?0:cur0-1):Math.min(hcMax(G.n),cur0?cur0+1:2);H[k]=nx;if(nx!==cur0)text+=` 下一盤${nx?`讓你 ${nx} 子`:'不讓子'}。`}
   text+=qtEv('game')+(G.ai&&win===B?qtEv('win'):'')+(G.level&&win===B&&G.level>(store.lv||0)?qtEv('lv'):'');
-  G.over=text;G.win=win;setTimeout(()=>sfx(win===W&&G.ai?'lose':'win'),350);if(G.level&&win===B&&G.level>(store.lv||0))store.lv=G.level;logGame(win,text);save();G.mk=0;if(G.ai&&G.logE){const k=mistOf(G.logE).length;if(k){G.mk=k;G.over+=` 這盤有 ${k} 個地方可以再練，按「練錯題」。`}}}
+  G.over=text;G.win=win;setTimeout(()=>sfx(win===W&&G.ai?'lose':'win'),350);if(G.level&&win===B&&G.level>(store.lv||0))store.lv=G.level;logGame(win,text);hnAdd('gm');if(G.ai&&win===B){hnAdd('aw');if(G.n>=13)hnAdd('bg')}G.over+=hnCheck();save();G.mk=0;if(G.ai&&G.logE){const k=mistOf(G.logE).length;if(k){G.mk=k;G.over+=` 這盤有 ${k} 個地方可以再練，按「練錯題」。`}}}
 function checkCap(){if(!G.goal)return false;
   if(G.s.caps[B]>=G.goal){gOver(B,G.ai?`你贏了！你先吃到 ${G.goal} 顆。`:'黑棋贏了！');return true}
   if(G.s.caps[W]>=G.goal){gOver(W,G.ai?`${oppName()}贏了這一盤。再挑戰一次吧。`:'白棋贏了！');return true}return false}
@@ -2584,7 +2584,7 @@ function olApply(e){const o=OLN;if(e.k==='st')return olNewGame(e);if(!G||!G.ol)r
   if(e.k==='nb'){if(!G.cnt)return;G.cnt=null;G.own=null;G.form=null;G.passes=0;G.turn=G.recs.length?3-G.recs[G.recs.length-1].c:B;G.lastTs=e.ts;G.msg='繼續下。兩邊都虛手，就會再數一次。';return}}
 function olOver(win,text){G.over=text;G.win=win;G.ur=0;if(OLN.live)setTimeout(()=>sfx(win===G.me?'win':win?'lose':'win'),300);
   const key=OLN.code+':'+G.olq+':'+(OLN.log[0]&&OLN.log[0].ts),D=store.olDone||(store.olDone=[]);if(!D.includes(key)){D.push(key);while(D.length>30)D.shift();
-    const L=store.log||(store.log=[]);L.push({t:Date.now(),lv:0,o:-1,n:G.n,g:0,w:win,r:`線上和${olOppName()}下（你拿${G.me===B?'黑':'白'}）：`+text,hc:0,m:movesStr(G.recs,G.n),ol:1});while(L.length>100)L.shift();save()}}
+    const L=store.log||(store.log=[]);L.push({t:Date.now(),lv:0,o:-1,n:G.n,g:0,w:win,r:`線上和${olOppName()}下（你拿${G.me===B?'黑':'白'}）：`+text,hc:0,m:movesStr(G.recs,G.n),ol:1});while(L.length>100)L.shift();hnAdd('gm');hnAdd('ol');G.over+=hnCheck();save()}}
 function olLeft(c){if(!G||!G.m||G.over||G.cnt)return 0;return G.tl[c]-(c===G.turn?Math.max(0,olNow()-G.lastTs):0)}
 function olTick(){if(VIEW!=='online'||!OLN||!G||!G.ol){clearInterval(OL_IV);OL_IV=0;return}
   for(const c of [B,W]){const el=document.getElementById(c===B?'olB':'olW');if(el)el.textContent=G.over||G.cnt?'—':G.m?mtFmt(olLeft(c)):'不限'}
@@ -2663,6 +2663,46 @@ function olAct(a,b){const o=OLN;
   if(a==='ol-say'){const now=Date.now();if(o.sayAt&&now-o.sayAt<2500)return;o.sayAt=now;return olSend({k:'say',k2:+b.dataset.k})}}
 function olQuit(){if(OLN){OLN.quit=1;clearTimeout(OLN.rt);try{OLN.ws&&OLN.ws.close(1000)}catch(e){}}OLN=null;if(G&&G.ol)G=null;try{localStorage.removeItem(OL_KEY)}catch(e){}}
 function olResume(){if(OLN)return;let r=null;try{r=JSON.parse(localStorage.getItem(OL_KEY)||'null')}catch(e){}if(r&&r.code&&Date.now()-r.t<24*3600e3)olOpen(r.role,r.code,null)}
+// ───────── 榮譽榜：上課／闖關／對戰／比賽 的徽章，每個分三階（第一階＝單框、第二階＝雙框、第三階＝黑底白字，外加文字「第幾階」，不靠顏色）─────────
+// 數值都從現有紀錄算；對局次數另外記在 store.HC（store.log 只留 100 盤，算不到更早的）。拿到的階數存在 store.HN[k]=[階,時間]，只會往上。
+const HONOR=[
+ {k:'ls',g:'上課',c:'學',n:'用功學生',u:'課',a:[5,15,29],v:()=>LESSONS.filter((_,i)=>store.L[i]).length,how:'上完課'},
+ {k:'vd',g:'上課',c:'看',n:'影片觀眾',u:'支',a:[3,8,14],v:()=>Object.keys(store.Vw||{}).length,how:'看完影片教學'},
+ {k:'pz',g:'上課',c:'題',n:'解題高手',u:'題',a:[10,40,100],v:()=>POOL.filter((_,i)=>store.P[i]).length,how:'做對練習題'},
+ {k:'sk',g:'上課',c:'技',n:'必殺技',u:'次',a:[5,20,60],v:()=>skTotal(),how:'在對局用出必殺技'},
+ {k:'lv',g:'闖關',c:'關',n:'闖關勇士',u:'關',a:[5,30,100],v:()=>store.lv||0,how:'通過闖關'},
+ {k:'dd',g:'闖關',c:'勤',n:'天天練習',u:'天',a:[3,10,30],v:()=>new Set(store.DD||[]).size,how:'做每日一題'},
+ {k:'wk',g:'闖關',c:'週',n:'週任務',u:'枚',a:[1,4,12],v:()=>(store.bdg||[]).length,how:'拿到週任務徽章'},
+ {k:'gm',g:'對戰',c:'盤',n:'愛下棋',u:'盤',a:[5,30,100],v:()=>hnCnt('gm'),how:'下完一盤棋'},
+ {k:'aw',g:'對戰',c:'勝',n:'贏電腦',u:'盤',a:[1,10,50],v:()=>hnCnt('aw'),how:'贏電腦對手'},
+ {k:'bg',g:'對戰',c:'大',n:'大棋盤',u:'盤',a:[1,5,15],v:()=>hnCnt('bg'),how:'在 13 路或 19 路贏一盤'},
+ {k:'ol',g:'對戰',c:'友',n:'線上棋友',u:'盤',a:[1,5,20],v:()=>hnCnt('ol'),how:'下完一盤線上對弈'},
+ {k:'mk',g:'比賽',c:'賽',n:'模擬比賽',u:'場',a:[1,3,10],v:()=>(store.MR||[]).length,how:'比完模擬比賽'},
+ {k:'mc',g:'比賽',c:'冠',n:'模擬冠軍',u:'次',a:[1,3,6],v:()=>(store.MR||[]).filter(r=>r.rk===1).length,how:'模擬比賽拿第一名'},
+ {k:'cr',g:'比賽',c:'參',n:'正式出賽',u:'場',a:[1,3,8],v:()=>(store.CR||[]).length,how:'記下一場正式比賽'},
+ {k:'pr',g:'比賽',c:'獎',n:'比賽得獎',u:'次',a:[1,3,6],v:()=>(store.CR||[]).filter(r=>r.rk>=1&&r.rk<=3).length,how:'正式比賽拿前三名'},
+];
+const HN_T=['','第一階','第二階','第三階'];
+// 對局次數：取「累計計數」和「現有紀錄重算」的較大值（舊存檔沒有計數也算得到）
+function hnFromLog(k){const L=store.log||[];return k==='gm'?L.length:k==='aw'?L.filter(e=>e.o>=0&&e.w===B).length:k==='bg'?L.filter(e=>e.o>=0&&e.w===B&&e.n>=13).length:k==='ol'?L.filter(e=>e.ol).length:0}
+function hnCnt(k){return Math.max((store.HC||{})[k]||0,hnFromLog(k))}
+function hnAdd(k){const H=store.HC||(store.HC={});H[k]=hnCnt(k)+1}
+function hnTier(h,v){let t=0;h.a.forEach((x,i)=>{if(v>=x)t=i+1});return t}
+// 檢查有沒有升階；回傳新拿到的句子（給對局結束、上完課等地方接在訊息後面）
+function hnCheck(){const N=store.HN||(store.HN={}),got=[];for(const h of HONOR){const t=hnTier(h,h.v()),o=(N[h.k]||[0])[0];if(t>o){N[h.k]=[t,Date.now()];got.push(`「${h.n}」${HN_T[t]}`)}}
+  if(got.length){store.HNnew=(store.HNnew||0)+got.length}return got.length?` 拿到新徽章：${got.join('、')}！`:''}
+let HNS='';
+function hnStamp(h,t){return`<b class="hs t${t}" aria-hidden="true">${h.c}</b>`}
+function renderHonor(){VIEW='honor';hnCheck();store.HNnew=0;save();const N=store.HN||{};let tot=0,got=0,html='';
+  for(const g of['上課','闖關','對戰','比賽']){const gs=HONOR.filter(h=>h.g===g);html+=`<p class="hng">${g}</p>`;
+    for(const h of gs){const t=(N[h.k]||[0])[0],v=h.v();tot+=3;got+=t;
+      const nx=h.a[t],tag=t?HN_T[t]:'還沒拿到',left=t<3?`再 ${nx-v} ${h.u}`:'全部完成';
+      html+=`<button type="button" class="hn${HNS===h.k?' on':''}" data-act="hn-s" data-k="${h.k}" aria-label="${h.n}，${tag}，${left}">${hnStamp(h,t)}<span class="hnn">${h.n}</span><span class="hnt">${tag}</span></button>`}
+    for(let j=gs.length;j<4;j++)html+='<span></span>'}
+  const s=HONOR.find(h=>h.k===HNS);let det='點一個徽章，看怎麼拿。';
+  if(s){const t=(N[s.k]||[0])[0],v=s.v();det=`<b>${s.n}</b>：${s.how}，${s.a.join('／')} ${s.u}各升一階。你現在 ${v} ${s.u}`+(t<3?`，再 ${s.a[t]-v} ${s.u}就是${HN_T[t+1]}。`:'，三階全拿到了！')}
+  $('app').innerHTML=bar('紀錄','榮譽榜',`<span class="hnsum">${got}／${tot} 階</span>`,'<a href="#records">← 紀錄</a>')+`<section class="hon"><div class="hngrid">${html}</div><p class="hnd" aria-live="polite">${det}</p></section>`}
+function hnAct(a,b){if(a==='hn-s'){HNS=HNS===b.dataset.k?'':b.dataset.k;renderHonor()}}
 function ckTick(){if(!CK||!CK.run)return;const now=performance.now(),dt=now-CK.last,c=CK.c,who=CK.turn,S=CK.s[who];CK.last=now;
   if(!S.byo){S.t-=dt;if(S.t<=0){if(c.k==='byo'&&c.p>0){S.byo=true;S.pt=c.b*1000+S.t;S.t=0;CK.said=-1;ckSay('讀秒開始');ckBeep(true)}else return ckOver(who)}}
   else{S.pt-=dt;if(S.pt<=0){S.p--;if(S.p<=0)return ckOver(who);S.pt+=c.b*1000;CK.said=-1;ckSay(S.p===1?'最後一次讀秒':`還有 ${S.p} 次`);ckBeep(true)}}
@@ -2778,10 +2818,10 @@ function countGame(){if(G.busy||G.goal||G.mt)return;if(G.own){G.own=null;G.form=
   G.msg=`形勢（估計）：${leadWords(e,G.n,G.ai?oppName():'',G.recs.length)} 方塊是地盤，棋子上有方塊表示可能會被吃。${qm}`;renderGame()}
 
 // ───────── 紀錄 ─────────
-function renderRecords(){const L=(store.log||[]).slice().reverse(),ai=L.filter(e=>e.o>=0),won=ai.filter(e=>e.w===B).length,D=store.daily||{};
+function renderRecords(){if(hnCheck())save();const L=(store.log||[]).slice().reverse(),ai=L.filter(e=>e.o>=0),won=ai.filter(e=>e.w===B).length,D=store.daily||{};
   const row=(e,k)=>{const d=new Date(e.t),ts=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,who=e.o>=0?'對 '+OPP[e.o].n:'兩人對下',res=e.o>=0?(e.w===B?'贏':e.w===W?'輸':'平手'):(e.w===B?'黑勝':e.w===W?'白勝':'平手');
     return`<li><button type="button" data-act="rec" data-k="${L.length-1-k}"><span class="k">${ts}</span><span><b>${e.lv?`第 ${e.lv} 關`:'自由對戰'}・${esc(who)}</b><small>${e.n} 路${e.g?`吃子棋（先吃 ${e.g} 顆）`:'圍地棋'}${e.hc?`・讓 ${e.hc} 子`:''}・${(e.m.length/3)|0} 手${e.note?'・有心得':''}</small></span><span class="res${e.o>=0&&e.w===B?' w':''}">${res}</span></button></li>`};
-  $('app').innerHTML=bar('紀錄',esc(SAVE.cur),'<span class="rbt"><a class="btn" href="#cmprec">比賽紀錄</a><a class="btn" href="#skill">必殺技</a><a class="btn" href="#sgf">匯入棋譜</a></span>')+(()=>{const c=mistCount();return c.all?`<p class="mrow"><a class="btn${c.un?' due':''}" href="#mist">實戰錯題・${c.un?`${c.un} 題要練`:'全部做對'}</a><span>從你的對局找出來的：能吃沒吃、被叫吃沒逃、漏掉雙叫吃。</span></p>`:''})()+`<p class="score"><span>對戰 ${L.length} 盤</span><span>對 AI ${won} 勝 ${ai.length-won} 負${ai.length?`（勝率 ${Math.round(won/ai.length*100)}%）`:''}</span><span>闖關 ${store.lv||0}／100</span><span>今日三題連續 ${D.d===today()||D.d===today(1)?D.streak||0:0} 天</span><span>題目等級 ${Math.round(store.pl||1)}</span><span>徽章 ${(store.bdg||[]).length} 枚</span></p>`+
+  $('app').innerHTML=bar('紀錄',esc(SAVE.cur),'<span class="rbt"><a class="btn" href="#cmprec">比賽紀錄</a><a class="btn" href="#skill">必殺技</a><a class="btn" href="#sgf">匯入棋譜</a></span>')+(()=>{const c=mistCount();return c.all?`<p class="mrow"><a class="btn${c.un?' due':''}" href="#mist">實戰錯題・${c.un?`${c.un} 題要練`:'全部做對'}</a><span>從你的對局找出來的：能吃沒吃、被叫吃沒逃、漏掉雙叫吃。</span></p>`:''})()+`<p class="score"><span>對戰 ${L.length} 盤</span><span>對 AI ${won} 勝 ${ai.length-won} 負${ai.length?`（勝率 ${Math.round(won/ai.length*100)}%）`:''}</span><span>闖關 ${store.lv||0}／100</span><span>今日三題連續 ${D.d===today()||D.d===today(1)?D.streak||0:0} 天</span><span>題目等級 ${Math.round(store.pl||1)}</span><span>週任務徽章 ${(store.bdg||[]).length} 枚</span></p><p class="mrow"><a class="btn${store.HNnew?' due':''}" href="#honor">榮譽榜・${HONOR.reduce((a,h)=>a+((store.HN||{})[h.k]||[0])[0],0)}／${HONOR.length*3} 階${store.HNnew?'・有新徽章':''}</a><span>上課、闖關、對戰、比賽的徽章，每個分三階。</span></p>`+
   (L.length?`<ol class="recs">${L.map(row).join('')}</ol>`:'<div class="fb empty" role="status">還沒有對戰紀錄。去闖關或自由對戰，下完一盤就會記在這裡。</div>')}
 
 // ───────── 匯出：棋譜、GIF 動畫、MP4 影片 ─────────
@@ -2907,7 +2947,7 @@ function route(){stopPL();stopTimed();if(location.hash!=='#clock')ckPause();PL=n
   else if(h==='timed'){show();renderTimed();tab='home'}
   else if(h==='clock'){show();renderClock();tab='home'}
   else if(h==='cmp'){show();renderCmp();tab='home'}
-  else if(h==='mycmp'){show();renderMyCmp();tab='home'}else if(h==='mock'){show();renderMock();tab='home'}else if(h==='cmprec'){show();CRF=null;renderCR();setTimeout(()=>{if(VIEW==='cmprec'){CRN.k='';renderCR()}},120);document.fonts&&document.fonts.ready.then(()=>{if(VIEW==='cmprec'){CRN.k='';renderCR()}});tab='home'}else if(/^cmprec-/.test(h)){show();const x=h.slice(7);if(x==='new')crNew();else if(x.startsWith('new-'))crNew(x.slice(4));else renderCRD(x);tab='home'}
+  else if(h==='mycmp'){show();renderMyCmp();tab='home'}else if(h==='mock'){show();renderMock();tab='home'}else if(h==='honor'){show();renderHonor();tab='home'}else if(h==='cmprec'){show();CRF=null;renderCR();setTimeout(()=>{if(VIEW==='cmprec'){CRN.k='';renderCR()}},120);document.fonts&&document.fonts.ready.then(()=>{if(VIEW==='cmprec'){CRN.k='';renderCR()}});tab='home'}else if(/^cmprec-/.test(h)){show();const x=h.slice(7);if(x==='new')crNew();else if(x.startsWith('new-'))crNew(x.slice(4));else renderCRD(x);tab='home'}
   else if(h.startsWith('cmp-')){show();renderCmpD(h.slice(4));tab='home'}
   else if(h==='skill'){show();SKV=null;renderSkill();tab='home'}
   else if(h==='theme'){show();renderTheme();tab='home'}
@@ -2958,7 +2998,7 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
   else if(a.startsWith('cmp-'))cmpAct(a,b);
   else if(a.startsWith('mc-'))mcAct(a,b);
   else if(a.startsWith('mk-'))mkAct(a,b);
-  else if(a.startsWith('cr-'))crAct(a,b);
+  else if(a.startsWith('cr-'))crAct(a,b);if(a.startsWith('hn-'))hnAct(a,b);
   else if(a.startsWith('ol-'))olAct(a,b);
   else if(a.startsWith('ck-'))ckAct(a,b);
   else if(a==='tm-go'){if(location.hash!=='#timed')history.replaceState(null,'','#timed');openTimed(+b.dataset.s)}
@@ -2997,7 +3037,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.35.0',APP_DATE='2026-12-21';
+const APP_VER='1.36.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3278,7 +3318,7 @@ body{background:var(--bg)}
 /* 矮的手機直向（LINE／Safari 內建瀏覽器扣掉網址列、工具列約 375×560～740）：底部選單壓扁，沒有棋盤的頁面整頁等比例縮小，一頁放得下 */
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
   .tabs a{min-height:44px;font-size:15px}.tabs button{min-height:32px;font-size:14px}
-  #v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj)){zoom:.9}}
+  #v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hon)){zoom:.9}}
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
   #app:has(>.bw)>.bar{padding-bottom:4px;margin-bottom:4px;min-height:0}#app:has(>.bw)>.bar button{min-height:40px;font-size:15px;padding:2px 10px}
   #app:has(>.bw)>.bar h2{font-size:19px}#app:has(>.bw)>.bar .k{font-size:12px}#app:has(>.bw)>.bar .pg{font-size:20px}
@@ -3288,9 +3328,9 @@ body{background:var(--bg)}
   #app[data-view=count]>.say{grid-template-columns:1fr!important}#app[data-view=count]>.phs{line-height:1.25;font-size:14px}#app[data-view=count]>.phs b{font-size:16px!important}#app[data-view=count]>.phs select{min-height:32px}#app[data-view=count]>.phmo .btn{min-height:40px}
   #app:has(>.bw)>.ctl{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}#app:has(>.bw)>.ctl>.l{display:contents}
   #app:has(>.bw)>.ctl .btn{flex:1 1 44px;min-width:0;min-height:42px;padding:2px 3px;font-size:14px;white-space:nowrap}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:720px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj)){zoom:.84}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:660px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj)){zoom:.8}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj)){zoom:.72}#app[data-view=count]>.say{display:none}#app[data-view=count]>.phs p{margin:0}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:720px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hon)){zoom:.84}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:660px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hon)){zoom:.8}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hon)){zoom:.72}#app[data-view=count]>.say{display:none}#app[data-view=count]>.phs p{margin:0}}
 /* 首頁按鈕多了練習本：矮的橫向螢幕把按鈕排緊一點 */
 @media (min-aspect-ratio:5/4) and (max-height:900px){#v-home .cta{gap:6px}#v-home .cta .btn{min-height:42px;padding:4px 10px;font-size:16px}}
 /* 練習本 */
@@ -3491,6 +3531,23 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
 .go:has(.olgo){grid-template-columns:auto 1fr auto}.go .olgo{display:grid;place-items:center;text-align:center;line-height:1.15;padding:2px 10px}
 @media (max-width:420px){.go:has(.olgo){gap:6px}.go:has(.olgo) .btn{font-size:17px;padding:2px 8px}.go:has(.olgo) .btn.pri{font-size:20px}}
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:700px){.olcode b{width:54px;height:64px;font-size:38px}.olpad .btn{min-height:46px}}
+
+/* 榮譽榜：三階用框線區分（單框／雙框／黑底），字也寫「第幾階」 */
+.hon{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;max-width:760px;width:100%;margin:6px auto 0}
+.hngrid{display:grid;grid-template-columns:1.7em repeat(4,minmax(0,1fr));gap:3px 4px;align-content:start}
+.hng{margin:0;writing-mode:vertical-rl;justify-self:center;align-self:stretch;text-align:center;font:900 15px var(--display);letter-spacing:.3em;color:var(--kaki);border-right:2px solid var(--rule);padding-right:4px}
+.hn{display:flex;flex-direction:column;align-items:center;gap:0;padding:2px;min-height:44px;border:2px solid transparent;border-radius:6px;background:transparent;font:inherit;color:var(--ink);cursor:pointer}
+.hn.on{border-color:var(--ink);background:var(--card)}
+.hs{display:grid;place-items:center;width:40px;height:40px;border-radius:4px;margin-bottom:2px;font:900 24px var(--display);box-sizing:border-box}
+.hs.t0{border:2px dashed var(--soft);color:var(--soft)}
+.hs.t1{border:3px solid var(--ink);color:var(--ink);background:var(--card)}
+.hs.t2{border:6px double var(--ink);color:var(--ink);background:var(--card)}
+.hs.t3{border:3px solid var(--ink);background:var(--ink);color:#fff;box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 5px #fff}
+.hnn{font-size:14px;line-height:1.3;font-weight:800;white-space:nowrap}
+.hnt{font-size:14px;line-height:1.3;color:var(--soft)}
+.hnd{margin:0;padding:6px 8px;border-top:2px solid var(--rule);font-size:14px;line-height:1.45;min-height:2.9em}
+.hnsum{font:900 16px var(--display)}
+@media (min-width:700px){.hs{width:58px;height:58px;font-size:32px}.hng{font-size:17px}.hnn{font-size:16px}.hnd{font-size:17px}}
 </style>
 
 </body>

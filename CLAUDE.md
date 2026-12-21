@@ -337,3 +337,9 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 驗證：新影片先寫成帶檢查的版本（{cap}/{libs}/{no:[色,x,y,'ko'|'suicide']}），用引擎跑過才放進來；正式測試 core.test.js 會再檢查每一手合法。
 - 經典模板（style#kogi）格子表要 `.rows,.rows.two{gap:0}`，不然手機的 gap:8px 會讓格線斷掉。
 - 還沒做影片的課：真眼假眼、大眼小眼、雙活、收官、守角掛角拆邊、誰贏了（數地）、接不歸、枷吃。
+
+## v1.36.0 榮譽榜（2026-12-21）
+- `HONOR` 陣列（k,g 組,c 印字,n 名,u 單位,a 三階門檻,v 算目前值,how）。新增徽章直接往後加，記得每組最多 4 個（版面 1 欄組名＋4 欄）。
+- 拿到的階數 `store.HN[k]=[階,時間]` 只升不降；`store.HNnew` 未看新徽章數（進榮譽榜歸零）。
+- 對局次數另記 `store.HC`（gm 下完、aw 贏電腦、bg 13/19 路贏電腦、ol 線上），取它和 store.log 重算的較大值，舊存檔也算得到。
+- `hnCheck()` 在 save() 一開始跑（try 包住）；gOver／olOver 把回傳句子接在結束訊息後。路由 `#honor`，委派 `hn-`。
