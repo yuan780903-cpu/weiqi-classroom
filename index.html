@@ -238,7 +238,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   <p class="hoin"><a class="btn" href="#sgf">匯入棋譜</a>把老師或比賽的棋譜（SGF）貼進來，用講解畫面一手一手看。</p>
   <ul>
     <li>闖關共一百關、二十位守關者，每位五關。前十關是「吃子棋」（先吃到指定顆數的人獲勝，兒童入門最常用），第十一關起是數地盤的圍地棋，第五十一關起由神經網路角色守關。</li>
-    <li>圍地棋對 AI 輸了，下一盤會自動多讓你一子，贏了就少讓一子；可以在選角畫面關掉。</li>
+    <li>圍地棋對 AI 輸了，下一盤會自動多讓你一子，贏了就少讓一子；下棋中途落後很多，AI 也會下鬆一點，領先很多就下緊一點。可以在選角畫面把「讓子」改成「不讓子」關掉。</li>
     <li>每一盤下完都會記在這台裝置的「對戰紀錄」，最多保留一百盤，可以重看、請 AI 講解，或匯出棋譜、GIF 動畫、MP4 影片。</li>
     <li>動物棋友的 AI 在這一頁裡直接運算，棋力會一關比一關強，但最高只到入門後段，並不是段位水準。棋盤越大、關卡越高，AI 想得越久。</li>
     <li>十位動物（教室 30 級到 16 級）用的是這一頁自己的簡單 AI，棋力在入門範圍。</li>
@@ -1936,7 +1936,7 @@ function launch(cfg,level){LOADMSG='';if(cfg.ai&&cfg.ai.nn&&!NN.ready){renderLoa
 const oppName=()=>G.ai?OPP[G.opp].n:'白棋';
 function gOver(win,text){if(G.mt&&!G.mt.done){G.mt.done=1;text+=mkResult(win)}if(G.free&&G.ai&&!G.goal&&F.hcAuto&&win){const H=store.hc||(store.hc={}),k=G.opp+':'+G.n,cur0=H[k]||0,nx=win===B?(cur0<=2?0:cur0-1):Math.min(hcMax(G.n),cur0?cur0+1:2);H[k]=nx;if(nx!==cur0)text+=` 下一盤${nx?`讓你 ${nx} 子`:'不讓子'}。`}
   text+=qtEv('game')+(G.ai&&win===B?qtEv('win'):'')+(G.level&&win===B&&G.level>(store.lv||0)?qtEv('lv'):'');
-  G.over=text;G.win=win;setTimeout(()=>sfx(win===W&&G.ai?'lose':'win'),350);if(G.level&&win===B&&G.level>(store.lv||0))store.lv=G.level;logGame(win,text);hnAdd('gm');if(G.ai&&win===B){hnAdd('aw');if(G.n>=13)hnAdd('bg')}G.over+=hnCheck();save();G.mk=0;if(G.ai&&G.logE){const k=mistOf(G.logE).length;if(k){G.mk=k;G.over+=` 這盤有 ${k} 個地方可以再練，按「練錯題」。`}}}
+  G.over=text;G.win=win;setTimeout(()=>sfx(win===W&&G.ai?'lose':'win'),350);if(G.level&&win===B&&G.level>(store.lv||0))store.lv=G.level;logGame(win,text);hnAdd('gm');if(G.ai&&win===B){hnAdd('aw');if(G.n>=13)hnAdd('bg')}G.over+=hnCheck();save();G.mk=0;if(G.ai&&G.logE){const k=mistOf(G.logE).length;if(k){G.mk=k;G.over+=` 這盤有 ${k} 個地方可以再練，按「練錯題」。`}}if(G.ai&&!G.mt&&G.recs.length>=6)rcStart()}
 function checkCap(){if(!G.goal)return false;
   if(G.s.caps[B]>=G.goal){gOver(B,G.ai?`你贏了！你先吃到 ${G.goal} 顆。`:'黑棋贏了！');return true}
   if(G.s.caps[W]>=G.goal){gOver(W,G.ai?`${oppName()}贏了這一盤。再挑戰一次吧。`:'白棋贏了！');return true}return false}
@@ -2010,6 +2010,11 @@ function aiTurn(humanPassed){const tok=GT;G.busy=true;G.msg=oppName()+'正在想
       if(humanPassed){const sc=nnScore(e,s,W);if(sc.w>sc.b)return done(null)}
       if(!cs.list.length||e.pr[HW]>cs.maxp)return done(null);
       const fin=i=>done({i,t:move(s,i,W)});
+      // v1.51 逐手讓子調整：自由對戰＋讓子「自動」時，小朋友落後很多就下鬆一點，領先很多就下緊一點，讓棋一直有得拚
+      const dz=G.free&&!G.goal&&!G.mt&&F.hcAuto&&G.recs.length>=10?(e.win>.85?1:e.win<.25?-1:0):0;
+      if(dz){G.dz=G.dz||{up:0,dn:0};
+        if(dz>0&&(!cfg.T||Math.random()<.7)){G.dz.dn++;return fin(nnSample(e,cs,{T:Math.max(cfg.T||1,1.2)*1.5,cut:.03}))}
+        if(dz<0&&cfg.T&&Math.random()<.6){G.dz.up++;let b=cs.list[0];for(const i of cs.list)if(e.pr[i]>e.pr[b])b=i;return fin(b)}}
       if(cfg.V){const who=oppName(),fb=()=>document.querySelector('#app .fb');let last=0;
         return nnSearch(s,W,hist,cfg,i=>i<0?done(null):fin(i),n=>{const t=Date.now();if(t-last<1200)return;last=t;const el=fb();if(el)el.textContent=`${who}正在想…已經想了 ${n} 種變化`},()=>tok===GT)}
       let pick=cs.list[0];if(cfg.T)pick=nnSample(e,cs,cfg);else for(const i of cs.list)if(e.pr[i]>e.pr[pick])pick=i;
@@ -2047,7 +2052,7 @@ const startFree=()=>launch(freeCfg());
 function renderGame(){if(G.mt)return renderMatch();const C=G.cnt&&!G.over,who=G.ai?['你（黑棋）',oppName()]:['黑棋','白棋'];
   const head=G.level?bar(`第 ${G.level} 關`,`對戰・${oppName()}（教室 ${OPP[G.opp].rank}）`,'2／2'):bar('自由對戰',(G.ai?`對戰・${oppName()}（教室 ${OPP[G.opp].rank}）`:'兩人對下'),G.n+' 路','<button data-act="setup">← 重選</button>');
   const myTurn=!G.over&&!G.busy&&(!G.ai||G.turn===B),tip=F.teach&&myTurn&&!G.coach?coachTip():null,K=G.coach;const GAV=aivGame(myTurn);
-  const say=F.teach?`<div class="say tip${K?' coach':''}">${ANI('cat')}<p>${esc(C?'下完了！先看看哪些棋子已經死了，確認好再數子。':K?'△ '+K.why:G.over?'這盤下完了。按「看講解」，我陪你一手一手再看一次。':G.busy?'換對手想了，你也猜猜看它會下哪裡。':tip?tip.msg:'這一手沒有馬上能用的技巧。找寬一點的地方下，下之前先數數自己的氣。')}</p></div>`:'';
+  const say=G.over&&G.rc?rcHTML():F.teach?`<div class="say tip${K?' coach':''}">${ANI('cat')}<p>${esc(C?'下完了！先看看哪些棋子已經死了，確認好再數子。':K?'△ '+K.why:G.over?'這盤下完了。按「看講解」，我陪你一手一手再看一次。':G.busy?'換對手想了，你也猜猜看它會下哪裡。':tip?tip.msg:'這一手沒有馬上能用的技巧。找寬一點的地方下，下之前先數數自己的氣。')}</p></div>`:'';
   const rule=G.goal?`先吃到 ${G.goal} 顆的人贏。`:'比誰的棋子加地盤多。下完了就按「虛手」。';
   const fb=C?`<div class="fb" role="status"><span class="m">✕</span><span>打叉的是死子（會被拿走）。不對就點那塊棋改掉，對了按「確定，算輸贏」。</span></div>`:K?`<div class="fb" role="status"><span class="m">△</span><span>${K.at>=0?'按「退回重下」，改下三角形試試看；':''}按「繼續下」就照原本的下法。</span></div>`:G.over?`<div class="fb ok" role="status"><span class="m">○</span><span>${esc(G.over)}</span></div>`:G.msg?`<div class="fb" role="status"><span class="m">${G.busy?'…':'！'}</span><span>${esc(G.msg)}</span></div>`:`<div class="fb empty" role="status">${G.ai&&!G.recs.length?esc(OPP[G.opp].hi)+' ':''}${G.hc>=2?'':'黑棋先下。'}${rule}</div>`;
   const end=G.over?`<button class="btn" data-act="review">看講解</button><button class="btn" data-act="export">匯出</button>${G.mk?'<a class="btn" href="#mist">練錯題</a>':''}${G.level&&G.win===B&&G.level<100?`<a class="btn pri" href="#level-${G.level+1}">下一關</a>`:`<button class="btn pri" data-act="again">再一盤</button>`}`:`<button class="btn" data-act="again">重來</button>`;
@@ -2132,6 +2137,30 @@ async function rpAnalyze(){if(RPB)return;const gs=(store.log||[]).filter(e=>e.o>
       mv++;if(d>.15){bad++;ph[k<N/3?'開局':k<N*2/3?'中盤':'收官']++;ar[areaOf(r.i,src.n||gs[g].n)]++}else if(d<.03)ok++;if(k%6===5)await new Promise(r=>setTimeout(r,0))}}
   const top=Object.entries(ph).sort((a,b)=>b[1]-a[1])[0],ai=ar.indexOf(Math.max(...ar));
   store.RPA={t:Date.now(),g:gs.length,mv,bad,okp:mv?Math.round(ok/mv*100):0,ph:top[1]?top[0]:'',ar:bad>=2&&ar[ai]>=2?AREA[ai]:''};save();RPB=null;if(tok===GT)renderReport()}
+// ② v1.51 AI 一句話覆盤：下完棋，對手角色說出這盤的三個關鍵時刻（圍地棋用 KataGo 勝率變化；吃子棋看吃子）
+function rcPt(p,n){return AREA[areaOf(p,n)]}
+function rcRule(){const R=G.recs,n=G.n,L=[];let bb={k:-1,c:0},ww={k:-1,c:0};
+  R.forEach((r,k)=>{if(r.i<0)return;const c=r.after.captured.length;if(r.c===B&&c>bb.c)bb={k,c,i:r.i};if(r.c===W&&c>ww.c)ww={k,c,i:r.i}});
+  if(bb.c)L.push({g:1,t:`第 ${bb.k+1} 手你在${rcPt(bb.i,n)}吃掉我 ${bb.c} 顆，這手最漂亮。`});
+  if(ww.c)L.push({g:0,t:`第 ${ww.k+1} 手我在${rcPt(ww.i,n)}吃了你 ${ww.c} 顆。下之前先數數自己的氣。`});
+  const ms=G.logE?mistOf(G.logE):[];if(ms[0]){const m=ms[0],w={cap:'可以吃子卻沒吃',esc:'被叫吃卻沒有逃',dbl:'漏掉了雙叫吃',kill:'可以征子門吃卻讓我逃掉',live:'可以做活卻沒做',vital:'可以點眼卻沒點'}[m.kind];L.push({g:0,t:`第 ${m.k+1} 手${w}，按「練錯題」再試一次。`})}
+  if(!L.length)L.push({g:1,t:G.goal?'這盤沒有人吃到子。下次找找看，哪一顆白棋只剩一口氣？':'這盤下得很平穩，下次試試先佔角、再守邊。'});
+  return L.slice(0,3)}
+async function rcNN(tok){const R=G.recs,n=G.n,pts=[];for(let k=0;k<R.length;k++){const r=R[k];if(r.c!==B||r.i<0)continue;if(k%6===5)await new Promise(z=>setTimeout(z,0));if(tok!==GT)return null;
+    try{const e0=nnEval(r.before,B,R.slice(0,k)),e1=nnEval(r.after,W,R.slice(0,k+1)),d=e0.win-(1-e1.win),cs=nnCands(r.before,B,e0);let b=cs.list[0];for(const q of cs.list)if(e0.pr[q]>e0.pr[b])b=q;pts.push({k,i:r.i,d,b,top:b===r.i,w0:e0.win})}catch(e){}}
+  const L=[],bad=pts.filter(p=>p.d>.12).sort((a,b)=>b.d-a.d).slice(0,2).sort((a,b)=>a.k-b.k);
+  const good=pts.filter(p=>p.top&&p.w0<.85&&p.w0>.15).sort((a,b)=>b.k-a.k)[0]||pts.filter(p=>p.top).pop();
+  if(good)L.push({g:1,t:`第 ${good.k+1} 手你下在${rcPt(good.i,n)}，跟 AI 想的一樣，好棋！`});
+  bad.forEach(p=>{const A=rcPt(p.i,n),Bb=rcPt(p.b,n);L.push({g:0,t:A===Bb?`第 ${p.k+1} 手在${A}比較可惜，AI 覺得同一塊換一個點會更好。`:`第 ${p.k+1} 手下在${A}比較可惜，AI 覺得先下${Bb}會更好。`})});
+  if(!bad.length)L.push({g:1,t:'這盤沒有大失誤，下得很穩！'});
+  return L.slice(0,3)}
+function rcStart(){const tok=GT,g=G;G.rc={busy:1,L:[]};
+  const done=L=>{if(tok!==GT||g!==G)return;G.rc={L};if(VIEW==='game')renderGame();setTimeout(()=>{if(tok===GT&&g===G)rcSpeak()},1800)};
+  if(!G.goal&&G.n<=13&&NN.ready)setTimeout(()=>rcNN(tok).then(L=>{if(L)done(L)},()=>done(rcRule())),400);else setTimeout(()=>done(rcRule()),400)}
+function rcHTML(){const r=G.rc,op=OPP[G.opp]||OPP[0];if(r.busy)return`<div class="say rc">${ANI(op.a)}<p>${esc(op.n)}正在回想這盤棋…</p></div>`;if(!r.L.length)return'';
+  return`<div class="say rc">${ANI(op.a)}<div><b>${esc(op.n)}的覆盤</b><ol>${r.L.map(x=>`<li><span class="m" aria-hidden="true">${x.g?'○':'△'}</span>${esc(x.t)}</li>`).join('')}</ol></div><button class="btn sm" data-act="rc-say" aria-label="再聽一次覆盤">再聽</button></div>`}
+function rcSpeak(){if(!G||!G.rc||!G.rc.L||!G.rc.L.length||store.mute||store.nv||!window.speechSynthesis)return;try{speechSynthesis.cancel();const op=OPP[G.opp],role=OPP_ROLE[op.a]||'fc',v=roleVoice(role,G.opp),vx=ROLE_VOX[role];
+  ['這盤我來說說。'].concat(G.rc.L.map(x=>x.t.replace('「練錯題」','練錯題'))).forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';if(v)u.voice=v;u.rate=vx[0];u.pitch=vx[1];speechSynthesis.speak(u)})}catch(e){}}
 function renderPL(){const T=PL.tr;if(T)return renderTry();const f=PL.frames[PL.fi],n=PL.frames.length,endA=PL.fi===n-1,rv=PL.kind==='review',fm=rv?plForm():null;const PAV=aivPL(rv,f);
   const back=rv?`<button data-act="pl-back">← ${PL.src&&PL.src.imp?'匯入':PL.back?'紀錄':'回棋局'}</button>`:'';
   const keys=rv&&PL.keys&&PL.keys.length?`<div class="keys" role="group" aria-label="關鍵手"><span>關鍵手</span>${PL.keys.map(k=>`<button class="btn${PL.fi===k?' on':''}" data-act="pl-go" data-k="${k}">△ 第 ${k} 手</button>`).join('')}</div>`:'';
@@ -2910,7 +2939,7 @@ function ckAct(a,b){const c=CK&&CK.c;
 // 只看黑棋的手。每盤最多 3 題、同一個機會連續錯過只算一次。做對的記在 store.GM['對局時間:手數']=1。
 const MIST_C={};
 function colGroups(s,col){const seen=new Set(),gs=[];for(let i=0;i<s.g.length;i++){if(s.g[i]!==col||seen.has(i))continue;const g=group(s,i);g.stones.forEach(p=>seen.add(p));gs.push(g)}return gs}
-function mistScan(s,mine,cap,nextRec){const n=s.n,ws=colGroups(s,W);
+function mistScan(s,mine,cap,nextRec,fin){const n=s.n,ws=colGroups(s,W);
   // 1 漏吃：白棋有只剩一口氣的，吃得到卻沒吃
   let best=0,sol=[];for(const g of ws)if(g.libs.length===1){const p=g.libs[0],t=move(s,p,B);if(typeof t==='string')continue;const k=t.captured.length;if(k>best){best=k;sol=[p]}else if(k===best&&!sol.includes(p))sol.push(p)}
   if(best&&cap<best&&!sol.includes(mine))return{kind:'cap',task:{type:'capture',min:best},sol,n:best};
@@ -2920,22 +2949,46 @@ function mistScan(s,mine,cap,nextRec){const n=s.n,ws=colGroups(s,W);
   // 3 漏掉雙叫吃：只試白棋兩口氣的那些點
   if(!cap){const cand=new Set();for(const g of ws)if(g.libs.length===2)g.libs.forEach(p=>cand.add(p));const so=[];for(const p of cand)if(attempt({type:'double'},s,p).ok)so.push(p);
     if(so.length&&!so.includes(mine))return{kind:'dbl',task:{type:'double'},sol:so}}
+  if(cap||!fin||performance.now()-MIST_T0>MIST_BUDGET)return null;
+  return mistDeep(s,mine,nextRec,fin)}
+// v1.51 AI 死活題：程式讀棋判對錯（征子門吃、做活、點眼）。只收「後來真的出事」的：白棋逃掉、黑棋被吃、白棋活了
+let MIST_T0=0;const MIST_BUDGET=1500;
+function mistDeep(s,mine,nextRec,fin){const n=s.n,okAt=(task,p)=>{const a=attempt(task,s,p);return a.ok};
+  // 4 征子門吃：白棋兩口氣（2 顆以上），黑下對地方就逃不掉；白棋下一手後變成 3 口氣以上＝逃掉了
+  for(const g of colGroups(s,W).filter(g=>g.libs.length===2&&g.stones.length>=2).sort((a,b)=>b.stones.length-a.stones.length)){
+    const a=g.stones[0];if(!nextRec||nextRec.after.g[a]!==W||group(nextRec.after,a).libs.length<3)continue;
+    const task={type:'kill',at:[a%n,(a/n)|0],d:16};if(mine>=0&&okAt(task,mine))continue;
+    const cand=new Set();g.libs.forEach(p=>{cand.add(p);nb(n,p).forEach(q=>{if(s.g[q]===E)cand.add(q)})});
+    const all=[...new Set([...cand,...diagEmpty(s,g)])];
+    if(all.some(p=>okAt(task,p)))return{kind:'kill',task,sol:all.filter(p=>okAt(task,p)),n:g.stones.length}}
+  // 5 做活：黑棋被圍住（空點 ≤10），白先會死、黑先活得了，卻沒做活，最後被吃
+  for(const g of colGroups(s,B).filter(g=>g.stones.length>=3)){const a=g.stones[0];if(fin.g[a]===B)continue;const reg=lifeReg(s,a,W),em=reg.filter(p=>s.g[p]===E);
+    if(reg.length>30||em.length>10||em.length<2)continue;if(!lifeKill(s,a,W,W,null,null,reg))continue;
+    const task={type:'live',at:[a%n,(a/n)|0]},sol=em.filter(p=>okAt(task,p));if(sol.length&&!sol.includes(mine))return{kind:'live',task,sol,n:g.stones.length}}
+  // 6 點眼：白棋被圍住（空點 ≤10），白先活、黑先殺得死，卻沒點，最後白棋活了
+  for(const g of colGroups(s,W).filter(g=>g.stones.length>=3)){const a=g.stones[0];if(fin.g[a]!==W)continue;const reg=lifeReg(s,a,B),em=reg.filter(p=>s.g[p]===E);
+    if(reg.length>30||em.length>10||em.length<2)continue;if(lifeKill(s,a,B,W,null,null,reg))continue;
+    const task={type:'vital',at:[a%n,(a/n)|0]},sol=em.filter(p=>okAt(task,p));if(sol.length&&!sol.includes(mine))return{kind:'vital',task,sol,n:g.stones.length}}
   return null}
-function mistOf(e){if(MIST_C[e.t])return MIST_C[e.t];const out=[];if(e.o<0){MIST_C[e.t]=out;return out}const src=srcOfLog(e),last={};
-  src.recs.forEach((r,k)=>{if(r.c!==B||out.length>=3)return;const cap=r.i>=0?r.after.captured.length:0,m=mistScan(r.before,r.i,cap,src.recs[k+1]);if(!m)return;
+function diagEmpty(s,g){const n=s.n,out=new Set();for(const p of g.stones){const x=p%n,y=(p/n)|0;for(const[dx,dy]of[[1,1],[1,-1],[-1,1],[-1,-1],[2,0],[-2,0],[0,2],[0,-2]]){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<n&&Y<n&&s.g[X+Y*n]===E)out.add(X+Y*n)}}return[...out]}
+function mistOf(e){if(MIST_C[e.t])return MIST_C[e.t];const out=[];if(e.o<0){MIST_C[e.t]=out;return out}const src=srcOfLog(e),last={},fin=src.recs.length?src.recs[src.recs.length-1].after:null;MIST_T0=performance.now();
+  src.recs.forEach((r,k)=>{if(r.c!==B||out.length>=3)return;const cap=r.i>=0?r.after.captured.length:0,m=mistScan(r.before,r.i,cap,src.recs[k+1],fin);if(!m)return;
     const sig=m.sol.slice().sort((a,b)=>a-b).join(',');if(last[m.kind]===sig)return;last[m.kind]=sig;out.push(Object.assign({k,s:r.before,mine:r.i},m))});
   return MIST_C[e.t]=out}
 function mistPz(e,m){const n=e.n,rows=[];for(let y=0;y<n;y++){let r='';for(let x=0;x<n;x++){const v=m.s.g[x+y*n];r+=v===B?'X':v===W?'O':'.'}rows.push(r)}
   const d=new Date(e.t),opp=OPP[e.o]?OPP[e.o].n:'棋友',pre=`${d.getMonth()+1}/${d.getDate()} 對${opp}，第 ${m.k+1} 手：`,tri=m.mine>=0?'三角形是你那時下的地方。':'你那時虛手了。';
   const T={cap:['實戰・漏吃',`這裡可以吃掉 ${m.n} 顆白子。${tri}再找一次！`,'對了！下次在對局裡看到，馬上吃掉它。','這一步吃不到。找找看哪一塊白棋只剩一口氣。'],
     esc:['實戰・逃跑',`你有 ${m.n} 顆黑子被叫吃，後來被吃掉了。${tri}怎麼救它？`,'救回來了！被叫吃的時候，先看能不能逃，或是吃掉叫吃你的白子。','這樣還是只剩一口氣。往空的地方逃，或吃掉叫吃你的白子。'],
+    kill:['實戰・征子門吃',`這塊 ${m.n} 顆白棋只有兩口氣，其實逃不掉。${tri}怎麼下才不讓它跑？`,'抓住了！先想白棋會往哪裡逃，再把路堵住。','白棋還逃得掉。想一想：從哪邊叫吃把它趕到邊上，或先把門關上。'],
+    live:['實戰・做活',`這塊 ${m.n} 顆黑棋被圍住，後來被吃掉了。${tri}下哪裡可以做出兩隻眼？`,'活了！被圍住的時候，先把眼的空間做大、做出兩隻眼。','這樣白棋還能點眼。找找看：哪一點是兩隻眼的關鍵？'],
+    vital:['實戰・點眼',`這塊 ${m.n} 顆白棋被圍住，還沒有兩隻眼，後來卻活了。${tri}點哪裡它就做不活？`,'點中要害！白棋做不出兩隻眼了。','白棋還能做出兩隻眼。找它眼位正中間的那一點。'],
     dbl:['實戰・雙叫吃',`這裡有一手可以同時叫吃兩塊白棋。${tri}找找看！`,'雙叫吃！白棋只能救一邊。','要讓兩塊白棋同時只剩一口氣，而且自己不能只剩一口氣。']}[m.kind];
   return{tag:T[0],say:pre+T[1],board:rows,task:m.task,mark:m.mine>=0?[[m.mine%n,(m.mine/n)|0]]:[],ok:T[2],no:T[3],_g:e.t+':'+m.k}}
 function mistAll(){const out=[];for(const e of (store.log||[]).slice().reverse().filter(e=>e.o>=0).slice(0,20)){for(const m of mistOf(e))out.push(mistPz(e,m));if(out.length>=30)break}return out.slice(0,30)}
 function openMist(){const steps=mistAll(),G0=store.GM||{};if(!steps.length)return renderMistEmpty();const un=steps.filter(p=>!G0[p._g]),done=steps.filter(p=>G0[p._g]);
   deck={kind:'mist',steps:un.concat(done),si:0,undone:un.length};loadStep()}
 function renderMistEmpty(){const n=(store.log||[]).filter(e=>e.o>=0).length;$('app').innerHTML=bar('實戰錯題',n?'沒有找到錯手':'還沒有對局')+`<section class="fin"><div class="stamp">${n?'很棒':'空白'}</div>`+
-  (n?`<h2>最近的對局沒有找到錯手</h2><p>會找的錯手有三種：能吃卻沒吃、被叫吃卻沒逃、漏掉雙叫吃。只看你和動物、人物棋友下的棋。</p>`:`<h2>先去下一盤棋</h2><p>和動物或人物棋友下完一盤，這裡會自動找出能吃卻沒吃、被叫吃卻沒逃、漏掉雙叫吃的地方，變成題目給你練。</p>`)+
+  (n?`<h2>最近的對局沒有找到錯手</h2><p>會找的錯手：能吃卻沒吃、被叫吃卻沒逃、漏掉雙叫吃、該征子門吃卻讓它逃掉、該做活沒做活、該點眼沒點。只看你和動物、人物棋友下的棋。</p>`:`<h2>先去下一盤棋</h2><p>和動物或人物棋友下完一盤，這裡會自動找出能吃卻沒吃、被叫吃卻沒逃、漏掉雙叫吃、征子門吃、做活、點眼的地方，變成題目給你練。</p>`)+
   `<div class="cta"><a class="btn pri" href="#play">去下棋</a><a class="btn" href="#records">對戰紀錄</a></div></section>`}
 function mistCount(){const G0=store.GM||{},a=mistAll();return{all:a.length,un:a.filter(p=>!G0[p._g]).length}}
 // ───────── 匯入 SGF 打譜：只讀主線（每個分支取第一條），AB/AW/AE 擺子、B/W 落子、C 註解 ─────────
@@ -3149,6 +3202,7 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
   else if(a==='rcpg'){RCP+=+b.dataset.k;renderRecords()}else if(a==='rec'){const e=(store.log||[])[+b.dataset.k];if(e)openReview(srcOfLog(e),()=>renderRecords())}
   else if(a==='aiv'){store.aiv=!store.aiv;save();if(b.dataset.k==='p')renderPL();else renderGame()}
   else if(a==='rp-ai'){rpAnalyze()}
+  else if(a==='rc-say'){rcSpeak()}
   else if(a==='opp'){F.opp=+b.dataset.k;renderSetup();oppSay(F.opp)}
   else if(a==='teach'){F.teach=!F.teach;if(VIEW==='setup')renderSetup();else renderGame()}
   else if(a==='start')startFree();
@@ -3234,7 +3288,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.50.2',APP_DATE='2026-12-21';
+const APP_VER='1.51.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -4012,7 +4066,22 @@ details.note .npg span{font-size:16px}
   .pick.opp>button b{font-size:14px!important;letter-spacing:-.03em}
   .bar .k{font-size:14px!important}
   #app .dots{gap:4px}
+  #app:has(>.bw):not(:has(>.dots)){grid-template-columns:minmax(0,calc(100dvh - 20px)) minmax(230px,260px)!important;column-gap:14px}
+  #app:has(>.bw) .fb{height:auto!important;font-size:17px!important;line-height:1.4!important;padding-top:6px;padding-bottom:6px}#app:has(>.bw) .fb *{line-height:1.4!important}
+  #app:has(>.bw):not(:has(>.dots))>.bar{gap:8px}#app:has(>.bw):not(:has(>.dots))>.bar h2{font-size:18px!important;line-height:1.25}#app:has(>.bw):not(:has(>.dots))>.bar a,#app:has(>.bw):not(:has(>.dots))>.bar button{padding:3px 8px}
 }
+/* v1.51 一句話覆盤 */
+.skpv .sk-stamp span,.skpv .sk-stamp small{display:none}
+#app .fb{flex-shrink:0}
+#app .say.rc>svg{grid-column:1}#app .say.rc>div,#app .say.rc>p{grid-column:2;min-width:0}#app .say.rc>.btn{grid-column:3}
+#app .say.rc{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:4px 0;padding:4px 8px}#app .say.rc svg{width:40px;height:40px}
+#app .say.rc p{font-size:16px;min-height:0}
+.say.rc b{font:900 16px var(--display)}
+.say.rc ol{list-style:none;margin:2px 0 0;padding:0;font-size:15px;line-height:1.4}
+.say.rc li{display:flex;gap:6px}.say.rc .m{font-weight:900;flex:none}
+@media (max-width:600px){#app .say.rc ol{font-size:14px;line-height:1.3}#app .say.rc b{font-size:14px}}
+@media (max-height:700px){#app .say.rc li:nth-child(n+2){display:none}#app .say.rc b{display:none}#app .say.rc svg{display:none}}
+#app .say.rc .btn.sm{min-height:44px;min-width:56px;padding:4px 10px;white-space:nowrap;writing-mode:horizontal-tb}
 </style>
 
 </body>

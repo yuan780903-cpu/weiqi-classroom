@@ -467,3 +467,10 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 
 ## v1.50.2
 - 比賽紀錄表單 #crNote 的 placeholder 改短（一行放得下）。注意：小螢幕上 label[for=crNote] 是刻意隱藏的（只給讀屏軟體），掃描會誤報成「切字」，不用理它。
+
+## v1.51.0（2026-12-21）AI 死活題／一句話覆盤／逐手讓子
+- mistScan 後接 mistDeep（MIST_BUDGET 1500ms，MIST_T0 在 mistOf 設）：kill（兩氣白塊逃掉→征子門吃，d:16）、live（黑塊被殺→做活）、vital（白塊活了→點眼），答案一律 attempt 驗證；測試時要自己設 MIST_T0=performance.now()。
+- 覆盤：gOver 後 rcStart()；圍地≤13路且 NN 就緒用 rcNN（逐手勝率差>.12 為失誤），否則 rcRule；rcHTML 放在 .say.rc，rcSpeak 用角色聲音。沒內容時 rcRule 給預設一句。CSS：max-height:700px 只顯示第一句。
+- 逐手讓子：aiTurn 的 NN 分支，G.free&&!G.goal&&F.hcAuto 且 ≥10 手，白勝率>.85 七成機率改用高溫取樣、<.25 六成機率選最佳；G.dz 記次數。
+- Boox 橫向（760–899）：無 .dots 的棋盤頁右欄 230–260px、標題 18px、.fb 高度自動；有題號頁維持原寬。
+- 技巧印章預覽內小字全尺寸隱藏。
