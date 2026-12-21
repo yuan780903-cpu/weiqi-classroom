@@ -442,3 +442,9 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 選單收起：html.navoff，存 localStorage `weiqi-navoff`；#navHide 在設定裡、#navOn 浮在右下。
 - 語音一律經 twV(u)：挑 zh-TW／台灣語音（美佳、Google 國語（臺灣）、Microsoft Hsiao*）。
 - oppSay(i)：選角色時說「叫聲！我是X，我的必殺技是「Y」！」，OPP_CALL 叫聲、OPP_VOX 語速音高；音效關掉不說。
+
+## v1.48.0 角色聲音（程式合成）
+- 使用者原本想下載公有領域錄音，維基共享資源動物音檔幾乎都是 CC BY／BY-SA，後來改定全部程式合成，不放任何外部音檔。
+- CHAR_SND[o.a](t) 回傳秒數：積木 vo()（振盪器＋滑音／顫音／AM／濾波）、nz()（噪音＋濾波）、bell()（鐘的非諧泛音）。
+- oppSay(i)：先 CHAR_SND，等聲音長度後 speechSynthesis 說「我是X，我的必殺技是「Y」！」；OPP_VOX 調語速音高。
+- 驗證法：把 AC 換成 OfflineAudioContext 逐一 render，看峰值 <1、RMS 不要太小。

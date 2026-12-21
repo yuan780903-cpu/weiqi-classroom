@@ -1568,10 +1568,60 @@ let TWV=null;
 function twPick(){try{const vs=speechSynthesis.getVoices()||[];const tw=vs.filter(v=>/zh[-_]TW|zh[-_]Hant|cmn[-_]Hant/i.test(v.lang)||/臺灣|台灣|Taiwan|Mei-?Jia|美佳|Hsiao|YunJhe/i.test(v.name));TWV=tw.find(v=>/Google|Natural|Online|HsiaoChen|Mei-?Jia|美佳/i.test(v.name))||tw[0]||null}catch(e){}return TWV}
 try{if(window.speechSynthesis){twPick();speechSynthesis.addEventListener('voiceschanged',twPick)}}catch(e){}
 function twV(u){u.lang='zh-TW';const v=TWV||twPick();if(v)u.voice=v;return u}
-// 選到角色：先叫一聲，再說自己的必殺技（音效關掉時不說）
-const OPP_CALL={chick:'啾啾',rabbit:'噗噗',squirrel:'吱吱',frog:'呱呱',penguin:'嘎嘎',fox:'嗷嗚',panda:'呼嚕呼嚕',tiger:'吼',owl:'咕咕',dragon:'吼嗚',p5:'嗶嗶',p9:'嗶嗶',p19:'嗶嗶'};
+// v1.48.0 選到角色：先放角色的聲音（全部程式即時合成，沒有下載任何音檔），再用台灣人聲說自己的必殺技（音效關掉時都不出聲）
+// 積木：vo 振盪器（可滑音、顫音、濾波）、nz 噪音（帶通／低通）。每個角色回傳聲音長度（秒），講話接在後面。
+let NZB=null;
+function nzBuf(){if(NZB)return NZB;const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return NZB=b}
+function env(g,t,dur,v,at,rel){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(at||.01));g.gain.setValueAtTime(v,Math.max(t+(at||.01),t+dur-(rel||.05)));g.gain.exponentialRampToValueAtTime(.0001,t+dur)}
+function vo(t,dur,o){const x=AC.createOscillator(),g=AC.createGain();x.type=o.w||'sine';const f=x.frequency;f.setValueAtTime(o.f,t);
+  if(o.pts)o.pts.forEach(([dt,v])=>f.exponentialRampToValueAtTime(v,t+dt));else if(o.to)f.exponentialRampToValueAtTime(o.to,t+dur);
+  let last=x;if(o.vib){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=o.vib;lg.gain.value=o.vd||o.f*.03;l.connect(lg);lg.connect(f);l.start(t);l.stop(t+dur+.05)}
+  if(o.am){const l=AC.createOscillator(),lg=AC.createGain(),m=AC.createGain();m.gain.value=.5;l.frequency.value=o.am;lg.gain.value=.5;l.connect(lg);lg.connect(m.gain);x.connect(m);last=m;l.start(t);l.stop(t+dur+.05)}
+  if(o.bp){const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=o.bp;fl.Q.value=o.q||3;last.connect(fl);last=fl}
+  if(o.lp){const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;last.connect(fl);last=fl}
+  last.connect(g);g.connect(AC.destination);env(g,t,dur,o.v||.2,o.at,o.rel);x.start(t);x.stop(t+dur+.05)}
+function nz(t,dur,o){const x=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();x.buffer=nzBuf();x.loop=true;fl.type=o.type||'bandpass';fl.frequency.setValueAtTime(o.f,t);if(o.to)fl.frequency.exponentialRampToValueAtTime(o.to,t+dur);fl.Q.value=o.q||1;
+  x.connect(fl);fl.connect(g);g.connect(AC.destination);env(g,t,dur,o.v||.2,o.at,o.rel);x.start(t,Math.random());x.stop(t+dur+.05)}
+const bell=(t,f,dur,v)=>[[1,1],[2.76,.5],[5.4,.3],[8.9,.15]].forEach(([r,a])=>vo(t,dur*(1.1-r/12),{f:f*r,v:v*a,at:.004,rel:dur*.8}));
+const CHAR_SND={
+ chick:t=>{for(let i=0;i<4;i++)vo(t+i*.15,.09,{f:2900,to:4300,v:.16,at:.006,vib:40,vd:120});return .62},                      // 小雞：啾啾啾啾
+ rabbit:t=>{[0,.13,.26].forEach(d=>nz(t+d,.06,{f:3200,q:2,v:.12,at:.005}));vo(t+.45,.16,{f:110,to:45,v:.5,at:.003});nz(t+.45,.05,{f:400,v:.2,type:'lowpass'});return .66},   // 兔子：嗅嗅嗅＋後腳咚
+ squirrel:t=>{for(let i=0;i<9;i++)vo(t+i*.055,.035,{w:'triangle',f:3400-i*60,to:2200,v:.32,at:.003});return .55},             // 松鼠：吱吱吱快速連叫
+ frog:t=>{[0,.42].forEach(d=>vo(t+d,.3,{w:'sawtooth',f:180,pts:[[.12,230],[.3,160]],am:38,bp:700,q:2,v:.5,at:.02}));return .78}, // 青蛙：呱—呱
+ penguin:t=>{[0,.3,.6].forEach((d,i)=>{nz(t+d,.08,{f:1200,v:.05});vo(t+d+.06,.22,{w:'sawtooth',f:330+i*30,pts:[[.08,520],[.22,300]],am:14,bp:950,q:2.5,v:.45})});return .95},  // 企鵝：嘎嘎嘎（驢叫般的呼喊）
+ fox:t=>{[0,.32].forEach(d=>vo(t+d,.24,{w:'sawtooth',f:650,pts:[[.07,1250],[.24,520]],bp:1500,q:3,v:.4,vib:28,vd:60}));return .6}, // 狐狸：嗷嗚（高聲尖叫）
+ panda:t=>{vo(t,.45,{w:'sawtooth',f:300,pts:[[.15,380],[.45,280]],vib:7,vd:18,bp:750,q:2,v:.4,at:.04});nz(t+.5,.2,{f:500,v:.06,type:'lowpass'});return .74}, // 熊貓：咩～的撒嬌叫聲＋呼氣
+ tiger:t=>{vo(t,1.1,{w:'sawtooth',f:95,pts:[[.35,120],[1.1,70]],vib:23,vd:16,lp:700,v:.6,at:.18,rel:.5});nz(t,1.1,{f:500,to:250,q:.8,v:.25,type:'lowpass',at:.2,rel:.5});return 1.15}, // 老虎：吼——
+ owl:t=>{[[0,.32],[.5,.16],[.7,.38]].forEach(([d,l])=>{vo(t+d,l,{f:400,to:360,v:.38,at:.05,rel:.12});nz(t+d,l,{f:400,q:4,v:.04})});return 1.1}, // 貓頭鷹：咕—咕咕—
+ dragon:t=>{vo(t,1.2,{w:'sawtooth',f:70,pts:[[.4,110],[1.2,55]],vib:17,vd:14,lp:600,v:.55,at:.2,rel:.5});nz(t+.3,.9,{f:1500,to:4000,q:.7,v:.14,at:.25});return 1.25}, // 小青龍：低吼＋噴火嘶聲
+ p1:t=>{[784,988,1175,1568].forEach((f,i)=>vo(t+i*.1,.3,{w:'triangle',f,v:.18,at:.005,rel:.2}));return .62},          // 小安：木琴叮叮咚
+ p2:t=>{[0,.32,.56,.74].forEach((d,i)=>{vo(t+d,.12,{f:150,to:60,v:.55-i*.1,at:.003});nz(t+d,.04,{f:800,v:.15-i*.03})});return .9}, // 阿哲：拍籃球
+ p3:t=>{for(let i=0;i<7;i++)bell(t+i*.06,1047*Math.pow(2,i/7),.5,.05);return .85},                                      // 米米：風鈴滑音
+ p4:t=>{for(let i=0;i<4;i++)nz(t+i*.25,.03,{f:i%2?2600:3400,q:2,v:1.2,at:.002});return 1},                            // 小宇：時鐘滴答（讓我想一想）
+ p5:t=>{[880,1320,990,1760].forEach((f,i)=>vo(t+i*.11,.08,{w:'square',f,v:.08,at:.003}));return .5},                  // 豆豆：嗶嗶運算
+ p6:t=>{nz(t,.35,{f:600,to:5000,q:2,v:.25,at:.05,rel:.12});vo(t+.33,.12,{w:'triangle',f:1400,to:2100,v:.15});return .5}, // 柚子：咻一下
+ p7:t=>{[0,.2,.4].forEach(d=>{nz(t+d,.09,{f:350,q:1.2,v:.35,at:.004,type:'lowpass'});vo(t+d,.08,{f:140,to:80,v:.25,at:.003})});return .6}, // 阿丹：大口吃掉（嗷嗚嗷嗚）
+ p8:t=>{bell(t,1568,.9,.12);bell(t+.18,2093,.8,.09);return .8},                                                        // 小晴：清脆晴天鈴
+ p9:t=>{for(let i=0;i<10;i++)vo(t+i*.05,.04,{w:'square',f:600+((i*373)%900),v:.1,at:.002});vo(t+.52,.15,{f:1500,v:.1});return .7}, // 阿布：讀取定石資料庫
+ p10:t=>{nz(t,.6,{f:900,to:1800,q:2,v:.3,at:.08,rel:.15});bell(t+.7,2637,.4,.1);return 1},                             // 秀英阿嬤：倒茶＋茶杯輕碰
+ p11:t=>{bell(t,784,.9,.16);bell(t+.45,659,1,.16);return 1.25},                                                       // 林老師：上課鐘 噹—噹
+ p12:t=>{nz(t,.75,{f:700,to:2000,q:2,v:.45,at:.1,rel:.2});nz(t,.75,{f:250,v:.15,type:'lowpass'});return .85},          // 金水阿公：泡茶倒水
+ p13:t=>{[0,.28].forEach(d=>{vo(t+d,.09,{w:'triangle',f:1900,to:1700,v:.35,at:.002});nz(t+d,.03,{f:2500,q:3,v:.3,at:.002})});return .5}, // 小師妹：道場拍子木 啪啪
+ p14:t=>{nz(t,.22,{f:400,to:2500,q:1.5,v:.25,at:.03});vo(t+.22,.18,{f:120,to:50,v:.6,at:.003});nz(t+.22,.06,{f:600,v:.3,type:'lowpass'});return .5}, // 大師兄：揮拳＋砰
+ p15:t=>{[523,659,784,1047,1319].forEach((f,i)=>vo(t+i*.07,.14,{w:'triangle',f,v:.15}));return .55},                   // 小嵐：往上衝刺
+ p16:t=>{vo(t,.55,{f:2400,v:.18,am:28,at:.02,rel:.08});return .65},                                                    // 陳教練：吹哨子
+ p17:t=>{nz(t,1,{f:500,to:1200,q:1,v:.3,at:.35,rel:.45});bell(t+.5,1319,.6,.05);return 1},                            // 雲姊：一陣輕風
+ p18:t=>{bell(t,196,1.6,.25);return 1.3},                                                                              // 白眉道長：山寺鐘聲
+ p19:t=>{vo(t,.5,{w:'sawtooth',f:120,to:900,lp:1600,v:.15,at:.05});vo(t+.52,.12,{w:'square',f:1760,v:.08});vo(t+.68,.12,{w:'square',f:1760,v:.08});return .85}, // 鐵心：機器啟動＋嗶嗶
+ p20:t=>{[2093,2637,3136,4186].forEach((f,i)=>bell(t+i*.12,f,1,.05));nz(t,1,{f:6000,q:2,v:.02,at:.3});return 1.1},        // 棋仙：仙氣鈴音
+ p21:t=>{[0,.18,.3].forEach(d=>nz(t+d,.05,{f:4500,q:1.2,v:.6,at:.003}));nz(t+.5,.25,{f:2500,to:1200,q:1,v:.22,at:.02});return .8}, // 蘇教授：粉筆叩叩＋翻頁
+ p22:t=>{nz(t,1.2,{f:300,to:800,q:.6,v:.4,at:.45,rel:.6,type:'lowpass'});vo(t+.4,.25,{f:1900,pts:[[.08,2300],[.25,1500]],v:.08});vo(t+.72,.22,{f:2000,pts:[[.07,2400],[.22,1600]],v:.07});return 1.2} // 海伯：海浪＋海鷗
+};
 const OPP_VOX={p10:[.9,.75],p11:[1,1],p12:[.85,.7],p16:[1,.9],p17:[1,1.1],p18:[.85,.7],p20:[.85,.65],p21:[.95,.85],p22:[.9,.7],p5:[1.1,.6],p9:[1.1,.6],p19:[1,.5]};
-function oppSay(i){if(store.mute)return;const o=OPP[i],g=SIG[i];if(!o||!g)return;try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const c=OPP_CALL[o.a];const u=twV(new SpeechSynthesisUtterance(`${c?c+'！':''}我是${o.n}，我的必殺技是「${g.m}」！`));const vx=OPP_VOX[o.a]||(i<ANIMALS?[1.1,1.6]:[1.05,1.35]);u.rate=vx[0];u.pitch=vx[1];speechSynthesis.speak(u)}catch(e){}}
+let OPPT=0;
+function oppSay(i){if(store.mute)return;const o=OPP[i],g=SIG[i];if(!o||!g)return;clearTimeout(OPPT);let d=0;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const f=CHAR_SND[o.a];if(f)d=f(AC.currentTime+.03)}catch(e){}
+  try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=twV(new SpeechSynthesisUtterance(`我是${o.n}，我的必殺技是「${g.m}」！`));const vx=OPP_VOX[o.a]||(i<ANIMALS?[1.1,1.6]:[1.05,1.35]);u.rate=vx[0];u.pitch=vx[1];OPPT=setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){}},d*1000+80)}catch(e){}}
 function sayMove(text){if(store.mute||store.nv)return;try{if(!window.speechSynthesis)return;speechSynthesis.cancel();setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(text);twV(u);u.rate=1.05;u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}},1100)}catch(e){}}
 // 印章外框（寬 400、高 180 的座標）
 const FR=(()=>{const K='#1d1d24',pts=(N,f)=>{let d='';for(let k=0;k<N;k++){const a=k/N*Math.PI*2,[x,y]=f(a,k);d+=(k?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d+'Z'},
@@ -3101,7 +3151,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.47.0',APP_DATE='2026-12-21';
+const APP_VER='1.48.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
