@@ -1814,10 +1814,10 @@ function renderDeck(){const d=deck,app=$('app'),st=d.steps[d.si];
 let G=null,GT=0,F={n:9,goal:3,opp:1,teach:false,hcAuto:true};
 function freeCfg(){const c=freeCfg0();if(c.ai&&!c.goal&&F.hcAuto)c.hc=(store.hc||{})[hcKey()]||0;return c}
 function freeCfg0(){const o=F.opp;if(o>=ANIMALS)return{n:F.n,goal:0,opp:o,free:true,ai:{nn:OPP[o].nn}};return{n:F.n,goal:F.goal,opp:o,free:true,ai:o<0?null:F.goal?{h:o<2?0:o<5?1:2,nz:1-(o%3)*.25}:{P:[40,80,150,300,600,1200,2000,3000,4500,6000][o]}}}
-function startGame(cfg,level){GT++;const s=initBoard(cfg.n,cfg.hc||0),first=(cfg.hc||0)>=2?W:B;G=Object.assign({},cfg,{level:level||0,s,init:s,turn:first,recs:[],passes:0,over:'',win:0,msg:'',ghosts:[],own:null,busy:false});renderGame();if(first===W&&G.ai)aiTurn(false)}
-function launch(cfg,level){LOADMSG='';if(cfg.ai&&cfg.ai.nn&&!NN.ready){renderLoading(OPP[cfg.opp]);nnLoad().then(()=>{if(VIEW==='loading')startGame(cfg,level)},()=>{if(VIEW!=='loading')return;if(level){loadStep();cur.msg='棋力引擎載入失敗，請確認網路後再按一次。';renderDeck()}else{LOADMSG='棋力引擎載入失敗，請確認網路後再按一次開始。';renderSetup()}})}else startGame(cfg,level)}
+function startGame(cfg,level){GT++;const s=initBoard(cfg.n,cfg.hc||0),first=(cfg.hc||0)>=2?W:B;G=Object.assign({},cfg,{level:level||0,s,init:s,turn:first,recs:[],passes:0,over:'',win:0,msg:'',ghosts:[],own:null,busy:false});if(cfg.mt)mtInit();renderGame();if(first===W&&G.ai)aiTurn(false)}
+function launch(cfg,level){LOADMSG='';if(cfg.ai&&cfg.ai.nn&&!NN.ready){renderLoading(OPP[cfg.opp]);nnLoad().then(()=>{if(VIEW==='loading')startGame(cfg,level)},()=>{if(VIEW!=='loading')return;if(cfg.mt){renderMock();alert('棋力引擎載入失敗，請確認網路後再按一次開始。')}else if(level){loadStep();cur.msg='棋力引擎載入失敗，請確認網路後再按一次。';renderDeck()}else{LOADMSG='棋力引擎載入失敗，請確認網路後再按一次開始。';renderSetup()}})}else startGame(cfg,level)}
 const oppName=()=>G.ai?OPP[G.opp].n:'白棋';
-function gOver(win,text){if(G.free&&G.ai&&!G.goal&&F.hcAuto&&win){const H=store.hc||(store.hc={}),k=G.opp+':'+G.n,cur0=H[k]||0,nx=win===B?(cur0<=2?0:cur0-1):Math.min(hcMax(G.n),cur0?cur0+1:2);H[k]=nx;if(nx!==cur0)text+=` 下一盤${nx?`讓你 ${nx} 子`:'不讓子'}。`}
+function gOver(win,text){if(G.mt&&!G.mt.done){G.mt.done=1;text+=mkResult(win)}if(G.free&&G.ai&&!G.goal&&F.hcAuto&&win){const H=store.hc||(store.hc={}),k=G.opp+':'+G.n,cur0=H[k]||0,nx=win===B?(cur0<=2?0:cur0-1):Math.min(hcMax(G.n),cur0?cur0+1:2);H[k]=nx;if(nx!==cur0)text+=` 下一盤${nx?`讓你 ${nx} 子`:'不讓子'}。`}
   text+=qtEv('game')+(G.ai&&win===B?qtEv('win'):'')+(G.level&&win===B&&G.level>(store.lv||0)?qtEv('lv'):'');
   G.over=text;G.win=win;setTimeout(()=>sfx(win===W&&G.ai?'lose':'win'),350);if(G.level&&win===B&&G.level>(store.lv||0))store.lv=G.level;logGame(win,text);save();G.mk=0;if(G.ai&&G.logE){const k=mistOf(G.logE).length;if(k){G.mk=k;G.over+=` 這盤有 ${k} 個地方可以再練，按「練錯題」。`}}}
 function checkCap(){if(!G.goal)return false;
@@ -1845,7 +1845,7 @@ function tapGame(i){if(G&&G.cnt&&!G.over){if(i>=0)cntTap(i);return}if(!G||G.over
   if(checkCap())return renderGame();
   G.turn=3-c;
   // 教學模式：小朋友下錯了，先停下來說明原因，按「繼續下」對手才下
-  if(G.ai&&F.teach&&c===B&&!G.stamp){G.busy=true;G.msg='墨墨老師看一下這一手…';renderGame();const tok=GT;
+  if(G.ai&&F.teach&&!G.mt&&c===B&&!G.stamp){G.busy=true;G.msg='墨墨老師看一下這一手…';renderGame();const tok=GT;
     return setTimeout(()=>{if(tok!==GT)return;let m=null;try{m=coachCheck(before,i,c,t,hist)}catch(e){}G.busy=false;
       if(m){G.coach=m;return renderGame()}aiTurn(false)},30)}
   if(G.ai)aiTurn(false);else{G.msg=(G.turn===B?'黑':'白')+'棋下。';renderGame()}}
@@ -1900,7 +1900,7 @@ function aiTurn(humanPassed){const tok=GT;G.busy=true;G.msg=oppName()+'正在想
     if(G.ai.P){if(humanPassed){const e=estimate(G.s,W,G.n>13?60:120);if(e.w>e.b)return done(null)}
       mcSearch(G.s,W,G.ai.P,7000,done)}
     else done(aiMove(G.s,W,G.ai.h,G.ai.nz))},40)}
-function undoGame(){if(G.busy)return;let k=G.recs.length-1;if(G.ai)while(k>=0&&G.recs[k].c!==B)k--;if(k<0)return;const r=G.recs[k];G.recs.length=k;
+function undoGame(){if(G.busy||G.mt)return;let k=G.recs.length-1;if(G.ai)while(k>=0&&G.recs[k].c!==B)k--;if(k<0)return;const r=G.recs[k];G.recs.length=k;
   G.s=r.before;G.turn=r.c;G.over='';G.win=0;G.own=null;G.ghosts=[];G.passes=0;G.stamp=null;G.coach=null;G.hintAt=-1;for(let j=G.recs.length-1;j>=0&&G.recs[j].i<0;j--)G.passes++;G.msg='退回上一手。';renderGame()}
 let LOADMSG='';
 // 棋風（依 OPP 編號）：給小朋友看的一句話，只是角色個性，不代表真正的棋力
@@ -1927,7 +1927,7 @@ function renderSetup(){const sel=(id,lab,list,v,dis)=>`<label for="${id}">${lab}
 function nnLoad(){if(!NN.loading)NN.loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='kata.js';s.onload=()=>nnInit(window.KATA).then(res,rej);s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)}).catch(e=>{NN.loading=null;throw e});return NN.loading}
 function renderLoading(c){$('app').innerHTML=bar('自由對戰','準備中')+sayBox(c.a,`${c.n}正在暖身…第一次要下載棋力引擎（約 8 MB），請等一下。`)+'<div class="fb" role="status"><span class="m">…</span><span>正在載入神經網路棋力引擎</span></div>'}
 const startFree=()=>launch(freeCfg());
-function renderGame(){const C=G.cnt&&!G.over,who=G.ai?['你（黑棋）',oppName()]:['黑棋','白棋'];
+function renderGame(){if(G.mt)return renderMatch();const C=G.cnt&&!G.over,who=G.ai?['你（黑棋）',oppName()]:['黑棋','白棋'];
   const head=G.level?bar(`第 ${G.level} 關`,`對戰・${oppName()}（教室 ${OPP[G.opp].rank}）`,'2／2'):bar('自由對戰',(G.ai?`對戰・${oppName()}（教室 ${OPP[G.opp].rank}）`:'兩人對下'),G.n+' 路','<button data-act="setup">← 重選</button>');
   const myTurn=!G.over&&!G.busy&&(!G.ai||G.turn===B),tip=F.teach&&myTurn&&!G.coach?coachTip():null,K=G.coach;
   const say=F.teach?`<div class="say tip${K?' coach':''}">${ANI('cat')}<p>${esc(C?'下完了！先看看哪些棋子已經死了，確認好再數子。':K?'△ '+K.why:G.over?'這盤下完了。按「看講解」，我陪你一手一手再看一次。':G.busy?'換對手想了，你也猜猜看它會下哪裡。':tip?tip.msg:'這一手沒有馬上能用的技巧。找寬一點的地方下，下之前先數數自己的氣。')}</p></div>`:'';
@@ -2251,7 +2251,7 @@ function cmpCard(c){const[,m,d]=c.d1.split('-').map(Number),n=cmpDays(c.d1),mine
 function renderCmp(){VIEW='cmp';if(!CMP.d&&!CMP.busy)cmpLoad();else if(!CMP.busy&&(!CMP.at||Date.now()-CMP.at>36e5))cmpLoad();
   const L=cmpList(),st=CMP.meas?[0]:(CMP.st&&CMP.st.length?CMP.st:[0]),pages=st.length;CMP.pg=Math.max(0,Math.min(CMP.pg,pages-1));const sh=CMP.meas?L:L.slice(st[CMP.pg],st[CMP.pg+1]||L.length);
   const up=CMP.d&&CMP.d.updated?new Date(CMP.d.updated):null,upT=up?`${up.getMonth()+1}／${up.getDate()} ${String(up.getHours()).padStart(2,'0')}:${String(up.getMinutes()).padStart(2,'0')} 更新`:'';
-  $('app').innerHTML=bar('比賽','找比賽',cmpNext()?'<a class="btn sm" href="#mycmp">我的比賽</a>':'')+`<section class="cmp">
+  $('app').innerHTML=bar('比賽','找比賽',cmpNext()?'<a class="btn sm" href="#mycmp">我的比賽</a>':'<a class="btn sm" href="#mock">模擬比賽</a>')+`<section class="cmp">
   <div class="flt" role="group" aria-label="地區">${CMP_A.map(a=>`<button class="chip${CMP.a===a?' on':''}" aria-pressed="${CMP.a===a}" data-act="cmp-a" data-v="${a}">${a?a+'部':'全部地區'}</button>`).join('')}</div>
   <div class="flt" role="group" aria-label="篩選">${CMP_W.map(([k,l])=>`<button class="chip${CMP.w===k?' on':''}" aria-pressed="${CMP.w===k}" data-act="cmp-w" data-v="${k}">${l}</button>`).join('')}</div>
   <div class="cl">${!CMP.d?`<p class="cmpe">${CMP.busy?'正在讀比賽資料…':'讀不到比賽資料，請連上網路再試一次。'}</p>`:sh.length?sh.map(cmpCard).join(''):`<p class="cmpe">${CMP.w==='mine'?'還沒有加入比賽。點一場比賽，再按「加入我的比賽」。':'這個條件下沒有比賽，換個地區或月份看看。'}</p>`}</div>
@@ -2306,13 +2306,13 @@ function mcItems(c){const at=c.at||0,day=today(-0),since=at?new Date(at):null,sd
    {k:'cnt',l:'會自己數輸贏',h:'下完要會數地，看裁判算對沒',m:1,v:ok.cnt?1:0,n:1,go:'#count',gl:'練數子'},
    {k:'eve',l:'前一天準備好',h:'早點睡、帶水和外套、看好集合時間',m:1,v:ok.eve?1:0,n:1}]}
 function renderMyCmp(){VIEW='mycmp';const t=today(),all=cmpMine().filter(c=>(c.d2||c.d1)>=t).sort((a,b)=>a.d1.localeCompare(b.d1));
-  if(!all.length){$('app').innerHTML=bar('比賽','我的比賽')+`<section class="myc"><p class="cmpe">還沒有加入比賽。<br>到「找比賽」點一場，再按「加入我的比賽」，這裡就會開始倒數，還有賽前準備清單。</p><a class="btn pri" href="#cmp">找比賽</a></section>`;return}
+  if(!all.length){$('app').innerHTML=bar('比賽','我的比賽')+`<section class="myc"><p class="cmpe">還沒有加入比賽。<br>到「找比賽」點一場，再按「加入我的比賽」，這裡就會開始倒數，還有賽前準備清單。</p><a class="btn pri" href="#cmp">找比賽</a><a class="btn" href="#mock">先在家模擬比賽</a></section>`;return}
   const c=all.find(x=>x.id===MCI)||all[0];MCI=c.id;const n=cmpDays(c.d1),L=mcItems(c),done=L.filter(i=>i.v>=i.n).length;
   $('app').innerHTML=bar('比賽','我的比賽',`${done}／${L.length} 項`)+`<section class="myc">
   ${all.length>1?`<div class="flt" role="group" aria-label="選比賽">${all.map(x=>`<button class="chip${x.id===c.id?' on':''}" aria-pressed="${x.id===c.id}" data-act="mc-sel" data-id="${x.id}">${md(x.d1)}</button>`).join('')}</div>`:''}
   <a class="mch" href="#cmp-${c.id}"><span class="cd"><b>${n===0?'今天':n}</b>${n===0?'':'天後'}</span><span class="cb"><b class="t">${esc(c.name)}</b><span class="meta">${mdw(c.d1)}${c.d2&&c.d2!==c.d1?' 到 '+mdw(c.d2):''}・${esc(cmpWhere(c))}</span><span class="meta">看比賽詳情 ›</span></span></a>
   <ol class="mcl">${L.map(i=>{const ok=i.v>=i.n;return`<li class="${ok?'ok':''}"><span class="st" aria-hidden="true">${ok?'✓':i.n>1?Math.min(i.v,i.n)+'/'+i.n:''}</span><span class="tx"><b>${i.l}${ok?'<em>做到了</em>':i.n>1?`<em>${Math.min(i.v,i.n)}／${i.n}</em>`:''}</b><small>${i.h}</small></span>${i.m?`<button class="btn sm" data-act="mc-ok" data-k="${i.k}" aria-pressed="${!!ok}">${ok?'取消':'勾起來'}</button>`:i.go&&!ok?`<a class="btn sm" href="${i.go}">${i.gl}</a>`:'<span></span>'}</li>`}).join('')}</ol>
-  <p class="src">和電腦下棋、棋鐘、今日三題從加入這場比賽那天開始算，會自動打勾。</p></section>`}
+  <p class="src">和電腦下棋、棋鐘、今日三題從加入這場比賽那天開始算，會自動打勾。　<a href="#mock">在家模擬比賽 ›</a></p></section>`}
 function mcAct(a,b){if(a==='mc-sel'){MCI=b.dataset.id;renderMyCmp()}else if(a==='mc-ok'){const c=cmpMine().find(x=>x.id===MCI);if(!c)return;c.ok=c.ok||{};c.ok[b.dataset.k]=!c.ok[b.dataset.k];if(c.ok[b.dataset.k])sfx&&sfx('put');save();renderMyCmp()}}
 
 // ───────── 比賽棋鐘：讀秒（日本式）／包干／加秒；手機平放棋盤旁，上半部倒過來給對面看 ─────────
@@ -2332,6 +2332,97 @@ function ckBeep(hi){if(store.mute)return;try{AC=AC||new(window.AudioContext||win
 async function ckWake(on){try{if(on&&!CKW&&navigator.wakeLock)CKW=await navigator.wakeLock.request('screen');else if(!on&&CKW){CKW.release();CKW=null}}catch(e){CKW=null}}
 function ckRunning(on){if(CK)CK.run=on;document.documentElement.classList.toggle('ckRun',!!on);if(on){CK.last=performance.now();if(!CKI)CKI=setInterval(ckTick,100);ckWake(true)}else{if(CKI){clearInterval(CKI);CKI=0}ckWake(false)}}
 function ckPause(){if(CK&&CK.run)ckRunning(false);else document.documentElement.classList.remove('ckRun')}
+// ───────── 模擬比賽 #mock（v1.32）─────────
+// 8 人一組（你＋7 個角色），瑞士制配對（勝場相近的人對下、不重複對手），每輪你和一個角色真的下一盤（棋鐘、不能悔棋、沒有提示），
+// 其他角色之間的對局用級位差模擬勝負。勝場一樣比「對手分」（對手們的勝場加總）。進度存在 store.MK，重新整理也接得上；比完的成績存 store.MR。
+const MK_POOL=[[0,1,2,3,4,5,6],[2,3,4,5,6,7,8],[9,10,11,12,13,14,15],[17,18,19,20,21,22,23]];
+const MKS={n:9,R:5,m:10};let MKV=0;
+function mkStr(o){const r=OPP[o].rank,m=/(\d+) 級/.exec(r);return m?31-(+m[1]):30+('初二三四五六七'.indexOf(r[0])+1)}
+function mkGi(){const b=cmpGrp().b;return Math.max(0,BANK.indexOf(b))}
+function mkPool(gi){return MK_POOL[gi].map(k=>OPP_ORDER[k])}
+// 選手：0＝你，1～7＝pool 裡的角色
+function mkP(T,id){if(!id)return{n:'你',a:'',rank:'',s:T.ms};const o=T.pool[id-1];return{n:OPP[o].n,a:OPP[o].a,rank:OPP[o].rank,s:mkStr(o),o}}
+function mkScore(T){const S=[...Array(8)].map(()=>({w:0,bh:0,op:[]}));
+  for(const R of T.rs)for(const g of R){if(g[2]===-1)continue;S[g[0]].op.push(g[1]);S[g[1]].op.push(g[0]);if(g[2]===-2){S[g[0]].w+=.5;S[g[1]].w+=.5}else S[g[2]].w++}
+  for(const s of S)s.bh=s.op.reduce((a,k)=>a+S[k].w,0);return S}
+function mkRank(T){const S=mkScore(T);return[...Array(8).keys()].sort((a,b)=>S[b].w-S[a].w||S[b].bh-S[a].bh||(a?mkP(T,a).s:T.ms)-(b?mkP(T,b).s:T.ms)||a-b).map(id=>({id,...S[id]}))}
+function mkPair(T){const S=mkScore(T),ids=[...Array(8).keys()].sort((a,b)=>S[b].w-S[a].w||Math.random()-.5),met=new Set();
+  for(const R of T.rs)for(const g of R){met.add(g[0]+'-'+g[1]);met.add(g[1]+'-'+g[0])}
+  const go=rest=>{if(!rest.length)return[];const a=rest[0];for(let k=1;k<rest.length;k++){const b=rest[k];if(met.has(a+'-'+b))continue;const r=go(rest.filter((_,j)=>j&&j!==k));if(r)return[[a,b,-1]].concat(r)}return null};
+  const P=go(ids)||ids.reduce((o,x,i)=>i%2?o:o.concat([[x,ids[i+1],-1]]),[]);
+  return P.map(g=>g[1]===0?[0,g[0],-1]:g)}   // 你一定排在前面（執黑）
+function mkSim(T,g){const a=mkP(T,g[0]).s,b=mkP(T,g[1]).s,p=1/(1+Math.exp(-(a-b)/2.5));g[2]=Math.random()<p?g[0]:g[1]}
+function mkMine(T,k){const g=(T.rs[k]||[]).find(x=>x[0]===0);if(!g)return null;return{g,opp:g[1],res:g[2]===-1?'':g[2]===0?'w':g[2]===-2?'d':'l'}}
+function mkWL(T,id){let w=0,l=0,d=0;for(const R of T.rs)for(const g of R){if(g[2]===-1||(g[0]!==id&&g[1]!==id))continue;if(g[2]===-2)d++;else if(g[2]===id)w++;else l++}return{w,l,d,t:`${w} 勝 ${l} 敗${d?` ${d} 和`:''}`}}
+function mkStart(){const gi=mkGi(),pool=mkPool(gi),T={gi,n:MKS.n,R:MKS.R,m:MKS.m,pool,rs:[],st:'pre',at:Date.now()};
+  T.ms=Math.round(pool.reduce((a,o)=>a+mkStr(o),0)/pool.length);T.rs.push(mkPair(T));store.MK=T;MKV=0;save();renderMock()}
+function mkCfg(T,o){return o>=ANIMALS?{n:T.n,goal:0,opp:o,ai:{nn:OPP[o].nn}}:{n:T.n,goal:0,opp:o,ai:{P:[40,80,150,300,600,1200,2000,3000,4500,6000][o]}}}
+function mkGo(){const T=store.MK;if(!T||T.st!=='pre')return;const m=mkMine(T,T.rs.length-1),o=T.pool[m.opp-1];
+  const cfg=Object.assign(mkCfg(T,o),{mt:{ms:T.m*6e4,r:T.rs.length,R:T.R}});launch(cfg,0)}  // 對局直接畫在 #mock 頁上，不換網址
+// gOver 呼叫：記下你這一輪的結果、模擬其他桌
+function mkResult(win){const T=store.MK;if(!T||T.st!=='pre')return'';const k=T.rs.length-1,R=T.rs[k],m=mkMine(T,k);if(!m)return'';
+  m.g[2]=win===B?0:win===W?m.opp:-2;for(const g of R)if(g[0]!==0)mkSim(T,g);T.st='post';MKV=0;
+  return k+1<T.R?' 按「看這輪名次」。':' 比賽全部比完了，按「看這輪名次」看成績。'}
+// 比賽棋鐘：每人總時間，用完算輸；數子確認時停錶
+let MT_IV=0;
+function mtInit(){G.mt=Object.assign({},G.mt,{t:{1:G.mt.ms,2:G.mt.ms},last:performance.now(),tok:GT});clearInterval(MT_IV);MT_IV=setInterval(mtTick,250)}
+const mtFmt=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function mtTick(){const g=G;if(!g||!g.mt||g.mt.tok!==GT||g.over){clearInterval(MT_IV);MT_IV=0;return}const m=g.mt,now=performance.now(),dt=now-m.last;m.last=now;if(g.cnt)return;
+  const who=g.turn;m.t[who]-=dt;
+  if(m.t[who]<=0){m.t[who]=0;GT++;g.busy=false;g.coach=null;clearInterval(MT_IV);MT_IV=0;sfx('no');
+    gOver(who===B?W:B,who===B?'你的時間用完了，這一輪算輸。':oppName()+'的時間用完了，你贏了！');return renderGame()}
+  for(const c of [B,W]){const el=document.getElementById(c===B?'mtB':'mtW');if(el)el.textContent=mtFmt(m.t[c])}}
+function renderMatch(){const C=G.cnt&&!G.over,m=G.mt,run=!G.over&&!C?G.turn:0;
+  const head=bar(`第 ${m.r} 輪・每人 ${Math.round(m.ms/6e4)} 分`,`你 vs ${esc(oppName())}`,`${m.r}／${m.R}`,G.over?'<button data-act="mk-view">← 名次</button>':'<button data-act="mk-resign">認輸</button>');
+  const ck=(c,nm,av)=>`<span class="mtc${run===c?' run':''}">${av}<span class="nm">${run===c?'▶ ':''}${esc(nm)}</span><b id="${c===B?'mtB':'mtW'}">${mtFmt(m.t[c])}</b></span>`;
+  const fb=C?`<div class="fb" role="status"><span class="m">✕</span><span>打叉的是死子（會被拿走）。不對就點那塊棋改掉，對了按「確定，算輸贏」。</span></div>`:G.over?`<div class="fb ok" role="status"><span class="m">○</span><span>${esc(G.over)}</span></div>`:G.msg?`<div class="fb" role="status"><span class="m">${G.busy?'…':'！'}</span><span>${esc(G.msg)}</span></div>`:`<div class="fb empty" role="status">比賽開始，你執黑先下。下完兩邊都按「虛手」，再自己標死子、數輸贏。</div>`;
+  const ctl=C?`<div class="l"><button class="btn pri" data-act="cnt-ok">確定，算輸贏</button><button class="btn" data-act="cnt-back">還沒下完，繼續下</button></div>`:G.over?`<div class="l"><button class="btn pri" data-act="mk-view">看這輪名次</button><button class="btn" data-act="review">看講解</button></div>`:`<div class="l"><button class="btn" data-act="pass"${G.busy?' disabled':''}>虛手</button><span class="mkno">比賽中不能悔棋・沒有提示</span></div>`;
+  $('app').innerHTML=head+`<p class="score mtk">${ck(W,oppName(),`<span class="face">${ANI(OPP[G.opp].a)}</span>`)}${ck(B,'你','<span class="mkme">你</span>')}</p>
+  <div class="bw">${boardSVG(G.s,{...markOpt(G.recs,G.s),last:true,ghosts:G.ghosts,own:G.own,dead:C?[...G.cnt.dead]:[],trap:G.stamp?G.stamp.at:[],skp:G.stamp&&G.stamp.p})}${G.stamp?stampHTML(G.stamp,G.n):''}</div>${fb}${G.over&&G.own&&G.form?formHTML(G.form,oppName()):''}
+  <div class="ctl">${ctl}<div class="l"></div></div>`}
+function mkAv(T,id,big){const p=mkP(T,id);return id?`<span class="mkav${big?' big':''}">${ANI(p.a)}</span>`:`<span class="mkav me${big?' big':''}">你</span>`}
+function mkTable(T){const L=mkRank(T);return`<table class="mkt"><thead><tr><th>名次</th><th>選手</th><th>勝</th><th>對手分</th></tr></thead><tbody>${L.map((x,i)=>`<tr${x.id?'':' class="me"'}><td class="n">${i+1}</td><td>${esc(mkP(T,x.id).n)}${x.id?'':'（你）'}</td><td>${x.w}</td><td>${x.bh}</td></tr>`).join('')}</tbody></table>`}
+function mkRec(T){let h='';for(let k=0;k<T.R;k++){const m=mkMine(T,k),r=m?m.res:'';h+=`<span class="mkr ${r||(k<T.rs.length?'q':'n')}">第${k+1}輪<b>${r==='w'?'勝':r==='l'?'敗':r==='d'?'和':k<T.rs.length?'？':'　'}</b></span>`}return`<div class="mkrec" aria-label="每一輪的結果">${h}</div>`}
+function renderMock(){VIEW='mock';const T=store.MK,b=BANK[T?T.gi:mkGi()];
+  if(!T){const gi=mkGi(),pool=mkPool(gi),seg=(k,list,f)=>`<div class="seg" role="group">${list.map(v=>`<button class="btn${MKS[k]===v?' on':''}" aria-pressed="${MKS[k]===v}" data-act="mk-set" data-k="${k}" data-v="${v}">${f(v)}</button>`).join('')}</div>`;
+    const last=(store.MR||[]).slice(-1)[0];
+    $('app').innerHTML=bar('模擬比賽','在家先比一次','','<a href="#cmp">← 比賽</a>')+`<section class="mk mks">
+    <div class="mkbox mkg"><span class="k">你的組別</span><b>${b.n}組・${b.r}</b></div>
+    <div class="mkopt"><span class="k">棋盤</span>${seg('n',[9,13],v=>v+' 路')}</div>
+    <div class="mkopt"><span class="k">比幾輪</span>${seg('R',[3,5],v=>v+' 輪')}</div>
+    <div class="mkopt"><span class="k">每人時間</span>${seg('m',[5,10,15],v=>v+' 分')}</div>
+    <div class="mkbox"><span class="k">比賽規則</span><ul><li>不能悔棋，沒有提示，用棋鐘</li><li>時間用完算輸；下完自己數輸贏</li></ul></div>
+    <div class="mkbox"><span class="k">同組 8 位選手</span><div class="mkpl"><span>${mkAv({pool},0)}<small>你</small></span>${pool.map(o=>`<span><span class="mkav">${ANI(OPP[o].a)}</span><small>${esc(OPP[o].n)}</small></span>`).join('')}</div></div>
+    ${last?`<p class="mkno">上次：${BANK[last.gi].n}組 第 ${last.rk} 名・${last.w} 勝 ${last.l} 敗${last.d?` ${last.d} 和`:''}</p>`:''}
+    <button class="btn pri mkgo" data-act="mk-start">報到，開始第 1 輪</button></section>`;return}
+  const r=T.rs.length,kick=`模擬比賽・${b.n}組`;
+  if(T.st==='done'){const L=mkRank(T),rk=L.findIndex(x=>!x.id)+1,wl=mkWL(T,0),d=new Date(T.at);
+    $('app').innerHTML=bar(kick,'比賽結束','','<a href="#cmp">← 比賽</a>')+`<section class="mk mkd"><div class="cert" id="mkcert"><h3>獎　狀</h3><p>${esc(SAVE.cur)} 參加模擬比賽<br>${b.n}組（${T.n} 路・${T.R} 輪）</p><div class="big">第 ${rk} 名</div><p>${wl.t}<br>${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日</p><div class="seal">圍棋<br>小教室</div><p class="mkno">模擬比賽成績，不是正式棋力認證</p></div>
+    <div class="mkbt"><button class="btn pri" data-act="mk-save"${T.saved?' disabled':''}>${T.saved?'已存進比賽紀錄':'存進比賽紀錄'}</button><button class="btn" data-act="mk-print">印出獎狀</button><button class="btn" data-act="mk-new">再比一次</button></div></section>`;return}
+  if(T.st==='post'||MKV===1){const m=mkMine(T,r-1),p=mkP(T,m.opp),last=r>=T.R;
+    const top=T.st==='post'?`<div class="mkbox mkres"><b>這一輪：${m.res==='w'?`你贏了${esc(p.n)}`:m.res==='d'?`你和${esc(p.n)}和棋`:`${esc(p.n)}贏了這一盤`}</b></div>`:mkRec(T);
+    $('app').innerHTML=bar(kick,T.st==='post'?`第 ${r} 輪結束`:'目前名次',`${r}／${T.R}`,'<a href="#cmp">← 比賽</a>')+`<section class="mk">${top}<div class="mkbox">${mkTable(T)}<p class="mkno">勝場一樣，比「對手分」（對手們的勝場加起來）。</p></div>
+    ${T.st==='post'?`<button class="btn pri mkgo" data-act="mk-next">${last?'看最後成績':`準備第 ${r+1} 輪`}</button>`:`<button class="btn pri mkgo" data-act="mk-tab">回到第 ${r} 輪</button>`}</section>`;return}
+  const m=mkMine(T,r-1),p=mkP(T,m.opp),me=mkWL(T,0),op=mkWL(T,m.opp),pr=r>1?mkMine(T,r-2).res:'';
+  const tip=(pr==='w'?'贏了一盤，很棒！下一個對手可能更強，一樣一手一手慢慢下。':pr==='l'?'輸了一盤沒關係，真正的比賽也常常這樣。深呼吸，每一手先數氣再下。':pr==='d'?'和棋也很不容易！這一輪繼續加油。':'第一輪，先深呼吸。開局先佔角，下之前先數自己的氣。')+(r===T.R&&r>1?'最後一輪了，下完記得自己標死子、數輸贏。':'');
+  $('app').innerHTML=bar(kick,`第 ${r} 輪`,`${r}／${T.R}`,'<button data-act="mk-quit">← 放棄</button>')+`<section class="mk">${mkRec(T)}
+  <div class="mkbox"><span class="k">這一輪的對手</span><div class="mkvs"><div>${mkAv(T,0,1)}<b>你</b><small>${me.t}・執黑</small></div><em>VS</em><div>${mkAv(T,m.opp,1)}<b>${esc(p.n)}</b><small>教室 ${p.rank}・${op.t}</small></div></div><p class="mkno">「${esc(OPP[p.o].hi)}」</p></div>
+  <div class="mkbox"><span class="k">比賽小提醒</span><p class="mktip">${tip}</p></div><div class="mksp"></div>
+  <button class="btn pri mkgo" data-act="mk-go">開始第 ${r} 輪</button><button class="btn" data-act="mk-tab">看目前名次</button></section>`}
+function mkAct(a,b){const T=store.MK;
+  if(a==='mk-set'){MKS[b.dataset.k]=+b.dataset.v;if(b.dataset.k==='n'&&MKS.n===13&&MKS.m<10)MKS.m=10;return renderMock()}
+  if(a==='mk-start')return mkStart();
+  if(a==='mk-go')return mkGo();
+  if(a==='mk-view'){GT++;MKV=0;return renderMock()}
+  if(a==='mk-tab'){MKV=MKV?0:1;return renderMock()}
+  if(a==='mk-next'){if(!T)return;if(T.rs.length>=T.R)T.st='done';else{T.rs.push(mkPair(T));T.st='pre'}MKV=0;save();return renderMock()}
+  if(a==='mk-quit'){if(confirm('確定要放棄這場模擬比賽嗎？成績不會留下。')){store.MK=null;save();renderMock()}return}
+  if(a==='mk-new'){if(T&&!T.saved)mkSave(T);store.MK=null;save();return renderMock()}
+  if(a==='mk-save'){mkSave(T);return renderMock()}
+  if(a==='mk-print'){const c=document.getElementById('mkcert');if(!c)return;let p=document.getElementById('prt');if(p)p.remove();p=document.createElement('div');p.id='prt';p.className='mkprt';p.innerHTML=c.outerHTML;document.body.appendChild(p);
+    const done=()=>{p.remove();removeEventListener('afterprint',done)};addEventListener('afterprint',done);setTimeout(()=>print(),50);return}
+  if(a==='mk-resign'){if(!G||!G.mt||G.over)return;if(!confirm('確定要認輸嗎？這一輪會算輸。'))return;GT++;G.busy=false;G.cnt=null;gOver(W,'你認輸了。');return renderGame()}}
+function mkSave(T){if(!T||T.saved||T.st!=='done')return;const L=mkRank(T),wl=mkWL(T,0);(store.MR||(store.MR=[])).push({t:T.at,gi:T.gi,n:T.n,R:T.R,m:T.m,rk:L.findIndex(x=>!x.id)+1,w:wl.w,l:wl.l,d:wl.d});if(store.MR.length>50)store.MR=store.MR.slice(-50);T.saved=1;save()}
 function ckTick(){if(!CK||!CK.run)return;const now=performance.now(),dt=now-CK.last,c=CK.c,who=CK.turn,S=CK.s[who];CK.last=now;
   if(!S.byo){S.t-=dt;if(S.t<=0){if(c.k==='byo'&&c.p>0){S.byo=true;S.pt=c.b*1000+S.t;S.t=0;CK.said=-1;ckSay('讀秒開始');ckBeep(true)}else return ckOver(who)}}
   else{S.pt-=dt;if(S.pt<=0){S.p--;if(S.p<=0)return ckOver(who);S.pt+=c.b*1000;CK.said=-1;ckSay(S.p===1?'最後一次讀秒':`還有 ${S.p} 次`);ckBeep(true)}}
@@ -2442,7 +2533,7 @@ function leadWords(e,n,me,mv){const d=Math.abs(e.b-e.w),r=d/(n*n),who=e.b>e.w?(m
   return !d?'兩邊一樣多，還很難說。':`${who}領先 ${d} 點，${r<.04?'非常接近，誰都可能贏。':r<.12?'小小領先，還要加油。':'領先很多。'}`}
 function formHTML(e,me){const t=e.b+e.w||1,pb=Math.round(e.b/t*100);
   return `<div class="form" role="img" aria-label="黑棋 ${e.b} 點，白棋 ${e.w} 點"><span>● ${me?'你':'黑'} ${e.b}</span><span class="fbar"><i style="width:${pb}%"></i><u style="width:${100-pb}%"></u><s></s></span><span>${me||'白'} ${e.w} ○</span></div>`}
-function countGame(){if(G.busy||G.goal)return;if(G.own){G.own=null;G.form=null;G.msg='';return renderGame()}
+function countGame(){if(G.busy||G.goal||G.mt)return;if(G.own){G.own=null;G.form=null;G.msg='';return renderGame()}
   const e=judge(G.s,G.turn,G.recs);G.own=e.own;G.form=e;const qm=qtEv('form');
   G.msg=`形勢（估計）：${leadWords(e,G.n,G.ai?oppName():'',G.recs.length)} 方塊是地盤，棋子上有方塊表示可能會被吃。${qm}`;renderGame()}
 
@@ -2576,7 +2667,7 @@ function route(){stopPL();stopTimed();if(location.hash!=='#clock')ckPause();PL=n
   else if(h==='timed'){show();renderTimed();tab='home'}
   else if(h==='clock'){show();renderClock();tab='home'}
   else if(h==='cmp'){show();renderCmp();tab='home'}
-  else if(h==='mycmp'){show();renderMyCmp();tab='home'}
+  else if(h==='mycmp'){show();renderMyCmp();tab='home'}else if(h==='mock'){show();renderMock();tab='home'}
   else if(h.startsWith('cmp-')){show();renderCmpD(h.slice(4));tab='home'}
   else if(h==='skill'){show();SKV=null;renderSkill();tab='home'}
   else if(h==='theme'){show();renderTheme();tab='home'}
@@ -2626,6 +2717,7 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
   else if(a==='bk-again'){openDeck('practice',deck.tier)}
   else if(a.startsWith('cmp-'))cmpAct(a,b);
   else if(a.startsWith('mc-'))mcAct(a,b);
+  else if(a.startsWith('mk-'))mkAct(a,b);
   else if(a.startsWith('ck-'))ckAct(a,b);
   else if(a==='tm-go'){if(location.hash!=='#timed')history.replaceState(null,'','#timed');openTimed(+b.dataset.s)}
   else if(a==='tm-menu'){stopTimed();renderTimed()}
@@ -2663,7 +2755,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.31.0',APP_DATE='2026-12-21';
+const APP_VER='1.32.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -2944,7 +3036,7 @@ body{background:var(--bg)}
 /* 矮的手機直向（LINE／Safari 內建瀏覽器扣掉網址列、工具列約 375×560～740）：底部選單壓扁，沒有棋盤的頁面整頁等比例縮小，一頁放得下 */
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
   .tabs a{min-height:44px;font-size:15px}.tabs button{min-height:32px;font-size:14px}
-  #v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck)){zoom:.9}}
+  #v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk)){zoom:.9}}
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
   #app:has(>.bw)>.bar{padding-bottom:4px;margin-bottom:4px;min-height:0}#app:has(>.bw)>.bar button{min-height:40px;font-size:15px;padding:2px 10px}
   #app:has(>.bw)>.bar h2{font-size:19px}#app:has(>.bw)>.bar .k{font-size:12px}#app:has(>.bw)>.bar .pg{font-size:20px}
@@ -2954,9 +3046,9 @@ body{background:var(--bg)}
   #app[data-view=count]>.say{grid-template-columns:1fr!important}#app[data-view=count]>.phs{line-height:1.25;font-size:14px}#app[data-view=count]>.phs b{font-size:16px!important}#app[data-view=count]>.phs select{min-height:32px}#app[data-view=count]>.phmo .btn{min-height:40px}
   #app:has(>.bw)>.ctl{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}#app:has(>.bw)>.ctl>.l{display:contents}
   #app:has(>.bw)>.ctl .btn{flex:1 1 44px;min-width:0;min-height:42px;padding:2px 3px;font-size:14px;white-space:nowrap}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:720px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck)){zoom:.84}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:660px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck)){zoom:.8}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck)){zoom:.72}#app[data-view=count]>.say{display:none}#app[data-view=count]>.phs p{margin:0}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:720px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk)){zoom:.84}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:660px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk)){zoom:.8}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk)){zoom:.72}#app[data-view=count]>.say{display:none}#app[data-view=count]>.phs p{margin:0}}
 /* 首頁按鈕多了練習本：矮的橫向螢幕把按鈕排緊一點 */
 @media (min-aspect-ratio:5/4) and (max-height:900px){#v-home .cta{gap:6px}#v-home .cta .btn{min-height:42px;padding:4px 10px;font-size:16px}}
 /* 練習本 */
@@ -3070,6 +3162,43 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
 @media (max-aspect-ratio:5/4) and (max-width:600px){.thg{gap:8px}.thc{padding:6px;gap:3px}.thp{padding:6px;gap:4px;min-height:0}.th1{font-size:14px}.thb,.thb2{font-size:12px;padding:2px 6px}.thn{font-size:11px}.th3 .ths{display:none}.th4{display:none}.thn2 b{font-size:19px}.thn2 em{font-size:12px;padding:1px 5px}.thc small{font-size:12px;line-height:1.3}.thnote{font-size:12px;margin-top:6px}}
 #upd{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:60;display:flex;gap:8px;align-items:center;padding:6px 8px 6px 14px;background:var(--card);border:2px solid var(--ink);border-radius:6px;font:700 15px var(--body);color:var(--ink);box-shadow:0 2px 0 var(--ink);width:max-content;max-width:calc(100vw - 16px);white-space:nowrap}
 #upd .btn{min-height:44px;padding:4px 14px;font-size:15px}#upd[hidden]{display:none}
+/* 模擬比賽 */
+.mk{display:flex;flex-direction:column;gap:8px;margin-top:8px;min-height:0;flex:1}
+.mk .k{display:block;font-size:14px;color:var(--kaki);font-weight:800;letter-spacing:.04em;margin-bottom:3px}
+.mkbox{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:8px 12px}
+.mkg{display:flex;align-items:baseline;gap:12px}.mkg .k{display:inline;margin:0}.mkg b{font:900 19px var(--display)}
+.mk .seg{display:flex;gap:6px}.mk .seg .btn{flex:1;min-height:44px;font-size:16px;padding:4px 0}.mk .seg .btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.mk ul{margin:0;padding-left:20px;font-size:15px;line-height:1.6}
+.mks .mkopt{display:flex;align-items:center;gap:8px}.mks .mkopt .k{flex:none;width:4.6em;margin:0}.mks .mkopt .seg{flex:1}
+.mkpl{display:flex;justify-content:space-between;gap:2px}.mkpl>span{display:flex;flex-direction:column;align-items:center;min-width:0;flex:1}
+.mkpl small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mkav{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:var(--sun);overflow:hidden;flex:none}
+.mkav svg{width:100%;height:100%}.mkav.me{background:var(--kaki);border-color:var(--kaki);color:#fff;font:900 16px var(--display)}
+.mkav.big{width:72px;height:72px;font-size:26px}
+.mkgo{min-height:52px;font-size:19px}.mksp{flex:1}
+.mkno{margin:0;font-size:14px;color:var(--soft);line-height:1.5}.mkno a{color:var(--kaki);font-weight:700}
+.mkrec{display:flex;gap:5px}.mkr{flex:1;text-align:center;border:2px solid var(--ink);border-radius:6px;padding:4px 0;font-size:13px;font-weight:700;background:var(--card)}
+.mkr b{display:block;font:900 18px var(--display)}.mkr.w{background:var(--pine,#1f6b52);border-color:var(--pine,#1f6b52);color:#fff}.mkr.l{color:var(--soft)}.mkr.q,.mkr.n{border-style:dashed;color:var(--soft)}
+.mkvs{display:flex;align-items:center;justify-content:space-around;text-align:center;padding:4px 0}.mkvs>div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.mkvs b{font:900 19px var(--display)}.mkvs small{font-size:13px;color:var(--soft)}.mkvs em{font:900 28px var(--display);color:var(--kaki);font-style:normal}
+.mktip{margin:0;font-size:15px;line-height:1.55}
+.mkres{text-align:center;padding:6px}.mkres b{font:900 21px var(--display)}
+.mkt{width:100%;border-collapse:collapse;font-size:15px}.mkt th{font-size:13px;color:var(--soft);text-align:left;border-bottom:2px solid var(--ink);padding:2px 4px;font-weight:700}
+.mkt td{padding:3px 4px;border-bottom:1px solid #cfc6b4}.mkt td.n{font:900 16px var(--display);width:2.2em}.mkt tr.me td{background:#f7dcd2;font-weight:800}
+.mkd .cert{flex:1;min-height:0;border:3px double var(--kaki);border-radius:4px;padding:12px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:8px;background:var(--card)}
+.cert h3{font:900 30px var(--display);letter-spacing:.3em;margin:0;color:var(--kaki)}.cert .big{font:900 44px var(--display)}.cert p{margin:0;font-size:16px;line-height:1.6}
+.cert .seal{width:70px;height:70px;border:3px solid var(--kaki);color:var(--kaki);border-radius:4px;display:grid;place-items:center;font:900 16px/1.15 var(--display);margin:0 auto;transform:rotate(-8deg)}
+.mkbt{display:flex;gap:6px}.mkbt .btn{flex:1;min-height:48px;font-size:15px;padding:4px 6px}
+.mtk{display:flex;gap:6px}.mtk .mtc{flex:1;display:flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:6px;padding:2px 8px;background:var(--card);min-width:0}
+.mtk .mtc .face svg{width:28px;height:28px}.mtk .nm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mtk b{margin-left:auto;font:900 22px ui-monospace,Menlo,monospace}.mtk .mtc.run{border-color:var(--kaki);box-shadow:inset 0 0 0 2px var(--kaki)}.mtk .mtc.run b{color:var(--kaki)}
+.mkme{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--kaki);color:#fff;font:900 13px var(--display);flex:none}
+@media (min-aspect-ratio:5/4){.mtk{flex-direction:column;gap:6px;align-items:stretch;width:100%}.mtk .mtc{width:100%;box-sizing:border-box}.mtk .mtc{padding:4px 10px}.mtk b{font-size:30px}.mtk .nm{font-size:17px}.mtk .mtc .face svg,.mkme{width:34px;height:34px}}
+.ctl .mkno{align-self:center;border:2px dashed #b9ae9a;border-radius:6px;padding:6px 10px;font-size:14px}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
+  .mk{gap:6px;margin-top:6px}.mkbox{padding:6px 10px}.mk .seg .btn{min-height:42px;font-size:15px}.mk ul{font-size:14px;line-height:1.5}
+  .mkav{width:34px;height:34px}.mkav.big{width:60px;height:60px}.mkpl small{font-size:12px}.mkgo{min-height:48px;font-size:18px}.mkt td{padding:2px 4px}.cert .big{font-size:38px}}
+@media print{.mkprt{padding:30mm}.mkprt .cert{border:4px double #b8321c;padding:24mm 14mm;text-align:center;display:flex!important;flex-direction:column;gap:10mm;height:220mm;justify-content:center}.mkprt .cert h3{font-size:44px}.mkprt .cert .big{font-size:64px}.mkprt .cert p{font-size:22px}}
 </style>
 
 </body>

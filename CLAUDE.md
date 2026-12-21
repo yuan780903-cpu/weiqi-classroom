@@ -304,3 +304,11 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - route：`#level-N` 超過 store.lv+1（且非全開）就換成目前能玩的關。
 - `save()`：寫不進去先把每位玩家 sgf 縮到 2 份、log 40 筆再試，再失敗 alert 一次（SAVE_WARN）。
 - 第 28 課第 3 步改問「會多圍到地嗎」，並說明數子法下補單官多 1 點。
+
+## v1.32.0 模擬比賽 #mock（2026-12-21）
+- 程式在 `function ckTick` 前面（MK_POOL、mkPair、mkSim、mkResult、mtInit/mtTick、renderMatch、renderMock、mkAct）。
+- 進度 `store.MK={gi,n,R,m,pool,ms,rs,st:'pre'|'post'|'done',at,saved}`；`rs[k]` 是那一輪的 [黑,白,勝者]（勝者 -1 未下、-2 和）；選手 0＝你、1～7＝pool 角色。完賽成績存 `store.MR`（最多 50 筆，給之後的「比賽紀錄」用）。
+- 分組：`cmpGrp()` 的 BANK 組別 → MK_POOL 取 OPP_ORDER 的 7 個角色；角色強度 `mkStr`（30 級=1…1 級=30、段=30+段）；其他桌勝負 logistic((a-b)/2.5)。
+- 配對：勝場排序後回溯找不重複的配對，你一定執黑。排名：勝場→對手分（對手勝場加總）。
+- 對局：`launch(cfg)` 的 cfg 帶 `mt:{ms,r,R}`，畫在 #mock 頁（不換網址）；`startGame` 有 mt 就 `mtInit`；`renderGame` 有 G.mt 就改用 `renderMatch`（沒有悔棋、形勢、教學、提示）；`gOver` 開頭呼叫 `mkResult`；計時 250ms 一次，數子確認時停錶，時間到 GT++ 中止電腦再判輸。
+- 獎狀列印：複製 #mkcert 到 #prt（class mkprt），print 樣式在最後。
