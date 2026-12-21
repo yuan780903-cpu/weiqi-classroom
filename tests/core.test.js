@@ -13,10 +13,12 @@ function chk(name,st){const s=parse(st.board),t=st.task;let info='';
  console.log(name,st.tag||'',info)}
 LESSONS.forEach((L,i)=>L.steps.forEach((st,j)=>{if(st.drill){for(const d of [].concat(st.drill))if(!WBQ.some(q=>q[1]===d)){bad++;console.log('BAD drill',d)}return}chk('L'+(i+1)+'.'+(j+1),st)}));
 POOL.forEach((p,i)=>chk('P'+(i+1),p));
-// 練習本：每題唯一解、轉向後解數不變、盤面合法、說明不空
+// 練習本：每題唯一解（專項冊棋形題除外）、轉向後解數不變、盤面合法、說明不空
 {let t0=Date.now(),nb=0;WBQ.forEach((q,i)=>{const st={tag:q[1],board:q[2].split('/'),task:q[3]},s=parse(st.board),so=solutions(st.task,s);nb++;
-  if(so.length!==1){bad++;console.log('BOOK',i,q[1],'sols',so.length)}
-  for(const k of [1,2,3,4,5,6,7]){const z=tfPuzzle(st,k);if(solutions(z.task,parse(z.board)).length!==1){bad++;console.log('BOOK',i,'SYM',k)}}
+  // 專項冊（q[0]>=3）的棋形題（point）本來就有幾個正確位置：要 ≥1 個，且轉向後解數不變；其餘一律唯一解
+  const multi=q[0]>=3&&st.task.type==='point',want=multi?so.length:1;
+  if(multi?!so.length:so.length!==1){bad++;console.log('BOOK',i,q[1],'sols',so.length)}
+  for(const k of [1,2,3,4,5,6,7]){const z=tfPuzzle(st,k);if(solutions(z.task,parse(z.board)).length!==want){bad++;console.log('BOOK',i,'SYM',k)}}
   for(let j=0;j<s.g.length;j++)if(s.g[j]&&!group(s,j).libs.length){bad++;console.log('BOOK',i,'NOLIB')}
   if(!q[4]){bad++;console.log('BOOK',i,'nosay')}});
  console.log('book puzzles',nb,'ms',Date.now()-t0)}
