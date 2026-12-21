@@ -396,3 +396,9 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 榮譽榜頁標題改「榮譽榜／我的徽章」，不再有「← 紀錄」返回鍵（已是分頁）。
 - 模擬比賽規則框 .mkrule 在最矮手機隱藏。
 - 待做：全站注音開關（使用者要求，先做樣稿確認再套）。
+
+## v1.42.0 選單兩排＋設定彈出（2026-12-21）
+- #tabs：9 個 <a> ＋ <div class="more" id="more">（#moreBtn「設定」＋ #morePop 內放 #bgm #snd #fs，id 不變，原事件照用）。
+- 直向一律 5 欄兩排；橫向（≥900 寬、5:4 以上）仍是左側一直排，#morePop 往右跳出。
+- 跳出：.more:hover 或 .more.open（moreSet() 切換；點別處、換頁收起）。CSS 在 </style> 前最後一段「v1.42 底部選單」，用 #tabs 提高權重蓋過舊 .tabs 規則。
+- 日後新增設定（例如注音開關）放進 #morePop。
