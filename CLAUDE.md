@@ -480,3 +480,11 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - WBQ 第 671 題以後是 q[0]=3（第四冊）；WBK 加第 4 本；路由 book-[1-4]。bookUnits：b>=4 依題型分單元（太少的併前一種，每單元最多 12 題）。
 - tests/core.test.js：專項冊 point 題允許多解（轉向後解數不變），其餘仍唯一解。書架說明改成「每題都用程式驗證過答案」。
 - 吃子棋玩法加 9、15 顆。使用者要求術語用台灣說法（彎三、刀五、花五、花六、跳＝關、立）。
+
+## v1.53.0（2026-12-21）AI 功能提升八項
+- 路由：#ai（AI 練功房 renderAIRoom）、#plan（今日推薦 renderDP／dpItems／dpMark，完成狀態存 store.DP={d:日期,v:{}}）、#aipick（找 AI 的一手 openAIP／aipScan，快取 store.APC[對局時間]）、#test（棋力測驗 deck kind 'test'，testSet／testFin，結果 store.TST）、#opening（布局練習 openOP／opTap／opNext，store.OPH）、#yose（官子練習 openYZ／yzMake，store.YZS）。
+- 共用 nnPick(s,c,h,i)：和 KataGo 前五名比，用地盤估計（own 加總）算「少幾目」d。不用勝率：9 路無貼目時勝率很快到 0／100%，好壞分不出。找 AI 的一手 d≤1 算對；布局 d≤1 好、≤3 普通。
+- 勝率圖：講解畫面「勝率圖」按鈕（store.wcv），wcCalc 分批算每一手黑棋勝率，黑棋一手掉 15% 以上標▼可惜，點圖 data-act=wc 跳手。
+- 分段提示：hintDeck 第一次只說區域（hintArea），第二次圈答案＋2 個附近候選，第三次圈答案；多解題（>2 解）直接給。
+- 角色棋風：OPP 的 sty（ter／mid／33）→ G.ai.sty → nnStyle 調整前 30% 盤面的選點機率（只用在取樣／T=0 路徑，搜尋型角色不受影響）；角色卡顯示 STY_T。
+- 文石橫向看棋畫面（data-view=pl）按鈕縮小，避免加了勝率圖按鈕後超出。

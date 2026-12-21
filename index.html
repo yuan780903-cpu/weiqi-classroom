@@ -227,7 +227,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   <div class="slots" id="slots"></div>
   <form id="newP"><input id="pname" maxlength="8" autocomplete="off" placeholder="輸入名字" aria-label="玩家名字：輸入後按登入，或按改名"><button class="btn" type="submit">登入</button><button class="btn" type="button" id="renameP">改名</button></form>
 </section>
-<div class="cta"><a class="btn pri" id="goOn" href="#lessons">開始上課</a><a class="btn" id="goDaily" href="#daily" data-sub="每天三題，連續做">今日三題</a><a class="btn" id="goAdapt" href="#adapt" data-sub="題目跟著程度變">程度挑戰</a><a class="btn" href="#timed" data-sub="一分鐘答越多越好">限時挑戰</a><a class="btn" href="#book" data-sub="初階、中階、高階">練習本</a><a class="btn" id="goQuest" href="#week" data-sub="完成拿徽章">本週任務</a><a class="btn" id="goWrong" href="#wrong" data-sub="做錯的題再練" hidden>錯題本</a><a class="btn" id="goCmp" href="#cmp" data-sub="全台比賽每天更新">找比賽</a><a class="btn" href="#clock" data-sub="和同學下棋時計時">比賽棋鐘</a><a class="btn" href="#records" data-sub="看自己下過的棋">對戰紀錄</a><a class="btn sm" id="goInst" href="#install">安裝成 App</a><a class="btn sm" id="goApk" href="https://yuan780903-cpu.github.io/weiqi-classroom/weiqi-classroom.apk" download>下載安卓安裝檔</a></div>
+<div class="cta"><a class="btn pri" id="goOn" href="#lessons">開始上課</a><a class="btn" id="goDaily" href="#daily" data-sub="每天三題，連續做">今日三題</a><a class="btn" href="#ai" data-sub="今日推薦、布局、官子">AI 練功房</a><a class="btn" id="goAdapt" href="#adapt" data-sub="題目跟著程度變">程度挑戰</a><a class="btn" href="#timed" data-sub="一分鐘答越多越好">限時挑戰</a><a class="btn" href="#book" data-sub="初階、中階、高階">練習本</a><a class="btn" id="goQuest" href="#week" data-sub="完成拿徽章">本週任務</a><a class="btn" id="goWrong" href="#wrong" data-sub="做錯的題再練" hidden>錯題本</a><a class="btn" id="goCmp" href="#cmp" data-sub="全台比賽每天更新">找比賽</a><a class="btn" href="#clock" data-sub="和同學下棋時計時">比賽棋鐘</a><a class="btn" href="#records" data-sub="看自己下過的棋">對戰紀錄</a><a class="btn sm" id="goInst" href="#install">安裝成 App</a><a class="btn sm" id="goApk" href="https://yuan780903-cpu.github.io/weiqi-classroom/weiqi-classroom.apk" download>下載安卓安裝檔</a></div>
 <ul class="cast" id="cast" aria-label="教室裡的朋友"></ul>
 <details class="note">
   <summary>給爸媽的說明<small class="ver" id="ver"></small></summary>
@@ -239,6 +239,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   <ul>
     <li>闖關共一百關、二十位守關者，每位五關。前十關是「吃子棋」（先吃到指定顆數的人獲勝，兒童入門最常用），第十一關起是數地盤的圍地棋，第五十一關起由神經網路角色守關。</li>
     <li>圍地棋對 AI 輸了，下一盤會自動多讓你一子，贏了就少讓一子；下棋中途落後很多，AI 也會下鬆一點，領先很多就下緊一點。可以在選角畫面把「讓子」改成「不讓子」關掉。</li>
+    <li>「AI 練功房」有今日推薦、找 AI 的一手、棋力測驗、布局練習、官子練習。AI 用目數或勝率比較好壞，都是估計；棋力測驗的教室級位也是估計，不是正式認證。部分角色有自己的下法偏好（實地派、外勢派、愛點三三），只影響開局。</li>
     <li>每一盤下完都會記在這台裝置的「對戰紀錄」，最多保留一百盤，可以重看、請 AI 講解，或匯出棋譜、GIF 動畫、MP4 影片。</li>
     <li>動物棋友的 AI 在這一頁裡直接運算，棋力會一關比一關強，但最高只到入門後段，並不是段位水準。棋盤越大、關卡越高，AI 想得越久。</li>
     <li>十位動物（教室 30 級到 16 級）用的是這一頁自己的簡單 AI，棋力在入門範圍。</li>
@@ -1407,18 +1408,18 @@ const OPP=[
  {a:'dragon',n:'小青龍',rank:'16 級',d:'小龍｜第 91–100 關｜19 路圍地棋',hi:'我是小青龍，最後十關的守關者！'},
  // 以下二十位用神經網路引擎，只下圍地棋；級位、段位是依設定強弱排的估計值
  {a:'p1',n:'小安',rank:'15 級',d:'小女孩',hi:'我是小安，我們一起慢慢下！',nn:{T:1.6,cut:.002}},
- {a:'p2',n:'阿哲',rank:'14 級',d:'小男孩',hi:'我是阿哲，下完要去打球喔。',nn:{T:1.5,cut:.002}},
- {a:'p3',n:'米米',rank:'13 級',d:'小女孩',hi:'我是米米，我最喜歡圍大大的地盤。',nn:{T:1.4,cut:.003}},
+ {a:'p2',sty:'mid',n:'阿哲',rank:'14 級',d:'小男孩',hi:'我是阿哲，下完要去打球喔。',nn:{T:1.5,cut:.002}},
+ {a:'p3',sty:'ter',n:'米米',rank:'13 級',d:'小女孩',hi:'我是米米，我最喜歡圍大大的地盤。',nn:{T:1.4,cut:.003}},
  {a:'p4',n:'小宇',rank:'12 級',d:'小男孩',hi:'我是小宇。等一下，讓我想一想。',nn:{T:1.3,cut:.003}},
  {a:'p5',n:'豆豆',rank:'11 級',d:'機器人',hi:'嗶嗶，我是豆豆，開始運算。',nn:{T:1.2,cut:.004}},
  {a:'p6',n:'柚子',rank:'10 級',d:'小女孩',hi:'我是柚子，我下棋很快喔。',nn:{T:1.1,cut:.005}},
- {a:'p7',n:'阿丹',rank:'9 級',d:'小男孩',hi:'我是阿丹，我要吃掉你的棋！',nn:{T:1,cut:.005}},
+ {a:'p7',sty:'33',n:'阿丹',rank:'9 級',d:'小男孩',hi:'我是阿丹，我要吃掉你的棋！',nn:{T:1,cut:.005}},
  {a:'p8',n:'小晴',rank:'8 級',d:'小女孩',hi:'我是小晴，請多指教。',nn:{T:.9,cut:.007}},
  {a:'p9',n:'阿布',rank:'7 級',d:'機器人',hi:'我是阿布，資料庫裡有很多定石。',nn:{T:.8,cut:.01}},
- {a:'p10',n:'秀英阿嬤',rank:'6 級',d:'阿嬤',hi:'阿嬤下棋下了三十年，來，坐。',nn:{T:.7,cut:.01}},
+ {a:'p10',sty:'ter',n:'秀英阿嬤',rank:'6 級',d:'阿嬤',hi:'阿嬤下棋下了三十年，來，坐。',nn:{T:.7,cut:.01}},
  {a:'p11',n:'林老師',rank:'5 級',d:'老師',hi:'我是林老師，這盤當作上課。',nn:{T:.6,cut:.015}},
- {a:'p12',n:'金水阿公',rank:'4 級',d:'阿公',hi:'少年仔，角落先佔起來。',nn:{T:.5,cut:.02}},
- {a:'p13',n:'小師妹',rank:'3 級',d:'道場學生',hi:'師父說，下棋要先看自己的氣。',nn:{T:.42,cut:.02}},
+ {a:'p12',sty:'ter',n:'金水阿公',rank:'4 級',d:'阿公',hi:'少年仔，角落先佔起來。',nn:{T:.5,cut:.02}},
+ {a:'p13',sty:'mid',n:'小師妹',rank:'3 級',d:'道場學生',hi:'師父說，下棋要先看自己的氣。',nn:{T:.42,cut:.02}},
  {a:'p14',n:'大師兄',rank:'2 級',d:'道場學生',hi:'我是大師兄，手下不留情。',nn:{T:.34,cut:.03}},
  {a:'p15',n:'小嵐',rank:'1 級',d:'院生',hi:'我是小嵐，目標是入段。',nn:{T:.26,cut:.03}},
  {a:'p16',n:'陳教練',rank:'初段',d:'教練',hi:'我是陳教練，下完我幫你看哪裡可以更好。',nn:{T:0}},
@@ -1436,7 +1437,7 @@ function lvCfg(L){const T=(L-1)/5|0,k=(L-1)%5,opp=LV_OPP[T];
   if(T===0)return{n:9,goal:k<3?1:3,ai:{h:0,nz:1-k*.15},opp};
   if(T===1)return{n:9,goal:k<3?3:5,ai:{h:k<3?1:2,nz:1-k*.15},opp};
   if(T<10)return{n:T<6?9:T<8?13:19,goal:0,ai:{P:Math.round([0,0,40,150,500,1500,300,1500,300,1500][T]*Math.pow(1.3,k))},opp};
-  return{n:T<14?9:T<17?13:19,goal:0,ai:{nn:OPP[opp].nn},opp}}
+  return{n:T<14?9:T<17?13:19,goal:0,ai:{nn:OPP[opp].nn,sty:OPP[opp].sty},opp}}
 const lvDesc=T=>{const c=lvCfg(T*5+1);return`第 ${T*5+1}–${T*5+5} 關｜${c.n} 路${c.goal?'吃子棋':'圍地棋'}`};
 const SYMS=[0,1,6,3,5];
 const lvPuzzle=L=>wkPz((L-1)%POOL.length,SYMS[((L-1)/POOL.length|0)%SYMS.length]);
@@ -1830,6 +1831,7 @@ function openDeck(kind,arg){
   else if(kind==='book'){const ids=bookUnit(arg.b,arg.u);deck={kind,b:arg.b,u:arg.u,steps:ids.map(bookPz),si:Math.max(0,ids.findIndex(i=>!bkDone(i)))}}
   else if(kind==='daily')deck={kind,steps:dailySet(),si:0};
   else if(kind==='adapt')deck={kind,steps:[pickAdapt()],si:0};
+  else if(kind==='test')deck={kind,steps:testSet(),si:0,x:{}};
   else deck={kind,L:arg,steps:[lvPuzzle(arg)],si:0};
   deck.fin=false;loadStep()}
 const LSTAGE=[{n:'規則',a:0},{n:'吃子技巧',a:9},{n:'死活對殺',a:19},{n:'下一盤棋',a:25}];let lsStage=null;
@@ -1842,7 +1844,7 @@ function lessonSteps(L){const out=[];for(const st of L.steps){if(!st.drill){out.
   return out}
 function loadStep(){const st=deck.steps[deck.si];try{speechSynthesis.cancel()}catch(e){}cur={rf:-1,s:parse(st.board),marks:new Set(),placed:0,done:false,msg:'',hint:[],wrong:-1,ghosts:[],xo:new Set()};renderDeck()}
 function defNo(t){return t.type==='capture'?'這一步吃不到棋子。找找看對方只剩哪一口氣。':t.type==='escape'?'這樣還是只剩一口氣，會被吃掉。換個方向試試。':t.type==='atari'?'下完以後，白子要剛好只剩一口氣才對。':'不是這裡，再試試看。'}
-function win(st){cheer(true);cur.done=true;cur.hint=[];cur.wrong=-1;cur.msg=(st.ok||'答對了！')+wkWin()+(deck.kind!=='lesson'?qtEv('pz'):'');if(deck.kind==='practice'){store.P[st._pi]=1;save()}if(st._b!=null){(store.BK||(store.BK={}))[st._b]=1;save()}if(deck.kind==='timed')tmWin();if(deck.kind==='mist'&&st._g){(store.GM||(store.GM={}))[st._g]=1;save()}
+function win(st){if(deck&&deck.kind==='mist')try{dpMark('mist')}catch(x){}cheer(true);cur.done=true;cur.hint=[];cur.wrong=-1;cur.msg=(st.ok||'答對了！')+wkWin()+(deck.kind!=='lesson'?qtEv('pz'):'');if(deck.kind==='practice'){store.P[st._pi]=1;save()}if(st._b!=null){(store.BK||(store.BK={}))[st._b]=1;save()}if(deck.kind==='timed')tmWin();if(deck.kind==='mist'&&st._g){(store.GM||(store.GM={}))[st._g]=1;save()}
   if(deck.kind==='adapt'&&!cur.miss){store.pl=Math.min(8,(store.pl||1)+.5);save()}}
 function tapDeck(i){const st=deck.steps[deck.si],t=st.task;if(cur.done||i<0)return;cur.wrong=-1;cur.hint=[];
   if(t.type==='place'){const c=t.alt&&cur.placed%2?W:B,r=move(cur.s,i,c);if(typeof r==='string'){cur.msg=WHY[r]}else{cur.s=r;cur.placed++;cur.msg=t.k>1?`已經下了 ${cur.placed} 顆，${cur.placed<t.k?'換'+(cur.placed%2?'白':'黑')+'棋。':''}`:'';if(cur.placed>=t.k)win(st)}}
@@ -1898,17 +1900,24 @@ function hintDeck(){const st=deck.steps[deck.si],t=st.task;if(cur.done)return;mi
   if(t.type==='libs'){cur.hint=group(cur.s,ix(cur.s,t.at)).libs.filter(i=>!cur.marks.has(i));cur.msg='虛線圈起來的地方都是氣，點點看。'}
   else if(t.type==='place')cur.msg='點任何一個線和線交叉的地方。';
   else if(t.type==='choice'||t.type==='count')cur.msg=st.no||'再仔細看看棋盤。';
-  else{cur.hint=solutions(t,cur.s).slice(0,1);cur.msg='試試虛線圈起來的地方。'}
+  else{// v1.53 分段提示：第一次只說在哪一塊，第二次圈 2～3 個候選點，第三次才圈答案
+    const so=solutions(t,cur.s),n=cur.s.n;if(cur.hs!==deck.si){cur.hs=deck.si;cur.hl=0}cur.hl=Math.min(3,(cur.hl||0)+1);
+    if(!so.length||cur.hl>=3||so.length>2){cur.hint=so.slice(0,1);cur.msg='試試虛線圈起來的地方。'}
+    else if(cur.hl===1){cur.hint=[];cur.msg=`答案在棋盤的${hintArea(so[0],n)}。再按一次提示，會圈出幾個可能的位置。`}
+    else{const a=so[0],ax=a%n,ay=(a/n)|0,near=[];for(let i=0;i<n*n;i++){if(cur.s.g[i]||so.includes(i))continue;const d=Math.max(Math.abs(i%n-ax),Math.abs(((i/n)|0)-ay));if(d>=1&&d<=2&&typeof move(cur.s,i,B)!=='string')near.push([d+((i*7919)%13)/13,i])}
+      near.sort((x,y)=>x[0]-y[0]);cur.hint=[a,...near.slice(0,2).map(x=>x[1])].sort((x,y)=>x-y);cur.msg='答案是虛線圈起來的其中一個。再按一次提示就直接告訴你。'}}
   renderDeck()}
+function hintArea(i,n){const x=i%n,y=(i/n)|0,h=x<n/3?'左':x>=n-n/3?'右':'中',v=y<n/3?'上':y>=n-n/3?'下':'中';return h==='中'&&v==='中'?'中間':h==='中'?v+'邊':v==='中'?h+'邊':h+v+'角'}
 function nextDeck(){
   if(deck.kind==='level')return launch(lvCfg(deck.L),deck.L);
   if(deck.kind==='adapt'){deck.steps=[pickAdapt()];return loadStep()}
   if(deck.kind==='daily'&&deck.si===deck.steps.length-1)dailyDone();
-  if(deck.si<deck.steps.length-1){deck.si++;loadStep()}else{deck.fin=true;if(deck.kind==='lesson'){store.L[deck.li]=1;save();qtEv('ls',1)}renderDeck()}}
+  if(deck.si<deck.steps.length-1){deck.si++;loadStep()}else{deck.fin=true;if(deck.kind==='lesson'){store.L[deck.li]=1;dpMark('les');save();qtEv('ls',1)}renderDeck()}}
 function renderDeck(){const d=deck,app=$('app'),st=d.steps[d.si];
   if(d.fin&&d.kind==='daily'){app.innerHTML=bar('今日三題','完成')+`<section class="fin"><div class="stamp">完成</div><h2>今天的三題做完了！</h2><p>已經連續 ${(store.daily||{}).streak||1} 天。明天再來，題目會換新的。</p>${qtFin()}<div class="cta"><a class="btn pri" href="#adapt">再做程度挑戰</a><a class="btn" href="#home">回首頁</a></div></section>`;return}
-  const head=d.kind==='timed'?bar('限時挑戰',`答對 ${d.T.ok} 題`,`<span id="tmr" class="tmr${tmLeft()<=10?' low':''}" role="timer">${tmText()}</span>`):d.kind==='mist'?bar('實戰錯題',esc(st.tag),`${d.si+1}／${d.steps.length}`):d.kind==='review'?bar('錯題本',esc(st.tag),`${d.si+1}／${d.steps.length}`):d.kind==='daily'?bar('今日三題',esc(st.tag),`${d.si+1}／3`):d.kind==='adapt'?bar('程度挑戰',`等級 ${Math.round(store.pl||1)}・${esc(st.tag)}`,''):d.kind==='lesson'?bar(lessonLabel(d.li),esc(d.title),`${d.si+1}／${d.steps.length}`):d.kind==='book'?bar('練習本',`${WBK[d.b-1].n}・第 ${d.u+1} 單元・${esc(st.tag)}`,`${d.si+1}／${d.steps.length}`):d.kind==='practice'?bar('技巧題庫',(d.tier?BANK[d.tier-1].n+'・':'')+esc(st.tag),`${d.si+1}／${d.steps.length}`):bar(`第 ${d.L} 關`,'技巧題・'+esc(st.tag),'1／2');
+  const head=d.kind==='timed'?bar('限時挑戰',`答對 ${d.T.ok} 題`,`<span id="tmr" class="tmr${tmLeft()<=10?' low':''}" role="timer">${tmText()}</span>`):d.kind==='mist'?bar('實戰錯題',esc(st.tag),`${d.si+1}／${d.steps.length}`):d.kind==='review'?bar('錯題本',esc(st.tag),`${d.si+1}／${d.steps.length}`):d.kind==='daily'?bar('今日三題',esc(st.tag),`${d.si+1}／3`):d.kind==='test'?bar('棋力測驗',esc(st.tag),`${d.si+1}／${d.steps.length}`):d.kind==='adapt'?bar('程度挑戰',`等級 ${Math.round(store.pl||1)}・${esc(st.tag)}`,''):d.kind==='lesson'?bar(lessonLabel(d.li),esc(d.title),`${d.si+1}／${d.steps.length}`):d.kind==='book'?bar('練習本',`${WBK[d.b-1].n}・第 ${d.u+1} 單元・${esc(st.tag)}`,`${d.si+1}／${d.steps.length}`):d.kind==='practice'?bar('技巧題庫',(d.tier?BANK[d.tier-1].n+'・':'')+esc(st.tag),`${d.si+1}／${d.steps.length}`):bar(`第 ${d.L} 關`,'技巧題・'+esc(st.tag),'1／2');
   if(d.fin&&d.kind==='timed'){const T=d.T,mn=T.sec/60;app.innerHTML=bar('限時挑戰','時間到')+`<section class="fin"><div class="stamp">${T.best?'新紀錄':'時間到'}</div><h2>${mn} 分鐘答對 ${T.ok} 題</h2><p>${T.best?(T.prev?`比上次最好的 ${T.prev} 題還多！`:'這是你的第一個紀錄。'):`最好成績是 ${store.TT[String(T.sec)]} 題。`}${T.miss||T.skip?`這次答錯 ${T.miss} 次、跳過 ${T.skip} 題，答錯的題目在錯題本。`:'一次都沒有答錯！'}</p>${qtFin()}<div class="cta"><button class="btn pri" data-act="tm-go" data-s="${T.sec}">再挑戰一次</button><button class="btn" data-act="tm-menu">換時間</button><a class="btn" href="#home">回首頁</a></div></section>`;return}
+  if(d.fin&&d.kind==='test')return testFin();
   if(d.fin&&d.kind==='mist'){const c=mistCount();app.innerHTML=bar('實戰錯題','完成')+`<section class="fin"><div class="stamp">完成</div><h2>實戰錯題做完了！</h2><p>${c.un?`還有 ${c.un} 題沒做對，可以再練一次。`:'每一題都做對了。下次對局，看到這些機會就不會再錯過。'}</p>${qtFin()}<div class="cta">${c.un?'<a class="btn pri" href="#mist" data-act="mist-again">再練一次</a>':'<a class="btn pri" href="#play">去下棋</a>'}<a class="btn" href="#records">對戰紀錄</a></div></section>`;return}
   if(d.fin&&d.kind==='review'){const left=Object.keys(store.W||{}).length,due=wkDue().length;app.innerHTML=bar('錯題本','完成')+`<section class="fin"><div class="stamp">完成</div><h2>這一輪錯題做完了！</h2><p>${left?`本子裡還有 ${left} 題${due?`，其中 ${due} 題今天還要再練`:'，過幾天會再出現'}。`:'錯題本清空了，好厲害！'}</p><div class="cta">${due?'<button class="btn pri" data-act="wk-go">再練一輪</button>':''}<a class="btn${due?'':' pri'}" href="#home">回首頁</a></div></section>`;return}
   if(d.fin&&d.kind==='book'){const B=WBK[d.b-1],ids=bookUnit(d.b,d.u),dn=ids.filter(bkDone).length,nu=bookUnits(d.b).length,last=d.u>=nu-1;
@@ -1930,11 +1939,11 @@ function renderDeck(){const d=deck,app=$('app'),st=d.steps[d.si];
 // ───────── 對戰 ─────────
 let G=null,GT=0,F={n:9,goal:3,opp:1,teach:false,hcAuto:true};
 function freeCfg(){const c=freeCfg0();if(c.ai&&!c.goal&&F.hcAuto)c.hc=(store.hc||{})[hcKey()]||0;return c}
-function freeCfg0(){const o=F.opp;if(o>=ANIMALS)return{n:F.n,goal:0,opp:o,free:true,ai:{nn:OPP[o].nn}};return{n:F.n,goal:F.goal,opp:o,free:true,ai:o<0?null:F.goal?{h:o<2?0:o<5?1:2,nz:1-(o%3)*.25}:{P:[40,80,150,300,600,1200,2000,3000,4500,6000][o]}}}
+function freeCfg0(){const o=F.opp;if(o>=ANIMALS)return{n:F.n,goal:0,opp:o,free:true,ai:{nn:OPP[o].nn,sty:OPP[o].sty}};return{n:F.n,goal:F.goal,opp:o,free:true,ai:o<0?null:F.goal?{h:o<2?0:o<5?1:2,nz:1-(o%3)*.25}:{P:[40,80,150,300,600,1200,2000,3000,4500,6000][o]}}}
 function startGame(cfg,level){GT++;const s=initBoard(cfg.n,cfg.hc||0),first=(cfg.hc||0)>=2?W:B;G=Object.assign({},cfg,{level:level||0,s,init:s,turn:first,recs:[],passes:0,over:'',win:0,msg:'',ghosts:[],own:null,busy:false});if(cfg.mt)mtInit();renderGame();if(first===W&&G.ai)aiTurn(false)}
 function launch(cfg,level){LOADMSG='';if(cfg.ai&&cfg.ai.nn&&!NN.ready){renderLoading(OPP[cfg.opp]);nnLoad().then(()=>{if(VIEW==='loading')startGame(cfg,level)},()=>{if(VIEW!=='loading')return;if(cfg.mt){renderMock();alert('棋力引擎載入失敗，請確認網路後再按一次開始。')}else if(level){loadStep();cur.msg='棋力引擎載入失敗，請確認網路後再按一次。';renderDeck()}else{LOADMSG='棋力引擎載入失敗，請確認網路後再按一次開始。';renderSetup()}})}else startGame(cfg,level)}
 const oppName=()=>G.ai?OPP[G.opp].n:'白棋';
-function gOver(win,text){if(G.mt&&!G.mt.done){G.mt.done=1;text+=mkResult(win)}if(G.free&&G.ai&&!G.goal&&F.hcAuto&&win){const H=store.hc||(store.hc={}),k=G.opp+':'+G.n,cur0=H[k]||0,nx=win===B?(cur0<=2?0:cur0-1):Math.min(hcMax(G.n),cur0?cur0+1:2);H[k]=nx;if(nx!==cur0)text+=` 下一盤${nx?`讓你 ${nx} 子`:'不讓子'}。`}
+function gOver(win,text){if(G.ai&&!G.mt)try{dpMark('play')}catch(x){}if(G.mt&&!G.mt.done){G.mt.done=1;text+=mkResult(win)}if(G.free&&G.ai&&!G.goal&&F.hcAuto&&win){const H=store.hc||(store.hc={}),k=G.opp+':'+G.n,cur0=H[k]||0,nx=win===B?(cur0<=2?0:cur0-1):Math.min(hcMax(G.n),cur0?cur0+1:2);H[k]=nx;if(nx!==cur0)text+=` 下一盤${nx?`讓你 ${nx} 子`:'不讓子'}。`}
   text+=qtEv('game')+(G.ai&&win===B?qtEv('win'):'')+(G.level&&win===B&&G.level>(store.lv||0)?qtEv('lv'):'');
   G.over=text;G.win=win;setTimeout(()=>sfx(win===W&&G.ai?'lose':'win'),350);if(G.level&&win===B&&G.level>(store.lv||0))store.lv=G.level;logGame(win,text);hnAdd('gm');if(G.ai&&win===B){hnAdd('aw');if(G.n>=13)hnAdd('bg')}G.over+=hnCheck();save();G.mk=0;if(G.ai&&G.logE){const k=mistOf(G.logE).length;if(k){G.mk=k;G.over+=` 這盤有 ${k} 個地方可以再練，按「練錯題」。`}}if(G.ai&&!G.mt&&G.recs.length>=6)rcStart()}
 function checkCap(){if(!G.goal)return false;
@@ -2017,7 +2026,9 @@ function aiTurn(humanPassed){const tok=GT;G.busy=true;G.msg=oppName()+'正在想
         if(dz<0&&cfg.T&&Math.random()<.6){G.dz.up++;let b=cs.list[0];for(const i of cs.list)if(e.pr[i]>e.pr[b])b=i;return fin(b)}}
       if(cfg.V){const who=oppName(),fb=()=>document.querySelector('#app .fb');let last=0;
         return nnSearch(s,W,hist,cfg,i=>i<0?done(null):fin(i),n=>{const t=Date.now();if(t-last<1200)return;last=t;const el=fb();if(el)el.textContent=`${who}正在想…已經想了 ${n} 種變化`},()=>tok===GT)}
-      let pick=cs.list[0];if(cfg.T)pick=nnSample(e,cs,cfg);else for(const i of cs.list)if(e.pr[i]>e.pr[pick])pick=i;
+      // v1.53 角色棋風：開局（前 30% 盤面）依角色偏好調整選點機率；只改偏好，不會因此下出不合法的手
+      const sy=nnStyle(e,cs,s,G.ai.sty,G.recs.length),E=sy?sy.e:e,CS=sy?sy.cs:cs;
+      let pick=CS.list[0];if(cfg.T)pick=nnSample(E,CS,cfg);else for(const i of CS.list)if(E.pr[i]>E.pr[pick])pick=i;
       return fin(pick)}
     if(G.ai.P){if(humanPassed){const e=estimate(G.s,W,G.n>13?60:120);if(e.w>e.b)return done(null)}
       mcSearch(G.s,W,G.ai.P,7000,done)}
@@ -2034,7 +2045,7 @@ const rkBadge=r=>`<i class="rk ${/段/.test(r)?'dan':'kyu'}">${r}</i>`;
 function oppRecord(i){let w=0,l=0,d=0;for(const g of store.log||[])if(g.o===i){if(g.w===B)w++;else if(g.w===W)l++;else d++}return{w,l,d}}
 function charCard(i){const o=OPP[i],r=oppRecord(i),nn=i>=ANIMALS,sig=SIG[i],hc=(store.hc||{})[i+':'+F.n]||0,tot=r.w+r.l+r.d;
   return`<section class="ccard" aria-label="對手介紹">${ANI(o.a)}<div class="cc-h"><b>${esc(o.n)}</b>${rkBadge('教室 '+o.rank)}<small>${esc(o.d.split('｜')[0])}</small></div>
-  <p class="cc-s">棋風：${esc(STY[i]||'')}</p>
+  <p class="cc-s">棋風：${esc(STY[i]||'')}${o.sty?`<br>下法：${STY_T[o.sty]}`:''}</p>
   <p class="cc-r"><span>✦ 必殺技「${esc(sig.m)}」</span><span>${tot?`你和${esc(o.n)}：${r.w} 勝 ${r.l} 敗${r.d?` ${r.d} 和`:''}`:'還沒下過'}</span>${nn||!F.goal?`<span>${F.hcAuto?(hc?`這盤讓你 ${hc} 子`:'這盤不讓子'):'不讓子'}</span>`:''}</p>
   <p class="cc-hi">「${esc(o.hi)}」</p></section>`}
 function renderSetup(){const sel=(id,lab,list,v,dis)=>`<label for="${id}">${lab}<select id="${id}" data-set="${id}"${dis?' disabled':''}>${list.map(([x,l])=>`<option value="${x}"${x===v?' selected':''}>${l}</option>`).join('')}</select></label>`;
@@ -2161,12 +2172,151 @@ function rcHTML(){const r=G.rc,op=OPP[G.opp]||OPP[0];if(r.busy)return`<div class
   return`<div class="say rc">${ANI(op.a)}<div><b>${esc(op.n)}的覆盤</b><ol>${r.L.map(x=>`<li><span class="m" aria-hidden="true">${x.g?'○':'△'}</span>${esc(x.t)}</li>`).join('')}</ol></div><button class="btn sm" data-act="rc-say" aria-label="再聽一次覆盤">再聽</button></div>`}
 function rcSpeak(){if(!G||!G.rc||!G.rc.L||!G.rc.L.length||store.mute||store.nv||!window.speechSynthesis)return;try{speechSynthesis.cancel();const op=OPP[G.opp],role=OPP_ROLE[op.a]||'fc',v=roleVoice(role,G.opp),vx=ROLE_VOX[role];
   ['這盤我來說說。'].concat(G.rc.L.map(x=>x.t.replace('「練錯題」','練錯題'))).forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';if(v)u.voice=v;u.rate=vx[0];u.pitch=vx[1];speechSynthesis.speak(u)})}catch(e){}}
+// ───────── v1.53 找 AI 的一手：從自己下過的圍地棋，挑勝率掉最多的局面，讓小朋友找 KataGo 覺得最好的一手 ─────────
+// 判斷：小朋友的手和 AI 前五名裡最好的手比，估計少 1 目以內就算對（見 nnPick）。結果只是 AI 的估計。
+let AIP={list:null,k:0,busy:false,msg:'',res:null};
+function aipGames(){return(store.log||[]).filter(e=>e.g===0&&e.n<=13&&e.o>=0&&e.m&&e.m.length>=30).slice(-8).reverse()}
+function aipScan(done){const C=store.APC||(store.APC={}),todo=aipGames().filter(e=>!C[e.t]);let k=0;
+  const step=()=>{if(VIEW!=='aip')return;if(k>=todo.length){save();return done()}
+    const e=todo[k++],src=srcOfLog(e),out=[];
+    try{for(let j=0;j<src.recs.length;j++){const r=src.recs[j];if(r.c!==B||r.i<0)continue;
+      const e0=nnEval(r.before,B,src.recs.slice(0,j)),e1=nnEval(r.after,W,src.recs.slice(0,j+1)),d=e0.win-(1-e1.win);
+      if(d>.1&&e0.win>.12&&e0.win<.9)out.push([j,Math.round(d*100)])}}catch(x){}
+    out.sort((a,b)=>b[1]-a[1]);C[e.t]=out.slice(0,3);AIP.msg=`AI 正在看你的棋：第 ${k}／${todo.length} 盤`;renderAIP();setTimeout(step,30)};
+  step()}
+function aipBuild(){const C=store.APC||{},L=[];for(const e of aipGames())for(const[j,d]of(C[e.t]||[]))L.push({e,j,d});return L}
+function openAIP(){AIP={list:null,k:0,busy:false,msg:'',res:null};if(!aipGames().length)return renderAIP();
+  AIP.msg='正在載入棋力引擎（第一次約 8 MB）…';renderAIP();
+  nnLoad().then(()=>{if(VIEW!=='aip')return;aipScan(()=>{AIP.list=aipBuild();AIP.msg='';renderAIP()})},()=>{AIP.msg='棋力引擎載入失敗，連上網路再試一次。';renderAIP()})}
+function aipCur(){const p=AIP.list&&AIP.list[AIP.k];if(!p)return null;const src=srcOfLog(p.e),r=src.recs[p.j];return r?{p,src,r,s:r.before,h:src.recs.slice(0,p.j)}:null}
+function aipTap(i){const c=aipCur();if(!c||AIP.res||AIP.busy||i<0)return;const t=move(c.s,i,B);if(typeof t==='string'){AIP.msg='這裡不能下，換一個點。';sfx('no');return renderAIP()}
+  AIP.busy=true;AIP.msg='AI 正在比較…';renderAIP();
+  setTimeout(()=>{try{const r=nnPick(c.s,B,c.h,i),ok=i===r.best||r.d<=1;AIP.res={i,ok,best:r.best,d:r.d};AIP.msg='';
+      dpMark('aip');if(ok){store.APD=(store.APD||0)+1;save();sfx('ok')}else sfx('no')}
+    catch(x){AIP.msg='計算失敗，請再點一次。'}AIP.busy=false;renderAIP()},30)}
+function renderAIP(){const app=$('app'),back='<a href="#ai">← 練功房</a>',T='找 AI 的一手';
+  if(!aipGames().length){app.innerHTML=bar(T,'從自己的棋出題','',back)+sayBox('cat','先和角色下一盤圍地棋（9 路或 13 路），下超過 10 手。下完以後，AI 會從你的棋裡挑出可惜的地方出題。')+`<p class="bkn"><a class="btn pri" href="#play">去下一盤</a></p>`;return}
+  if(!AIP.list){app.innerHTML=bar(T,'從自己的棋出題','',back)+sayBox('cat','AI 會一手一手看你最近的棋，找出最可惜的地方。')+`<p class="fb" role="status">${esc(AIP.msg||'準備中…')}</p>`;return}
+  if(!AIP.list.length){app.innerHTML=bar(T,'從自己的棋出題','',back)+sayBox('cat','最近的棋沒有找到大失誤，下得很穩！多下幾盤再來看看。')+`<p class="bkn"><a class="btn pri" href="#play">再下一盤</a></p>`;return}
+  const c=aipCur(),R=AIP.res,N=AIP.list.length,d=new Date(c.p.e.t),who=OPP[c.p.e.o]?OPP[c.p.e.o].n:'對手';
+  const say=R?(R.ok?(R.i===R.best?'答對了！這一手和 AI 想的一樣。':'答對了！這一手和 AI 的選擇差不多好。')
+      :`這一手比 AI 的一手（標 1 的地方）大約少 ${Math.max(1,Math.round(R.d))} 目。`)
+    :`${d.getMonth()+1}/${d.getDate()} 對${who}，第 ${c.p.j+1} 手。當時你下的地方有打叉，AI 覺得有更好的一手。輪黑棋下，你會下哪裡？`;
+  const board=boardSVG(R?move(c.s,R.i,B)||c.s:c.s,{wrong:R?(R.ok?-1:-1):c.r.i,sug:R&&!R.ok?[R.best]:[],last:!!R});
+  app.innerHTML=bar(T,`第 ${AIP.k+1}／${N} 題`,`答對 ${store.APD||0} 題`,back)+sayBox('cat',say)+`<div class="bw">${board}</div>`+
+    (AIP.msg?`<p class="fb" role="status">${esc(AIP.msg)}</p>`:R?`<p class="fb${R.ok?'':' no'}" role="status">${R.ok?'○ 答對了':'△ 再想想'}　目數是 AI 的估計。</p>`:'')+
+    `<div class="ctl"><div class="l">${R&&!R.ok?'<button class="btn" data-act="aip-retry">再試一次</button>':''}${AIP.k>0?'<button class="btn" data-act="aip-prev">上一題</button>':''}</div><div class="r">${AIP.k+1<N?'<button class="btn pri" data-act="aip-next">下一題</button>':'<a class="btn pri" href="#play">再下一盤</a>'}</div></div>`}
+// ───────── v1.53 AI 今日推薦：看錯題本、答題紀錄、實戰錯題，每天排三件事（完成狀態即時判斷） ─────────
+function dpUnitOf(tag){for(let b=1;b<=WBK.length;b++){const us=bookUnits(b);for(let u=0;u<us.length;u++)if(us[u].some(i=>WBQ[i][1]===tag)&&!us[u].every(bkDone))return{b,u}}return null}
+function dpItems(){const L=[],d=rpData(),due=wkDue().length,mc=mistCount(),V=(store.DP&&store.DP.d===today()&&store.DP.v)||{};
+  if(due)L.push({k:'wrong',href:'#wrong',t:'複習錯題本',why:`有 ${due} 題到了該複習的日子。`,ok:false});
+  for(const w of d.weak){if(L.length>=3)break;const x=dpUnitOf(w.tag);if(x)L.push({k:'u'+x.b+'-'+x.u,href:`#book-${x.b}-${x.u}`,t:`${WBK[x.b-1].n}練習本・第 ${x.u+1} 單元`,why:`「${w.tag}」最近答錯 ${w.miss} 次，多練幾題。`,ok:bookUnits(x.b)[x.u].every(bkDone)})}
+  if(L.length<3&&mc.un)L.push({k:'mist',href:'#mist',t:'實戰錯題',why:`自己下棋時錯過的 ${mc.un} 題。`,ok:!!V.mist});
+  if(L.length<3&&aipGames().length)L.push({k:'aip',href:'#aipick',t:'找 AI 的一手',why:'從自己的棋裡，找出 AI 覺得更好的一手。',ok:!!V.aip});
+  if(L.length<3&&(d.les<LESSONS.length))L.push({k:'les',href:'#lessons',t:'上一課',why:`上課還有 ${LESSONS.length-d.les} 課沒上。`,ok:!!V.les});
+  for(let b=bookRec();L.length<3&&b<=WBK.length;b++){const us=bookUnits(b),u=us.findIndex(x=>!x.every(bkDone));if(u>=0&&!L.some(x=>x.k==='u'+b+'-'+u))L.push({k:'u'+b+'-'+u,href:`#book-${b}-${u}`,t:`${WBK[b-1].n}練習本・第 ${u+1} 單元`,why:'照順序往下做。',ok:false})}
+  if(L.length<3)L.push({k:'play',href:'#play',t:'和 AI 角色下一盤',why:'實戰最能練到真本事。',ok:!!V.play});
+  return L.slice(0,3)}
+function dpMark(k){const t=today();if(!store.DP||store.DP.d!==t)store.DP={d:t,v:{}};store.DP.v[k]=1;save()}
+function renderDP(){const L=dpItems(),n=L.filter(x=>x.ok).length;
+  $('app').innerHTML=bar('今日推薦','AI 幫你排好今天要練的',`完成 ${n}／${L.length}`,'<a href="#ai">← 練功房</a>')+
+    sayBox('cat',n===L.length?'今天三件事都做完了，好厲害！明天會再排新的。':'AI 看了你的錯題本和答題紀錄，今天先做這三件事。')+
+    `<ol class="dpl">${L.map((x,k)=>`<li class="${x.ok?'ok':''}"><a class="btn${x.ok?'':' pri'}" href="${x.href}" data-dp="${x.k}"><b>${k+1}．${esc(x.t)}</b><span>${esc(x.why)}</span><em>${x.ok?'✓ 完成':'去做'}</em></a></li>`).join('')}</ol>`+
+    `<p class="inote">推薦是依答題紀錄自動排的，不是正式評量。</p>`}
+// ───────── v1.53 AI 棋力測驗：初階 6、中階 7、高階 7 題，只算第一次就答對（按提示也算錯），估計從哪一冊開始 ─────────
+const TEST_N=[6,7,7];
+function testSet(){const out=[];TEST_N.forEach((k,b)=>{const tags={},ids=bookIds(b+1).slice();for(let i=ids.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[ids[i],ids[j]]=[ids[j],ids[i]]}
+  const pick=[];for(const i of ids){const t=WBQ[i][1];if(pick.length>=k)break;if((tags[t]||0)>=2)continue;tags[t]=(tags[t]||0)+1;pick.push(i)}
+  pick.forEach(i=>{const p=bookPz(i);delete p._b;p._tb=b;out.push(p)})});
+  return out.map((p,n)=>Object.assign(p,{say:`第 ${n+1} 題：`+p.say}))}
+function testFin(){const d=deck,sc=[0,0,0];d.steps.forEach((p,i)=>{if(!d.x[i])sc[p._tb]++});
+  const r=sc[2]>=5?3:sc[1]>=5?2:sc[0]>=4?1:0,tot=sc[0]+sc[1]+sc[2];
+  const R=[{lv:'30–25 級',b:1,pl:2,t:'先把吃子、逃跑、連接練熟。'},{lv:'25–20 級',b:2,pl:4,t:'初階大多會了，可以開始練雙叫吃、征子、打劫。'},{lv:'19–10 級',b:3,pl:6,t:'中階大多會了，可以開始練對殺和死活。'},{lv:'9–1 級',b:3,pl:7,t:'高階題也做得不錯，挑高階和專項練習本裡沒做過的題，並多和強一點的角色下棋。'}][r];
+  const us=bookUnits(R.b),u=Math.max(0,us.findIndex(x=>!x.every(bkDone)));
+  if(!d.saved){d.saved=1;store.TST={t:Date.now(),sc,r};store.pl=Math.max(store.pl||1,R.pl);save()}
+  $('app').innerHTML=bar('棋力測驗','完成')+`<section class="fin"><div class="stamp">${tot}／20</div><h2>教室級位約 ${R.lv}</h2>
+    <ul class="rpl"><li><b>初階</b>${sc[0]}／${TEST_N[0]} 題第一次就答對</li><li><b>中階</b>${sc[1]}／${TEST_N[1]} 題</li><li><b>高階</b>${sc[2]}／${TEST_N[2]} 題</li></ul>
+    <p>${R.t}建議從「${WBK[R.b-1].n}練習本・第 ${u+1} 單元」開始。</p><p class="inote">只看這 20 題，是估計，不是正式棋力認證。按提示的題目也算答錯。</p>
+    <div class="cta"><a class="btn pri" href="#book-${R.b}-${u}">去第 ${u+1} 單元</a><a class="btn" href="#test">重新測一次</a><a class="btn" href="#ai">回練功房</a></div></section>`}
+// ───────── v1.53 勝率曲線：講解畫面整盤黑棋勝率（KataGo 估計），黑棋一手掉 15% 以上標「△可惜」，點圖跳到那一手 ─────────
+function wcCalc(){const P=PL,rs=P.src.recs,N=rs.length;if(P.wc&&P.wc.done)return;if(!NN.ready){aivLoad(renderPL);return}
+  P.wc=P.wc||{v:[],done:false,busy:false};if(P.wc.busy)return;P.wc.busy=true;
+  const step=()=>{if(PL!==P){return}const v=P.wc.v;for(let t=0;t<4&&v.length<=N;t++){const k=v.length,s=k?rs[k-1].after:P.src.init,c=k<N?rs[k].c:(N?3-rs[N-1].c:B);try{const e=nnEval(s,c,rs.slice(0,k));v.push(c===B?e.win:1-e.win)}catch(x){v.push(v.length?v[v.length-1]:.5)}}
+    if(v.length>N){P.wc.done=true;P.wc.busy=false;P.wc.bad=[];for(let k=1;k<=N;k++)if(rs[k-1].c===B&&rs[k-1].i>=0&&v[k-1]-v[k]>=.15)P.wc.bad.push(k);if(VIEW==='pl')renderPL();return}
+    if(VIEW==='pl'&&v.length%20<4)renderPL();setTimeout(step,0)};step()}
+function wcHTML(){if(!store.wcv||!PL||PL.kind!=='review'||!PL.src||PL.src.goal||!PL.src.recs.length)return'';if(!NN.ready){aivLoad(renderPL);return'<p class="aiv" role="status"><b>勝率圖</b><span>正在載入棋力引擎…</span></p>'}
+  wcCalc();const W=600,H=64,N=PL.src.recs.length,v=PL.wc.v,x=k=>4+k*(W-8)/Math.max(1,N),y=w=>4+(1-w)*(H-8);
+  const pts=v.map((w,k)=>`${x(k).toFixed(1)},${y(w).toFixed(1)}`).join(' '),bad=PL.wc.bad||[],cx=x(PL.fi);
+  const tri=bad.map(k=>`<path d="M${x(k)-7} ${y(v[k])-14}h14l-7 11z" fill="#1d1d24"/>`).join('');
+  const svg=`<svg class="wcs" viewBox="0 0 ${W} ${H}" data-act="wc" data-n="${N}" role="img" aria-label="黑棋勝率曲線，點一下跳到那一手"><rect x="0" y="0" width="${W}" height="${H}" fill="#fff" stroke="#1d1d24" stroke-width="2"/><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#1d1d24" stroke-width="1.5" stroke-dasharray="6 6"/><polyline points="${pts}" fill="none" stroke="#1d1d24" stroke-width="3.5"/>${tri}<line x1="${cx}" x2="${cx}" y1="0" y2="${H}" stroke="#e4572e" stroke-width="3"/></svg>`;
+  const cur=v[PL.fi]!=null?`黑 ${Math.round(v[PL.fi]*100)}%`:'計算中…';
+  const lst=PL.wc.done?(bad.length?`<span>▼ 可惜：</span>${bad.slice(0,5).map(k=>`<button class="btn${PL.fi===k?' on':''}" data-act="pl-go" data-k="${k}">第 ${k} 手</button>`).join('')}`:'<span>黑棋沒有一手掉超過 15%，下得很穩。</span>'):`<span>AI 正在算第 ${v.length}／${N+1} 步…</span>`;
+  return`<div class="wcw"><p class="wct"><b>勝率圖</b><span>上面＝黑棋好・虛線＝五五波・直線＝現在（${cur}）</span></p>${svg}<p class="wcl">${lst}</p></div>`}
+// ───────── v1.53 AI 布局練習：小朋友下黑棋前 6 手，AI（KataGo）下白棋，每手評「好／普通／可惜」並標出 AI 的一手 ─────────
+// 共用 nnPick：比較某一手和 AI 前五名下完後的形勢（c 方視角）。用 KataGo 的地盤估計加總成「目」，不用勝率：
+// 9 路沒貼目時勝率一下就到 0% 或 100%，好壞分不出來；目數不會。回傳 d＝比 AI 的一手少幾目。
+function nnPick(s,c,h,i){const e=nnEval(s,c,h),cs=nnCands(s,c,e),ord=cs.list.slice().sort((a,b)=>e.pr[b]-e.pr[a]).slice(0,5);if(!ord.includes(i))ord.push(i);
+  const sv=j=>{const u=move(s,j,c);if(typeof u==='string')return -999;const f=nnEval(u,3-c,h.concat([{c,i:j,before:s,after:u}]));let t=0;for(const v of f.own)t-=v;return t};
+  const sc=ord.map(j=>[j,sv(j)]).sort((a,b)=>b[1]-a[1]),mine=sc.find(x=>x[0]===i)[1];return{best:sc[0][0],d:Math.max(0,sc[0][1]-mine)}}
+let OP={n:9};const OP_K=6;
+function openOP(n){OP={n:n||OP.n||9,s:initBoard(n||OP.n||9,0),recs:[],res:null,log:[],busy:false,msg:''};if(!NN.ready){OP.msg='正在載入棋力引擎（第一次約 8 MB）…';nnLoad().then(()=>{OP.msg='';if(VIEW==='op')renderOP()},()=>{OP.msg='棋力引擎載入失敗，連上網路再試一次。';if(VIEW==='op')renderOP()})}renderOP()}
+function opTap(i){if(!NN.ready||OP.busy||OP.res||i<0||OP.log.length>=OP_K)return;const t=move(OP.s,i,B);if(typeof t==='string'){OP.msg='這裡不能下。';sfx('no');return renderOP()}
+  OP.busy=true;OP.msg='AI 正在看這一手…';renderOP();
+  setTimeout(()=>{try{const r=nnPick(OP.s,B,OP.recs,i),d=r.d,g=i===r.best||d<=1?0:d<=3?1:2;OP.res={i,g,best:r.best,before:OP.s};OP.log.push(g);OP.recs.push({c:B,i,before:OP.s,after:t});OP.s=t;sfx(g<2?'ok':'no')}catch(x){OP.msg='計算失敗，請再點一次。'}
+    OP.busy=false;if(OP.res)OP.msg='';renderOP()},30)}
+function opNext(){if(OP.busy)return;OP.res=null;if(OP.log.length>=OP_K){OP.end=true;return renderOP()}OP.busy=true;renderOP();
+  setTimeout(()=>{try{const e=nnEval(OP.s,W,OP.recs),cs=nnCands(OP.s,W,e);let b=cs.list[0];for(const i of cs.list)if(e.pr[i]>e.pr[b])b=i;if(b!=null){const t=move(OP.s,b,W);if(typeof t!=='string'){OP.recs.push({c:W,i:b,before:OP.s,after:t});OP.s=t}}}catch(x){}OP.busy=false;renderOP()},30)}
+const OP_G=['好','普通','可惜'],OP_M=['○','△','✕'];
+function renderOP(){const app=$('app'),back='<a href="#ai">← 練功房</a>',k=OP.log.length,R=OP.res,done=k>=OP_K&&!R;
+  const sz=`<button class="btn${OP.n===9?' on':''}" data-act="op-n" data-k="9" aria-pressed="${OP.n===9}">9 路</button><button class="btn${OP.n===13?' on':''}" data-act="op-n" data-k="13" aria-pressed="${OP.n===13}">13 路</button>`;
+  if(done){const c=[0,0,0];OP.log.forEach(g=>c[g]++);if(!OP.saved){OP.saved=1;dpMark('op');const H=store.OPH||(store.OPH=[]);H.push({t:Date.now(),n:OP.n,c});while(H.length>20)H.shift();save()}
+    app.innerHTML=bar('布局練習',`${OP.n} 路・完成`,'',back)+`<section class="fin"><div class="stamp">${c[0]}／${OP_K}</div><h2>六手裡有 ${c[0]} 手和 AI 一樣好</h2><ul class="rpl"><li><b>○ 好</b>${c[0]} 手</li><li><b>△ 普通</b>${c[1]} 手</li><li><b>✕ 可惜</b>${c[2]} 手</li></ul><p>${c[2]?'開局不要下在最邊上的一線、二線；三線、四線和中間比較好。':'開局下得很好！可以試試 13 路。'}</p><p class="inote">好壞是 AI 的估計。</p><div class="cta"><button class="btn pri" data-act="op-n" data-k="${OP.n}">再練一次</button><a class="btn" href="#play">去下一盤</a></div></section>`;return}
+  const say=OP.msg&&!R?OP.msg:R?(R.g===0?`${OP_M[0]} 好！${R.i===R.best?'和 AI 想的一樣。':'和 AI 的一手差不多好。'}`:`${OP_M[R.g]} ${OP_G[R.g]}。AI 會下在標 1 的地方。`):k===0?'你下黑棋，先下。開局的前六手，AI 會一手一手告訴你下得好不好。':`輪你下第 ${k+1} 手（黑棋）。`;
+  const board=boardSVG(OP.s,{sug:R&&R.g&&!OP.s.g[R.best]?[R.best]:[],last:true});
+  const marks=OP.log.map((g,j)=>`<li>第 ${j+1} 手 ${OP_M[g]} ${OP_G[g]}</li>`).join('');
+  app.innerHTML=bar('布局練習',`${OP.n} 路・黑棋第 ${Math.min(k+(R?0:1),OP_K)}／${OP_K} 手`,'',back)+sayBox('cat',say)+`<div class="bw">${board}</div>`+
+    (k?`<ol class="oph" aria-label="每手的評分">${marks}</ol>`:'')+(OP.busy?'<p class="fb" role="status">AI 計算中…</p>':'')+
+    `<div class="ctl"><div class="l">${sz}</div><div class="r">${R?`<button class="btn pri" data-act="op-next">${k>=OP_K?'看結果':'AI 下白棋'}</button>`:''}</div></div>`}
+// ───────── v1.53 AI 官子練習：KataGo 自己對下到收官（9 路 34～46 手），挑兩個收官的點，問哪一個比較大 ─────────
+// 兩點都在 AI 前八名裡、差 2 目以上才出題（差太少小朋友分不出來）。目數用 nnPick 的地盤估計。
+let YZ={q:null,busy:false,msg:''};
+function yzMake(){for(let tries=0;tries<12;tries++){let s=initBoard(9,0);const recs=[],N=34+((Math.random()*13)|0);let c=B,ok=true;
+    for(let k=0;k<N;k++){const e=nnEval(s,c,recs),cs=nnCands(s,c,e);if(!cs.list.length){ok=false;break}const i=nnSample(e,cs,{T:.7,cut:.05});if(i==null||i<0){ok=false;break}const t=move(s,i,c);if(typeof t==='string'){ok=false;break}recs.push({c,i,before:s,after:t});s=t;c=3-c}
+    if(!ok)continue;const e=nnEval(s,c,recs);if(e.win<.08||e.win>.92)continue;const cs=nnCands(s,c,e),ord=cs.list.slice().sort((a,b)=>e.pr[b]-e.pr[a]).slice(0,8);if(ord.length<3)continue;
+    const val=j=>{const u=move(s,j,c);if(typeof u==='string')return null;const f=nnEval(u,3-c,recs.concat([{c,i:j,before:s,after:u}]));let t=0;for(const v of f.own)t-=v;return t};
+    const sc=ord.map(j=>[j,val(j)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);if(sc.length<2)continue;
+    const hi=sc[0],lo=sc.slice(1).find(x=>hi[1]-x[1]>=2&&hi[1]-x[1]<=12);if(!lo)continue;
+    const sw=Math.random()<.5,pts=sw?[lo[0],hi[0]]:[hi[0],lo[0]];return{s,c,recs,pts,ans:sw?1:0,d:hi[1]-lo[1]}}return null}
+function openYZ(){YZ={q:null,busy:false,msg:'',pick:-1};if(!NN.ready){YZ.msg='正在載入棋力引擎（第一次約 8 MB）…';renderYZ();nnLoad().then(()=>{if(VIEW==='yz')yzNew()},()=>{YZ.msg='棋力引擎載入失敗，連上網路再試一次。';if(VIEW==='yz')renderYZ()});return}yzNew()}
+function yzNew(){YZ.busy=true;YZ.pick=-1;YZ.q=null;YZ.msg='AI 正在出題（自己下到收官）…';renderYZ();setTimeout(()=>{let q=null;try{q=yzMake()}catch(x){}YZ.busy=false;YZ.q=q;YZ.msg=q?'':'這次沒出好題，再按一次「下一題」。';if(VIEW==='yz')renderYZ()},40)}
+function yzAns(k){const q=YZ.q;if(!q||YZ.pick>=0)return;YZ.pick=k;const ok=k===q.ans,R=store.YZS||(store.YZS={n:0,ok:0});R.n++;if(ok)R.ok++;dpMark('yz');save();sfx(ok?'ok':'no');renderYZ()}
+function renderYZ(){const app=$('app'),back='<a href="#ai">← 練功房</a>',q=YZ.q,R=store.YZS||{n:0,ok:0},who=q?(q.c===B?'黑棋':'白棋'):'';
+  if(!q){app.innerHTML=bar('官子練習','比比看哪裡比較大',R.n?`答對 ${R.ok}／${R.n}`:'',back)+sayBox('cat','收官就是把邊界一點一點圍好。先下大的地方，地就比較多。')+`<p class="fb" role="status">${esc(YZ.msg||'')}</p>`+(YZ.busy?'':'<div class="ctl"><div class="r"><button class="btn pri" data-act="yz-next">下一題</button></div></div>');return}
+  const done=YZ.pick>=0,ok=done&&YZ.pick===q.ans,d=Math.max(2,Math.round(q.d));
+  const say=!done?`輪${who}下。標 1 和標 2 的地方，哪一個比較大？`:ok?`答對了！${q.ans+1} 號比較大，大約多 ${d} 目。`:`再想想：${q.ans+1} 號比較大，大約多 ${d} 目。`;
+  app.innerHTML=bar('官子練習',`9 路・輪${who}`,`答對 ${R.ok}／${R.n}`,back)+sayBox('cat',say)+`<div class="bw">${boardSVG(q.s,{sug:q.pts})}</div>`+
+    (done?`<p class="fb${ok?'':' no'}" role="status">${ok?'○ 答對了':'△ 答錯了'}　目數是 AI 的估計。</p>`:'')+
+    `<div class="ctl"><div class="l">${done?'':'<button class="btn" data-act="yz-a" data-k="0">1 號比較大</button><button class="btn" data-act="yz-a" data-k="1">2 號比較大</button>'}</div><div class="r">${done?'<button class="btn pri" data-act="yz-next">下一題</button>':''}</div></div>`}
+// ───────── v1.53 角色棋風：ter＝實地派（愛三線、角邊）、mid＝外勢派（愛四線和中間）、33＝愛點三三 ─────────
+const STY_T={ter:'實地派：愛在三線圍角和邊',mid:'外勢派：愛往四線和中間發展',33:'愛點三三：喜歡鑽進角裡'};
+function nnStyle(e,cs,s,sty,mv){const n=s.n;if(!sty||mv>=n*n*.3)return null;const pr=new Float32Array(e.pr);let sum=0;
+  for(let i=0;i<n*n;i++){if(!pr[i])continue;const x=i%n,y=(i/n)|0,d=Math.min(x,y,n-1-x,n-1-y),c3=Math.min(x,n-1-x)===2&&Math.min(y,n-1-y)===2;
+    const w=sty==='ter'?(d===2?1.8:d>=3?.7:1):sty==='mid'?(d>=3?1.8:d===2?.8:1):(c3?4:1);pr[i]*=w;sum+=pr[i]}
+  sum+=pr[n*n];for(let i=0;i<=n*n;i++)pr[i]/=sum;let maxp=0;for(const i of cs.list)if(pr[i]>maxp)maxp=pr[i];return{e:Object.assign({},e,{pr}),cs:{list:cs.list,maxp}}}
+// ───────── v1.53 AI 練功房：把 AI 出題、評分的功能放在一起 ─────────
+function renderAIRoom(){const L=dpItems(),n=L.filter(x=>x.ok).length,T=store.TST,Y=store.YZS;
+  const it=[['#plan','今日推薦',`AI 依錯題和答題紀錄排今天要練的三件事（完成 ${n}／${L.length}）。`],['#aipick','找 AI 的一手','從自己下過的棋，挑出最可惜的地方，找 AI 覺得最好的一手。'],
+    ['#test','棋力測驗',T?`上次答對 ${T.sc[0]+T.sc[1]+T.sc[2]}／20 題。20 題估計從哪一冊開始。`:'20 題，估計教室級位，建議從哪一冊開始。'],['#opening','布局練習','你下黑棋前六手，AI 每手評「好／普通／可惜」。'],
+    ['#yose','官子練習',Y&&Y.n?`答對 ${Y.ok}／${Y.n} 題。兩個收官的地方，哪一個比較大？`:'AI 下到收官，問你兩個地方哪一個比較大。']];
+  $('app').innerHTML=bar('AI 練功房','在這台裝置上計算，不上傳','','<a href="#">← 首頁</a>')+
+    `<ol class="dpl">${it.map(([h,t,w])=>`<li><a class="btn" href="${h}"><b>${t}</b><span>${esc(w)}</span><em>去練</em></a></li>`).join('')}</ol>`+
+    `<p class="inote">看棋時按「勝率圖」可以看整盤的起伏；做題按「提示」會一步一步提示。AI 的判斷都是估計。</p>`}
 function renderPL(){const T=PL.tr;if(T)return renderTry();const f=PL.frames[PL.fi],n=PL.frames.length,endA=PL.fi===n-1,rv=PL.kind==='review',fm=rv?plForm():null;const PAV=aivPL(rv,f);
   const back=rv?`<button data-act="pl-back">← ${PL.src&&PL.src.imp?'匯入':PL.back?'紀錄':'回棋局'}</button>`:'';
   const keys=rv&&PL.keys&&PL.keys.length?`<div class="keys" role="group" aria-label="關鍵手"><span>關鍵手</span>${PL.keys.map(k=>`<button class="btn${PL.fi===k?' on':''}" data-act="pl-go" data-k="${k}">△ 第 ${k} 手</button>`).join('')}</div>`:'';
   $('app').innerHTML=bar(PL.k,esc(PL.title),`${PL.fi+1}／${n}`,back)+sayBox(PL.a,PL.note||(f?f.cap:'這盤棋還沒有下任何一手。'))+
-  `${PAV.h}<div class="bw">${f?boardSVG(f.s,{sug:PAV.sug,...markOpt(rv&&PL.src?PL.src.recs.slice(0,PL.fi):null,f.s),last:true,ghosts:f.ghosts,hint:f.hint,tri:f.tri,own:fm&&fm.own}):''}</div>${fm?formHTML(fm,PL.src.ai?PL.src.pw:'')+`<p class="fnote">${PL.fi?`下完第 ${PL.fi} 手`:'開局'}：${leadWords(fm,f.s.n,PL.src.ai?PL.src.pw:'',PL.fi)}</p>`:''}${keys}
-  <div class="ctl"><div class="l"><button class="btn" data-act="pl-prev"${PL.fi?'':' disabled'}>← 上一步</button><button class="btn pri" data-act="pl-play">${PL.timer?'暫停':endA?'重播':'播放'}</button><button class="btn" data-act="pl-next"${endA?' disabled':''}>下一步</button>${aivBtn('p')}</div><div class="l">${rv&&PL.src&&PL.src.recs.length?`<button class="btn${f&&f.key?' pri':''}" data-act="try"${PL.busy?' disabled':''}>試下看看</button>`:''}${rv&&PL.src&&!PL.src.goal?`<button class="btn" data-act="deep"${PL.busy||PL.deep||!PL.src.recs.length?' disabled':''}>${PL.deep?'AI 已講解':'AI 深度講解'}</button>`:''}${rv&&PL.src&&!PL.src.goal?`<button class="btn${PL.form?' on':''}" data-act="pl-form" aria-pressed="${!!PL.form}">形勢</button>`:''}${rv?'<button class="btn" data-act="export">匯出</button>':''}<button class="btn${PL.speak?' on':''}" data-act="pl-speak" aria-pressed="${PL.speak}">朗讀${PL.speak?'開':'關'}</button>${rv?markBtns():''}</div></div>
+  `${PAV.h}${rv?wcHTML():''}<div class="bw">${f?boardSVG(f.s,{sug:PAV.sug,...markOpt(rv&&PL.src?PL.src.recs.slice(0,PL.fi):null,f.s),last:true,ghosts:f.ghosts,hint:f.hint,tri:f.tri,own:fm&&fm.own}):''}</div>${fm?formHTML(fm,PL.src.ai?PL.src.pw:'')+`<p class="fnote">${PL.fi?`下完第 ${PL.fi} 手`:'開局'}：${leadWords(fm,f.s.n,PL.src.ai?PL.src.pw:'',PL.fi)}</p>`:''}${keys}
+  <div class="ctl"><div class="l"><button class="btn" data-act="pl-prev"${PL.fi?'':' disabled'}>← 上一步</button><button class="btn pri" data-act="pl-play">${PL.timer?'暫停':endA?'重播':'播放'}</button><button class="btn" data-act="pl-next"${endA?' disabled':''}>下一步</button>${aivBtn('p')}</div><div class="l">${rv&&PL.src&&PL.src.recs.length?`<button class="btn${f&&f.key?' pri':''}" data-act="try"${PL.busy?' disabled':''}>試下看看</button>`:''}${rv&&PL.src&&!PL.src.goal?`<button class="btn" data-act="deep"${PL.busy||PL.deep||!PL.src.recs.length?' disabled':''}>${PL.deep?'AI 已講解':'AI 深度講解'}</button>`:''}${rv&&PL.src&&!PL.src.goal?`<button class="btn${PL.form?' on':''}" data-act="pl-form" aria-pressed="${!!PL.form}">形勢</button>`:''}${rv&&PL.src&&!PL.src.goal?`<button class="btn${store.wcv?' on':''}" data-act="wcv" aria-pressed="${!!store.wcv}">勝率圖</button>`:''}${rv?'<button class="btn" data-act="export">匯出</button>':''}<button class="btn${PL.speak?' on':''}" data-act="pl-speak" aria-pressed="${PL.speak}">朗讀${PL.speak?'開':'關'}</button>${rv?markBtns():''}</div></div>
   ${PL.kind==='video'&&endA?`<div class="cta">${PL.title&&VIDEOS[+PL.k.slice(-1)]?`<a class="btn" href="#video-${+PL.k.slice(-1)+1}">看下一支</a>`:''}<a class="btn" href="#practice">去做題</a></div>`:''}`}
 function renderTry(){const T=PL.tr,s=T.s,first=!T.moves.length;
   $('app').innerHTML=bar('試下看看',`第 ${T.k+1} 手`,`試 ${Math.ceil(T.moves.length/2)} 手`,'<button data-act="try-end">← 回講解</button>')+sayBox('cat',T.msg)+
@@ -2181,7 +2331,7 @@ function today(off){const d=new Date(Date.now()-(off||0)*864e5);return d.getFull
 function dailySet(){const d=today();let h=7;for(const ch of d)h=(h*31+ch.charCodeAt(0))%100003;return[0,1,2].map(k=>wkPz((h+k*11)%POOL.length,SYMS[(h+k)%SYMS.length]))}
 function dailyDone(){const t=today(),D=store.daily||{};if(D.d===t)return;store.daily={d:t,streak:D.d===today(1)?(D.streak||0)+1:1};{const X=store.DD||(store.DD=[]);X.push(t);while(X.length>120)X.shift()}save();qtEv('daily',1)}
 function pickAdapt(){const L=Math.round(store.pl||1);let c=PLV.map((v,i)=>Math.abs(v-L)<=1?i:-1).filter(i=>i>=0);if(!c.length)c=PLV.map((_,i)=>i);return wkPz(c[(Math.random()*c.length)|0],(Math.random()*8)|0)}
-function missed(){if(deck.kind==='timed')deck.T.miss++;if(cur.miss)return;cur.miss=1;if(deck.kind==='adapt'){store.pl=Math.max(1,(store.pl||1)-.5);save()}wkMiss()}
+function missed(){if(deck.kind==='timed')deck.T.miss++;if(deck.kind==='test')deck.x[deck.si]=1;if(cur.miss)return;cur.miss=1;if(deck.kind==='adapt'){store.pl=Math.max(1,(store.pl||1)-.5);save()}wkMiss()}
 // ───────── 錯題本（2026-12）─────────
 // store.W = { '題號:轉向': {d:'下次要考的日期', n:複習連續答對次數, c:答錯次數} }。舊存檔沒有 W，用到時才建立。
 // 上課（lesson）不收；技巧題、今日三題、程度挑戰、闖關的技巧題、錯題本本身都收。答錯或按提示＝收進來、明天再考；
@@ -2574,7 +2724,7 @@ function mkMine(T,k){const g=(T.rs[k]||[]).find(x=>x[0]===0);if(!g)return null;r
 function mkWL(T,id){let w=0,l=0,d=0;for(const R of T.rs)for(const g of R){if(g[2]===-1||(g[0]!==id&&g[1]!==id))continue;if(g[2]===-2)d++;else if(g[2]===id)w++;else l++}return{w,l,d,t:`${w} 勝 ${l} 敗${d?` ${d} 和`:''}`}}
 function mkStart(){const gi=mkGi(),pool=mkPool(gi),T={gi,n:MKS.n,R:MKS.R,m:MKS.m,pool,rs:[],st:'pre',at:Date.now()};
   T.ms=Math.round(pool.reduce((a,o)=>a+mkStr(o),0)/pool.length);T.rs.push(mkPair(T));store.MK=T;MKV=0;save();renderMock()}
-function mkCfg(T,o){return o>=ANIMALS?{n:T.n,goal:0,opp:o,ai:{nn:OPP[o].nn}}:{n:T.n,goal:0,opp:o,ai:{P:[40,80,150,300,600,1200,2000,3000,4500,6000][o]}}}
+function mkCfg(T,o){return o>=ANIMALS?{n:T.n,goal:0,opp:o,ai:{nn:OPP[o].nn,sty:OPP[o].sty}}:{n:T.n,goal:0,opp:o,ai:{P:[40,80,150,300,600,1200,2000,3000,4500,6000][o]}}}
 function mkGo(){const T=store.MK;if(!T||T.st!=='pre')return;const m=mkMine(T,T.rs.length-1),o=T.pool[m.opp-1];
   const cfg=Object.assign(mkCfg(T,o),{mt:{ms:T.m*6e4,r:T.rs.length,R:T.R}});launch(cfg,0)}  // 對局直接畫在 #mock 頁上，不換網址
 // gOver 呼叫：記下你這一輪的結果、模擬其他桌
@@ -3168,11 +3318,17 @@ function route(){stopPL();stopTimed();if(location.hash!=='#clock')ckPause();PL=n
   else if(/^practice-[0-4]$/.test(h)){show();openDeck('practice',+h.slice(9));tab='practice'}
   else if(h==='report'){show();renderReport();tab='home'}
   else if(h==='daily'||h==='adapt'){show();openDeck(h);tab='home'}
+  else if(h==='test'){show();openDeck('test');tab='home'}
   else if(h==='records'){show();RCN.k='';renderRecords();setTimeout(()=>{if(VIEW==='records'){RCN.k='';renderRecords()}},120);document.fonts&&document.fonts.ready.then(()=>{if(VIEW==='records'){RCN.k='';renderRecords()}});tab='home'}
   else if(h==='wrong'){show();openWrong(false);tab='home'}
   else if(h==='week'){show();renderQuest();tab='home'}
   else if(h==='sgf'){show();renderSgf();tab='home'}
   else if(h==='mist'){show();openMist();tab='home'}
+  else if(h==='aipick'){show();openAIP();tab='home'}
+  else if(h==='opening'){show();openOP();tab='home'}
+  else if(h==='yose'){show();openYZ();tab='home'}
+  else if(h==='plan'){show();renderDP();tab='home'}
+  else if(h==='ai'){show();renderAIRoom();tab='home'}
   else if(h==='timed'){show();renderTimed();tab='home'}
   else if(h==='clock'){show();renderClock();tab='cmp'}
   else if(h==='cmp'){show();renderCmp();tab='cmp'}
@@ -3190,7 +3346,7 @@ function route(){stopPL();stopTimed();if(location.hash!=='#clock')ckPause();PL=n
   document.querySelector('.page').scrollTop=0}
 let VIEW='';
 $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);const svg=ev.target.closest('svg.board');
-  if(svg){if(VIEW==='pl'&&PL&&PL.tr)return tapTry(tapIndex(svg,ev));if(VIEW==='count')return tapCount(tapIndex(svg,ev));if(VIEW==='online')return olTap(tapIndex(svg,ev));if(VIEW!=='game'&&VIEW!=='deck')return;const i=tapIndex(svg,ev);return VIEW==='game'?tapGame(i):tapDeck(i)}
+  if(svg){if(VIEW==='pl'&&PL&&PL.tr)return tapTry(tapIndex(svg,ev));if(VIEW==='count')return tapCount(tapIndex(svg,ev));if(VIEW==='aip')return aipTap(tapIndex(svg,ev));if(VIEW==='op')return opTap(tapIndex(svg,ev));if(VIEW==='online')return olTap(tapIndex(svg,ev));if(VIEW!=='game'&&VIEW!=='deck')return;const i=tapIndex(svg,ev);return VIEW==='game'?tapGame(i):tapDeck(i)}
   const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;if(a!=='pick')sfx('tap');
   if(a==='xp'){store.xp=!xpOn();save();if(!store.xp)cur.rf=-1;renderDeck()}else if(a==='rd'){store.rd=!store.rd;save();if(store.rd&&cur.msg)speakTxt(cur.msg);else try{speechSynthesis.cancel()}catch(e){}renderDeck()}else if(a==='pick')pickDeck(+b.dataset.k);else if(a==='hint')hintDeck();else if(a==='redo')loadStep();else if(a==='next')nextDeck();
   else if(a==='goto'){deck.si=+b.dataset.k;loadStep()}
@@ -3207,7 +3363,7 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
   else if(a==='rcpg'){RCP+=+b.dataset.k;renderRecords()}else if(a==='rec'){const e=(store.log||[])[+b.dataset.k];if(e)openReview(srcOfLog(e),()=>renderRecords())}
   else if(a==='aiv'){store.aiv=!store.aiv;save();if(b.dataset.k==='p')renderPL();else renderGame()}
   else if(a==='rp-ai'){rpAnalyze()}
-  else if(a==='rc-say'){rcSpeak()}
+  else if(a==='rc-say'){rcSpeak()}else if(a==='yz-a'){yzAns(+b.dataset.k)}else if(a==='yz-next'){if(!YZ.busy)yzNew()}else if(a==='op-n'){openOP(+b.dataset.k)}else if(a==='op-next'){opNext()}else if(a==='aip-next'){AIP.k++;AIP.res=null;AIP.msg='';renderAIP()}else if(a==='aip-prev'){AIP.k--;AIP.res=null;AIP.msg='';renderAIP()}else if(a==='aip-retry'){AIP.res=null;AIP.msg='';renderAIP()}
   else if(a==='opp'){F.opp=+b.dataset.k;renderSetup();oppSay(F.opp)}
   else if(a==='teach'){F.teach=!F.teach;if(VIEW==='setup')renderSetup();else renderGame()}
   else if(a==='start')startFree();
@@ -3241,12 +3397,12 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
   else if(a==='ho-n'){HO.n=+b.dataset.n;hoBuild();renderHandout()}
   else if(a==='ho-new'){HO.seed=(Math.random()*4294967295)>>>0;hoBuild();renderHandout()}
   else if(a==='ho-print')hoPrint();else if(a==='ho-png')hoPng(+b.dataset.k);
-  else if(a==='pl-form'){PL.form=!PL.form;if(PL.form)qtEv('form',1);renderPL()}
+  else if(a==='wcv'){store.wcv=!store.wcv;save();renderPL()}else if(a==='wc'){const r=b.getBoundingClientRect(),N=+b.dataset.n;PL.fi=Math.max(0,Math.min(N,Math.round((ev.clientX-r.left)/r.width*N)));renderPL()}else if(a==='pl-form'){PL.form=!PL.form;if(PL.form)qtEv('form',1);renderPL()}
   else if(a==='pl-back'){const bk=PL&&PL.back;stopPL();PL=null;if(bk)bk();else renderGame()}});
 $('app').addEventListener('change',ev=>{if(ev.target.dataset.ph==='file'){phLoad(ev.target.files&&ev.target.files[0]);return}if(ev.target.dataset.ph==='komi'){PH.komi=+ev.target.value;renderCount();return}if(ev.target.id==='sgfFile'){const f=ev.target.files&&ev.target.files[0];if(!f)return;if(f.size>500000){SG.msg='檔案太大，棋譜檔通常不到 100 KB。';return renderSgf()}f.arrayBuffer().then(b=>sgfOpen(sgfDecode(b),true),()=>{SG.msg='讀不到這個檔案。';renderSgf()});return}if(ev.target.id==='hoSrc'||ev.target.id==='hoFlip'){if(ev.target.id==='hoSrc')HO.src=ev.target.value;else HO.flip=ev.target.checked;hoBuild();return renderHandout()}const k=ev.target.dataset.set;if(!k)return;const v=+ev.target.value;
   if(k==='f-goal')F.goal=v;else if(k==='f-hc')F.hcAuto=!!v;else F.n=v;renderSetup()});
 // 記住目前是哪一種畫面，棋盤點擊才知道要交給誰
-for(const[fn,v]of[['renderInstall','install'],['renderCount','count'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderSgf','sgf'],['renderMistEmpty','records'],['renderTimed','records'],['renderBank','records'],['renderBooks','records'],['renderBookUnits','records'],['renderSkill','records'],['renderTheme','records'],['renderHandout','handout'],['renderExport','export']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
+for(const[fn,v]of[['renderInstall','install'],['renderCount','count'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderSgf','sgf'],['renderMistEmpty','records'],['renderTimed','records'],['renderBank','records'],['renderBooks','records'],['renderBookUnits','records'],['renderSkill','records'],['renderTheme','records'],['renderHandout','handout'],['renderExport','export'],['renderAIP','aip'],['renderOP','op'],['renderYZ','yz'],['renderDP','records'],['renderAIRoom','records']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
 // 全螢幕：按下就切到放大版面（收起角色對話與設定，棋盤吃滿畫面），並試著請瀏覽器進入真正的全螢幕
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 let BIG=false;
@@ -3293,7 +3449,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.52.0',APP_DATE='2026-12-21';
+const APP_VER='1.53.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -4076,6 +4232,10 @@ details.note .npg span{font-size:16px}
   #app:has(>.bw):not(:has(>.dots))>.bar{gap:8px}#app:has(>.bw):not(:has(>.dots))>.bar h2{font-size:18px!important;line-height:1.25}#app:has(>.bw):not(:has(>.dots))>.bar a,#app:has(>.bw):not(:has(>.dots))>.bar button{padding:3px 8px}
 }
 /* v1.51 一句話覆盤 */
+@media (min-width:760px) and (max-width:899px) and (orientation:landscape){#app[data-view=pl] .ctl{gap:8px}#app[data-view=pl] .ctl .l{gap:8px}#app[data-view=pl] .ctl .btn{font-size:17px;padding:6px 12px;min-height:44px}#app[data-view=pl] .wct span{display:none}#app[data-view=pl] .wcs{height:44px}#app[data-view=pl] .wcl{font-size:14px}#app[data-view=pl] .wcl .btn{min-height:40px;font-size:15px}}
+.oph{list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0;padding:0;font-size:15px;flex-shrink:0}
+.wcw{flex-shrink:0;margin:4px 0}.wct,.wcl{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:2px 0;font-size:14px}.wct b{font-weight:900}.wcs{display:block;width:100%;height:56px;cursor:pointer}.wcl .btn{min-height:40px;padding:4px 10px;font-size:15px}
+.dpl{list-style:none;margin:10px 0;padding:0;display:grid;gap:10px}.dpl a.btn{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;padding:10px 14px;min-height:56px;white-space:normal}.dpl b{font:900 18px var(--display)}.dpl span{grid-column:1;font-size:15px;font-weight:400}.dpl em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:700}
 .wbc{display:grid!important;grid-template-columns:1fr auto;align-content:center;column-gap:6px;row-gap:2px}.wbc b{grid-column:1;grid-row:1;white-space:nowrap;overflow:hidden}.wbc em{grid-column:2;grid-row:1;align-self:center}.wbc span{grid-column:1/3;grid-row:2}
 @media (max-width:900px){.wbc.now b::after{content:''}}
 @media (min-width:560px){.wbc span{font-size:14px!important}}
