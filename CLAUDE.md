@@ -353,3 +353,7 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 每堂主題課都有對應影片。VSTAGE 四組（吃子／吃子技巧／死活／圍地），每組最多 6 支（手機一頁 2×3）。再加影片要開新組或調整分組。
 - 驗證腳本做法：每手可帶檢查 {cap 吃幾顆, libs [x,y,氣], no [色,x,y,'ko'|'suicide'], kill [x,y] 下完後必殺, region [[x,y,空點數]] 數地}；雙活另外確認黑先緊氣也會被吃。
 - 彎三點眼用 solutions(kill) 證不出來（搜尋會卡在打劫變化），主線已逐手驗證；不要把它放進「唯一解」檢查。
+
+## v1.37.1 對戰紀錄分頁（2026-12-21）
+- renderRecords 先設 VIEW='records'。`RCN={k,n}` 一頁幾盤：先全部放進 .recs（含分頁列）量 li 底邊有幾個在框內，再分頁；key＝視窗大小＋盤數＋錯題列/新徽章列有無。`RCP` 目前頁；委派 `rcpg`。
+- 路由進來時 120ms 後和 fonts.ready 後各重量一次；resize 也重畫。.recs 改 overflow:hidden。

@@ -376,7 +376,8 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .set select{border:2.5px solid var(--ink);border-radius:12px;background:var(--card);min-height:52px;padding:6px 10px;font-size:20px;color:var(--ink)}
 .score{display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;font-size:19px;font-weight:700;margin:8px 0 6px;font-variant-numeric:tabular-nums}
 .dots{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding:5px;flex:none}
-.recs{list-style:none;margin:8px 0 0;padding:0 2px 6px;display:grid;gap:8px;flex:1 1 0;min-height:120px;overflow-y:auto;align-content:start}
+.recs{list-style:none;margin:8px 0 0;padding:0 2px 6px;display:grid;gap:8px;flex:1 1 0;min-height:120px;overflow:hidden;align-content:start}
+.rcpg{justify-content:center;margin-top:6px}
 .recs button{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;border:2.5px solid var(--ink);border-radius:14px;background:var(--card);padding:8px 12px;min-height:60px}
 .recs .k{font:500 15px var(--display);color:var(--pine);white-space:nowrap}
 .recs b{font:900 19px/1.25 var(--display);display:block}
@@ -2221,7 +2222,7 @@ function phDraw(){const c=$('phc');if(!c||!PH.cv)return;const box=c.parentElemen
         if(PH.dead.has(i)){x.beginPath();x.moveTo(q0-rr,q1-rr);x.lineTo(q0+rr,q1+rr);x.moveTo(q0+rr,q1-rr);x.lineTo(q0-rr,q1+rr);x.lineWidth=3*u;x.strokeStyle='#e4572e';x.stroke()}})}}}
   P.forEach(([px,py],i)=>{x.lineWidth=3*u;x.strokeStyle='#fff';x.beginPath();x.arc(px,py,14*u,0,7);x.stroke();x.strokeStyle='#e4572e';x.lineWidth=2*u;x.beginPath();x.arc(px,py,14*u,0,7);x.moveTo(px-20*u,py);x.lineTo(px+20*u,py);x.moveTo(px,py-20*u);x.lineTo(px,py+20*u);x.stroke();
     x.font=`900 ${17*u}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=4*u;x.strokeStyle='#fff';x.strokeText(i+1,px+22*u,py-22*u);x.fillStyle='#e4572e';x.fillText(i+1,px+22*u,py-22*u)})}
-addEventListener('resize',()=>{if(VIEW==='cmp')renderCmp();if(VIEW==='cmprec')renderCR();if(VIEW==='count')phDraw();fitCta()});
+addEventListener('resize',()=>{if(VIEW==='cmp')renderCmp();if(VIEW==='cmprec')renderCR();if(VIEW==='records')renderRecords();if(VIEW==='count')phDraw();fitCta()});
 // 首頁大按鈕：空間不夠就收起副標，再不夠就收起開場介紹文字（不要擠字、不要被蓋住）
 function fitCta(){const c=document.querySelector('#v-home .cta');if(!c||!c.offsetParent)return;const h=document.querySelector('#v-home .hero');c.classList.remove('tight','tight2');h&&h.classList.remove('tight');const bad=()=>{const n=document.querySelector('#v-home details.note');const lb=Math.max(...[...c.children].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().bottom));return [...c.children].some(b=>b.offsetParent&&(b.scrollHeight>b.clientHeight+3||b.scrollWidth>b.clientWidth+3))||(n&&lb>n.getBoundingClientRect().top+1)};if(bad())c.classList.add('tight');if(bad()&&h)h.classList.add('tight');if(bad())c.classList.add('tight2')}
 function renderCount(){const app=$('app'),back=`<a href="#play">← 對戰</a>`;
@@ -2835,11 +2836,16 @@ function countGame(){if(G.busy||G.goal||G.mt)return;if(G.own){G.own=null;G.form=
   G.msg=`形勢（估計）：${leadWords(e,G.n,G.ai?oppName():'',G.recs.length)} 方塊是地盤，棋子上有方塊表示可能會被吃。${qm}`;renderGame()}
 
 // ───────── 紀錄 ─────────
-function renderRecords(){if(hnCheck())save();const L=(store.log||[]).slice().reverse(),ai=L.filter(e=>e.o>=0),won=ai.filter(e=>e.w===B).length,D=store.daily||{};
+// 對戰紀錄分頁：先放全部量一次「一頁塞得下幾盤」，再照這個數字分頁（換螢幕大小或盤數變了才重量）
+let RCP=0,RCN={k:'',n:0};
+function renderRecords(){VIEW='records';if(hnCheck())save();const L=(store.log||[]).slice().reverse(),ai=L.filter(e=>e.o>=0),won=ai.filter(e=>e.w===B).length,D=store.daily||{};
+  const key=innerWidth+'x'+innerHeight+':'+L.length+':'+(mistCount().all?1:0)+':'+(store.HNnew?1:0);if(RCN.k!==key)RCN={k:key,n:0};const per=RCN.n||L.length,pages=Math.max(1,Math.ceil(L.length/per));RCP=Math.max(0,Math.min(RCP,pages-1));const sh=L.slice(RCP*per,RCP*per+per);
   const row=(e,k)=>{const d=new Date(e.t),ts=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,who=e.o>=0?'對 '+OPP[e.o].n:'兩人對下',res=e.o>=0?(e.w===B?'贏':e.w===W?'輸':'平手'):(e.w===B?'黑勝':e.w===W?'白勝':'平手');
     return`<li><button type="button" data-act="rec" data-k="${L.length-1-k}"><span class="k">${ts}</span><span><b>${e.lv?`第 ${e.lv} 關`:'自由對戰'}・${esc(who)}</b><small>${e.n} 路${e.g?`吃子棋（先吃 ${e.g} 顆）`:'圍地棋'}${e.hc?`・讓 ${e.hc} 子`:''}・${(e.m.length/3)|0} 手${e.note?'・有心得':''}</small></span><span class="res${e.o>=0&&e.w===B?' w':''}">${res}</span></button></li>`};
   $('app').innerHTML=bar('紀錄',esc(SAVE.cur),'<span class="rbt"><a class="btn" href="#cmprec">比賽紀錄</a><a class="btn" href="#skill">必殺技</a><a class="btn" href="#sgf">匯入棋譜</a></span>')+(()=>{const c=mistCount();return c.all?`<p class="mrow"><a class="btn${c.un?' due':''}" href="#mist">實戰錯題・${c.un?`${c.un} 題要練`:'全部做對'}</a><span>從你的對局找出來的：能吃沒吃、被叫吃沒逃、漏掉雙叫吃。</span></p>`:''})()+`<p class="score"><span>對戰 ${L.length} 盤</span><span>對 AI ${won} 勝 ${ai.length-won} 負${ai.length?`（勝率 ${Math.round(won/ai.length*100)}%）`:''}</span><span>闖關 ${store.lv||0}／100</span><span>今日三題連續 ${D.d===today()||D.d===today(1)?D.streak||0:0} 天</span><span>題目等級 ${Math.round(store.pl||1)}</span><span>週任務徽章 ${(store.bdg||[]).length} 枚</span></p><p class="mrow"><a class="btn${store.HNnew?' due':''}" href="#honor">榮譽榜・${HONOR.reduce((a,h)=>a+((store.HN||{})[h.k]||[0])[0],0)}／${HONOR.length*3} 階${store.HNnew?'・有新徽章':''}</a><span>上課、闖關、對戰、比賽的徽章，每個分三階。</span></p>`+
-  (L.length?`<ol class="recs">${L.map(row).join('')}</ol>`:'<div class="fb empty" role="status">還沒有對戰紀錄。去闖關或自由對戰，下完一盤就會記在這裡。</div>')}
+  (L.length?`<ol class="recs">${sh.map((e,k)=>row(e,k+RCP*per)).join('')}</ol>${pages>1||!RCN.n?`<div class="crpg rcpg"><button class="btn" data-act="rcpg" data-k="-1"${RCP?'':' disabled'}>‹ 上一頁</button><span>${RCP+1}／${pages}</span><button class="btn" data-act="rcpg" data-k="1"${RCP<pages-1?'':' disabled'}>下一頁 ›</button></div>`:''}`:'<div class="fb empty" role="status">還沒有對戰紀錄。去闖關或自由對戰，下完一盤就會記在這裡。</div>');
+  if(!RCN.n&&L.length){const ol=document.querySelector('.recs');if(!ol||!ol.clientHeight){requestAnimationFrame(()=>{if(VIEW==='records'&&!RCN.n)renderRecords()});return}
+    const bot=ol.getBoundingClientRect().bottom+1;let n=0;for(const li of ol.children)if(li.getBoundingClientRect().bottom<=bot)n++;RCN.n=Math.max(1,n);renderRecords()}}
 
 // ───────── 匯出：棋譜、GIF 動畫、MP4 影片 ─────────
 let XS=null,XMSG='',XBACK=null,XBUSY=false,DL=null;
@@ -2956,7 +2962,7 @@ function route(){stopPL();stopTimed();if(location.hash!=='#clock')ckPause();PL=n
   else if(/^book-[1-3]-\d+$/.test(h)){show();const[b,u]=h.slice(5).split('-').map(Number);openDeck('book',{b,u});tab='practice'}
   else if(/^practice-[0-4]$/.test(h)){show();openDeck('practice',+h.slice(9));tab='practice'}
   else if(h==='daily'||h==='adapt'){show();openDeck(h);tab='home'}
-  else if(h==='records'){show();renderRecords();tab='home'}
+  else if(h==='records'){show();RCN.k='';renderRecords();setTimeout(()=>{if(VIEW==='records'){RCN.k='';renderRecords()}},120);document.fonts&&document.fonts.ready.then(()=>{if(VIEW==='records'){RCN.k='';renderRecords()}});tab='home'}
   else if(h==='wrong'){show();openWrong(false);tab='home'}
   else if(h==='week'){show();renderQuest();tab='home'}
   else if(h==='sgf'){show();renderSgf();tab='home'}
@@ -2992,7 +2998,7 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
   else if(a==='export'){if(VIEW==='pl'){const my=PL;stopPL();openExport(my.src,()=>{PL=my;renderPL()})}else openExport(srcOfGame(),()=>renderGame())}
   else if(a.slice(0,2)==='x-'){if(a==='x-back'){if(!XBUSY&&XBACK)XBACK()}else exportAct(a)}
   else if(a==='inst-tab'){INST.tab=b.dataset.k;renderInstall()}else if(a==='inst-go')installNow();else if(a==='deep')deepReview();else if(a==='try')tryStart();else if(a==='try-end')tryEnd();else if(a==='try-undo')tryUndo();else if(a==='pl-go'){stopPL();PL.fi=+b.dataset.k;renderPL();sayPL()}
-  else if(a==='rec'){const e=(store.log||[])[+b.dataset.k];if(e)openReview(srcOfLog(e),()=>renderRecords())}
+  else if(a==='rcpg'){RCP+=+b.dataset.k;renderRecords()}else if(a==='rec'){const e=(store.log||[])[+b.dataset.k];if(e)openReview(srcOfLog(e),()=>renderRecords())}
   else if(a==='opp'){F.opp=+b.dataset.k;renderSetup()}
   else if(a==='teach'){F.teach=!F.teach;if(VIEW==='setup')renderSetup();else renderGame()}
   else if(a==='start')startFree();
@@ -3054,7 +3060,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.37.0',APP_DATE='2026-12-21';
+const APP_VER='1.37.1',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
