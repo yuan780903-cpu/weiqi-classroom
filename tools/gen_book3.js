@@ -37,4 +37,4 @@ function genOio(lv){const n=7,s=empty(n),w=3+ri(3),hh=2+ri(2),ox=rnd()<.5?1+ri(n
 const PLAN=[[genOio,[3],40],[genVital,[2],20],[genVital,[3],25],[genLive,[2],20],[genLive,[3],25]];
 for(const[f,args,want]of PLAN){const before=OUT.length,t0=Date.now();let tries=0;while(OUT.length-before<want&&tries<3000000&&Date.now()-t0<(+process.argv[3]||120000)){tries++;f(...args)}
   console.log((OUT[before]||{}).tag||f.name,args,'got',OUT.length-before,'/',want,'tries',tries,'ms',Date.now()-t0)}
-fs.writeFileSync(path.join(__dirname,'book_data4.json'),JSON.stringify(OUT));console.log('total',OUT.length);
+fs.writeFileSync(path.join(__dirname,process.env.OUT||'book_data4.json'),JSON.stringify(OUT));console.log('total',OUT.length);

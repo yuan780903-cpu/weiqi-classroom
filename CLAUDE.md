@@ -264,3 +264,8 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 第二十二～二十五課接在復習四之後（LSTAGE「下一盤棋」a:25）。第二十五課是 5 步跟下（mark 三角形＋point）＋1 題選擇；改棋譜要讓每步的說明和下法一致。
 - 首頁 `.cta` 在直向是填滿剩下空間的格子（手機 2 欄、平板 3 欄、矮螢幕 4 欄）；按鈕的 `data-sub` 用 ::after 顯示副標。
 - `fitCta()`（renderHome 後與 resize 時跑）實測：有擠字或被「給爸媽的說明」蓋住 → 加 `.tight`（收副標）→ 還不夠 hero 加 `.tight`（收介紹文字）→ 再不夠加 `.tight2`（開始上課縮成一格）。按鈕文字請保持短（手機兩欄約 8 個字內）。
+
+## 技巧題庫 120 題（v1.26.0）
+- 加題流程：`SEED=新數字 OUT=pool_a.json node tools/gen_book.js`、`SEED=… OUT=pool_b.json node tools/gen_book2.js`、`OUT=pool_c.json node tools/gen_book3.js 種子 60000` → `node tools/append_pool.js pool_a.json pool_b.json pool_c.json`（配額改 QUOTA）→ 刪掉 pool_*.json。
+- append_pool.js 只往 POOL 最後面加（store.P／錯題本用 POOL 題號），會排除和 POOL、WBQ 重複（含翻轉）的題。
+- 注意：闖關 `lvPuzzle` 與每日三題用 `POOL.length` 取餘數，加題後各關對到的題會換，這是預期的。

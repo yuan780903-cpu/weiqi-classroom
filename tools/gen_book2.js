@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'gen_book.js'),'utf8');
 eval(src.split('const PLAN=')[0].split('\n').filter(l=>!l.startsWith('const fs=')).join('\n').replace(/^const /gm,'var ').replace(/^let /gm,'var ').replace(/^function /gm,'function '));
-seed=20261221;
+seed=+process.env.SEED||20261221;
 // 舊題的盤面先記起來，避免重複
 const hh=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');const OLD=JSON.parse(hh.match(/const WBQ=(\[.*?\]);\n/s)[1]);
 for(const q of OLD){const s=parse(q[2].split('/'));SEEN.add(key(s)+'|'+q[3].type)}
@@ -46,4 +46,4 @@ const PLAN=[[genCut,[1],15],[genCut,[2],15],[genKo,[2],20],[genKo,[3],15],[genGe
 const mul=+process.argv[2]||1;
 for(const[f,args,want]of PLAN){const before=OUT.length,t0=Date.now();let tries=0;while(OUT.length-before<want*mul&&tries<3000000&&Date.now()-t0<(f===genFalse?150000:60000)){tries++;f(...args)}
   console.log((OUT[before]||{}).tag||f.name,args,'got',OUT.length-before,'/',want*mul,'tries',tries,'ms',Date.now()-t0)}
-fs.writeFileSync(path.join(__dirname,'book_data2.json'),JSON.stringify(OUT));console.log('total',OUT.length);
+fs.writeFileSync(path.join(__dirname,process.env.OUT||'book_data2.json'),JSON.stringify(OUT));console.log('total',OUT.length);

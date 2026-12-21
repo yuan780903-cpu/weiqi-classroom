@@ -4,7 +4,7 @@ const fs=require('fs'),path=require('path');
 const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const core=h.split('// ===CORE-START===')[1].split('// ===CORE-END===')[0];
 eval(core.replace(/^const /gm,'var ').replace(/^let /gm,'var '));
-let seed=20261220;function rnd(){seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}  // mulberry32
+let seed=+process.env.SEED||20261220;function rnd(){seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}  // mulberry32
 const ri=n=>Math.floor(rnd()*n),pick=a=>a[ri(a.length)];
 const rows=s=>{const r=[];for(let y=0;y<s.n;y++){let t='';for(let x=0;x<s.n;x++){const v=s.g[x+y*s.n];t+=v===B?'X':v===W?'O':'.'}r.push(t)}return r};
 const xy=(n,i)=>[i%n,(i/n)|0];
@@ -102,4 +102,4 @@ const PLAN=[[genCapture,[1],50],[genCapture,[2],40],[genEscape,[1],25],[genEscap
 const mul=+process.argv[2]||1;
 for(const[f,args,want]of PLAN){const before=OUT.length,t0=Date.now();let tries=0;while(OUT.length-before<want*mul&&tries<3000000&&Date.now()-t0<(f===genDense?400000:90000)){tries++;f(...args)}
   console.log((OUT[before]||{}).tag||'?',args,'got',OUT.length-before,'/',want*mul,'tries',tries,'ms',Date.now()-t0)}
-fs.writeFileSync(path.join(__dirname,'book_data.json'),JSON.stringify(OUT));console.log('total',OUT.length);
+fs.writeFileSync(path.join(__dirname,process.env.OUT||'book_data.json'),JSON.stringify(OUT));console.log('total',OUT.length);
