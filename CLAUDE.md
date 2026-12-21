@@ -428,3 +428,9 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 四種尺寸（375×560、375×740、936×1248、1280×800）逐頁檢查：沒有錯誤、沒有空白頁、不用捲動。新增檢查項目「區塊裡的內容超出區塊」（scrollHeight > clientHeight），這次抓到兩頁在 375×560 出問題：比賽紀錄表單（存起來按不到）、必殺技（外框壓到標題）。修正在 CSS「v1.45.2 最矮的手機」區塊。
 - 心得欄在最矮手機把標題收起來（螢幕報讀仍讀得到），提示字改成「學到什麼？例如：…」。
 - 舊的 tools/build_zhuyin.py 刪除這次才一併提交；.wrangler 暫存資料夾加進 .gitignore。
+
+## v1.46.0 開場動畫（2026-12-21）
+- splash()（在 route() 啟動後面）：#splash 蓋全畫面 2 秒，data-f=0～6 用 setTimeout 逐格換，CSS 只依 data-f 顯示／隱藏，沒有 transition／animation（全域關閉的規則不受影響，電子紙也清楚）。點一下或按任何鍵跳過。
+- 只在 sessionStorage 沒有 weiqi-splash 時播（同一分頁只播一次）；#online-join 邀請連結、jsdom 測試不播。
+- 圖層：icons/splash-under.svg（當月底色＋四角裝飾）、splash-over.svg（當月帽子＋道具），由 tools/gen_icons.py 產生 splash-mNN-*、tools/set_icon.mjs 依日期複製；棋盤、棋子（含表情）由網頁 SVG 自己畫。兩個圖層加進 sw.js CORE，V 升成 weiqi-v3-mNN（set_icon.mjs 保留 v 數字、只換月份）。
+- 經典用詞：上方 .tw 每一拍換（對弈／黑先／白應／手談），兩側直書 .vw「落子」「無悔」。樣稿：設計樣稿/開場動畫/。

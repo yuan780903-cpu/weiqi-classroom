@@ -30,8 +30,9 @@ function pickMonth(now = new Date()) {
 const m = +process.argv[2] || pickMonth(process.env.ICON_DATE ? new Date(process.env.ICON_DATE + 'T04:00:00Z') : undefined);
 const mm = String(m).padStart(2, '0');
 for (const sz of [512, 192, 180]) copyFileSync(join(ROOT, 'icons', `icon-m${mm}-${sz}.png`), join(ROOT, `icon-${sz}.png`));
+for (const k of ['under', 'over']) copyFileSync(join(ROOT, 'icons', `splash-m${mm}-${k}.svg`), join(ROOT, 'icons', `splash-${k}.svg`)); // 開場動畫用的當月背景、帽子
 const swp = join(ROOT, 'sw.js'), sw = readFileSync(swp, 'utf8');
-const sw2 = sw.replace(/const V = 'weiqi-v2(?:-m\d\d)?';/, `const V = 'weiqi-v2-m${mm}';`);
-if (sw2 === sw && !sw.includes(`'weiqi-v2-m${mm}'`)) throw new Error('sw.js 找不到 const V');
+const sw2 = sw.replace(/const V = '(weiqi-v\d+)(?:-m\d\d)?';/, (_, b) => `const V = '${b}-m${mm}';`); // 前面的 v 數字手動改，後面月份自動改
+if (!/const V = 'weiqi-v\d+-m\d\d';/.test(sw2)) throw new Error('sw.js 找不到 const V');
 writeFileSync(swp, sw2);
 console.log(`安裝圖示：${m} 月款`);

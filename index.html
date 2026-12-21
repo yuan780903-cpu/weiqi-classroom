@@ -3076,7 +3076,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.45.2',APP_DATE='2026-12-21';
+const APP_VER='1.46.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3113,6 +3113,47 @@ async function installNow(){if(!DEFER)return renderInstall();const d=DEFER;try{a
 homeInst();
 addEventListener('hashchange',route);
 route();
+function splash(o){
+  const I='#1E2A24',g=[132,215,297,380].map(x=>`<line x1="${x}" y1="132" x2="${x}" y2="380" stroke="${I}" stroke-width="9" stroke-linecap="round"/><line x1="132" y1="${x}" x2="380" y2="${x}" stroke="${I}" stroke-width="9" stroke-linecap="round"/>`).join('');
+  const grain=[110,134,171,198,236,262,301,333,366,398].map((y,i)=>`<path d="M96 ${y} C180 ${y+(i%2?7:-6)} 300 ${y+(i%2?-5:8)} 416 ${y+(i%3-1)*4}" fill="none" stroke="#c99a4e" stroke-opacity=".28" stroke-width="${i%3?1.6:2.6}"/>`).join('');
+  const el=document.createElement('div');el.id='splash';el.dataset.f='0';el.setAttribute('role','img');el.setAttribute('aria-label','圍棋小教室');
+  el.innerHTML=`<div class="tw" aria-hidden="true"><span class="t0">對弈</span><span class="t1">黑先</span><span class="t2">白應</span><span class="t3">手談</span></div><div class="spr"><span class="vw l" aria-hidden="true">落子</span><div class="spb"><img class="spu" src="${o.under}" alt=""><svg viewBox="0 0 512 512" aria-hidden="true">
+<defs>
+ <linearGradient id="spWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d796"/><stop offset=".55" stop-color="#f0c77c"/><stop offset="1" stop-color="#e2b062"/></linearGradient>
+ <radialGradient id="spBk" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#5a6068"/><stop offset=".35" stop-color="#26292e"/><stop offset="1" stop-color="#0d0f12"/></radialGradient>
+ <radialGradient id="spWt" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f6f4ee"/><stop offset="1" stop-color="#dcd8cc"/></radialGradient>
+ <clipPath id="spClip"><rect x="88" y="88" width="336" height="336" rx="30"/></clipPath>
+</defs>
+<rect x="88" y="94" width="336" height="336" rx="30" fill="#b88a45"/>
+<rect x="88" y="88" width="336" height="336" rx="30" fill="url(#spWood)"/>
+<g clip-path="url(#spClip)">${grain}</g>
+<rect x="88" y="88" width="336" height="336" rx="30" fill="none" stroke="${I}" stroke-width="9"/>
+<rect x="96" y="96" width="320" height="320" rx="24" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+${g}
+<ellipse class="shB" cx="221" cy="336" rx="40" ry="9" fill="#5b3d12" opacity=".28"/>
+<ellipse class="shW" cx="303" cy="254" rx="38" ry="9" fill="#5b3d12" opacity=".28"/>
+<g class="stB"><circle cx="215" cy="297" r="44" fill="url(#spBk)" stroke="${I}" stroke-width="5"/>
+ <ellipse cx="199" cy="276" rx="15" ry="8" fill="#fff" opacity=".22" transform="rotate(-28 199 276)"/>
+ <ellipse cx="201" cy="295" rx="5.5" ry="8" fill="#fff"/><ellipse cx="229" cy="295" rx="5.5" ry="8" fill="#fff"/>
+ <circle cx="202.5" cy="292" r="2" fill="#26292e"/><circle cx="230.5" cy="292" r="2" fill="#26292e"/>
+ <path d="M206 311 Q215 318.5 224 311" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+<g class="stW"><circle cx="297" cy="215" r="42" fill="url(#spWt)" stroke="${I}" stroke-width="6"/>
+ <ellipse cx="282" cy="195" rx="14" ry="7" fill="#fff" opacity=".9" transform="rotate(-28 282 195)"/>
+ <ellipse cx="284" cy="213" rx="5.5" ry="8" fill="${I}"/><circle cx="285.5" cy="210" r="2" fill="#fff"/>
+ <g class="eyeR"><ellipse cx="310" cy="213" rx="5.5" ry="8" fill="${I}"/><circle cx="311.5" cy="210" r="2" fill="#fff"/></g>
+ <path class="wink" d="M303 214 Q310 207 317 214" fill="none" stroke="${I}" stroke-width="4.5" stroke-linecap="round"/>
+ <ellipse cx="274" cy="227" rx="7" ry="4.5" fill="#f2a2b1" opacity=".75"/><ellipse cx="320" cy="227" rx="7" ry="4.5" fill="#f2a2b1" opacity=".75"/>
+ <path d="M289 228 Q297 235 305 228" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/></g>
+</svg><img class="spo" src="${o.over}" alt=""></div><span class="vw r" aria-hidden="true">無悔</span></div>
+<div class="spt"><div class="nm"><h1>圍棋小教室</h1><span class="seal" aria-hidden="true">棋</span></div><p>今天也來下一盤</p></div>`;
+  document.body.appendChild(el);
+  if(o.freeze!=null){el.dataset.f=o.freeze;return}
+  const T=[0,280,420,700,840,1150,1500],ts=T.map((t,i)=>setTimeout(()=>el.dataset.f=i,t));
+  const end=()=>{ts.forEach(clearTimeout);clearTimeout(te);el.remove()},te=setTimeout(end,2000);
+  el.addEventListener('click',end);addEventListener('keydown',end,{once:true});
+}
+/* 開場動畫：每次打開（同一個分頁只播一次）；線上對弈邀請連結、測試環境不播 */
+try{if(!sessionStorage.getItem('weiqi-splash')&&!/^#online-join/.test(location.hash)&&!/jsdom/i.test(navigator.userAgent)){sessionStorage.setItem('weiqi-splash','1');splash({under:'icons/splash-under.svg',over:'icons/splash-over.svg'})}}catch(e){}
 cloudInit();
 // 新版提示：App 開著好幾天也不會錯過更新。回到畫面時（最多 10 分鐘查一次）抓首頁比版本號，較新就在上方出現一條提示，按了才重新載入（不打斷正在下的棋）
 const UPD={at:0,v:'',no:''};
@@ -3709,6 +3750,44 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
 #crNote{height:46px;min-height:46px;resize:none}
 #app .crf{gap:2px}
 }
+/* v1.46.0 開場動畫：打開網站時 2 秒、逐格切換（電子紙也清楚，不用 CSS 動畫）；點一下跳過。圖層 icons/splash-under／over.svg 由 tools/set_icon.mjs 換成當月節日款 */
+#splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,26px);cursor:pointer;
+  background:radial-gradient(120% 90% at 50% 38%,#fbf8f0 0%,#f4efe2 55%,#e9e1cf 100%)}
+#splash .spb{position:relative;width:min(62vw,46vh,380px);aspect-ratio:1;filter:drop-shadow(0 10px 18px rgba(60,45,20,.18)) drop-shadow(0 2px 3px rgba(60,45,20,.18))}
+#splash .spb>*{position:absolute;inset:0;width:100%;height:100%}
+#splash .spu{border-radius:22%;visibility:hidden}
+#splash .spo{visibility:hidden}
+#splash[data-f="5"] .spu,#splash[data-f="5"] .spo,#splash[data-f="6"] .spu,#splash[data-f="6"] .spo{visibility:visible}
+#splash .stB,#splash .stW{visibility:hidden;transform-box:fill-box;transform-origin:center}
+#splash[data-f="1"] .stB{visibility:visible;transform:scale(1.16) translateY(-9%)}
+#splash[data-f="2"] .stB,#splash[data-f="3"] .stB,#splash[data-f="4"] .stB,#splash[data-f="5"] .stB,#splash[data-f="6"] .stB{visibility:visible}
+#splash[data-f="3"] .stW{visibility:visible;transform:scale(1.16) translateY(-9%)}
+#splash[data-f="4"] .stW,#splash[data-f="5"] .stW,#splash[data-f="6"] .stW{visibility:visible}
+#splash .shB,#splash .shW{visibility:hidden}
+#splash[data-f="2"] .shB,#splash[data-f="3"] .shB,#splash[data-f="4"] .shB,#splash[data-f="5"] .shB,#splash[data-f="6"] .shB{visibility:visible}
+#splash[data-f="4"] .shW,#splash[data-f="5"] .shW,#splash[data-f="6"] .shW{visibility:visible}
+#splash .wink{display:none}
+#splash[data-f="6"] .wink{display:inline}#splash[data-f="6"] .eyeR{display:none}
+/* 經典用詞：上方標題每一拍換一個詞；左右直書「落子」「無悔」先後出現 */
+#splash .spr{display:flex;align-items:center;gap:clamp(8px,2.6vw,22px)}
+#splash .vw{writing-mode:vertical-rl;font-size:clamp(20px,5vw,30px);font-weight:700;letter-spacing:.4em;color:var(--ink);visibility:hidden;position:relative;padding:.2em 0}
+#splash .vw::after{content:"";position:absolute;top:0;bottom:0;left:-7px;width:1px;background:#b9ad96}
+#splash .vw.r::after{left:auto;right:-7px}
+#splash[data-f="1"] .vw.l,#splash[data-f="2"] .vw.l,#splash[data-f="3"] .vw.l,#splash[data-f="4"] .vw.l,#splash[data-f="5"] .vw.l,#splash[data-f="6"] .vw.l{visibility:visible}
+#splash[data-f="3"] .vw.r,#splash[data-f="4"] .vw.r,#splash[data-f="5"] .vw.r,#splash[data-f="6"] .vw.r{visibility:visible}
+#splash .tw{display:flex;align-items:center;gap:12px;font-size:clamp(17px,4vw,21px);letter-spacing:.5em;margin-right:-.5em;color:#8a3a2c;font-weight:700}
+#splash .tw::before,#splash .tw::after{content:"";width:28px;height:1px;background:#b9ad96}
+#splash .tw span{display:none}
+#splash[data-f="0"] .tw .t0,#splash[data-f="1"] .tw .t1,#splash[data-f="2"] .tw .t1,#splash[data-f="3"] .tw .t2,#splash[data-f="4"] .tw .t2,#splash[data-f="5"] .tw .t3,#splash[data-f="6"] .tw .t3{display:inline}
+#splash .spt{display:flex;flex-direction:column;align-items:center;gap:10px;visibility:hidden}
+#splash[data-f="5"] .spt,#splash[data-f="6"] .spt{visibility:visible}
+#splash .spt .nm{display:flex;align-items:center;gap:14px}
+#splash h1{margin:0;font-size:clamp(30px,7.4vw,46px);font-weight:700;letter-spacing:.22em;margin-right:-.22em;color:var(--ink)}
+#splash .seal{width:clamp(30px,6.6vw,40px);height:clamp(30px,6.6vw,40px);border-radius:5px;background:#b8322a;color:#fbf3e4;display:grid;place-items:center;
+  font-size:clamp(17px,3.8vw,23px);font-weight:700;line-height:1;box-shadow:inset 0 0 0 2px #b8322a,inset 0 0 0 3.5px #fbf3e4}
+#splash p{margin:0;display:flex;align-items:center;gap:12px;font-size:17px;letter-spacing:.3em;color:var(--soft);visibility:hidden}
+#splash p::before,#splash p::after{content:"";width:34px;height:1px;background:#a89c86}
+#splash[data-f="6"] p{visibility:visible}
 </style>
 
 </body>

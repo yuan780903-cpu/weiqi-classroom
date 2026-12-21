@@ -153,12 +153,21 @@ def svg(m):
             f'<circle cx="{WX}" cy="{WY}" r="42" fill="#FFFFFF" stroke="{INK}" stroke-width="11"/>'
             + (HATS[d['hat']] if d['hat'] else '') + d['front'] + '</svg>')
 
+def layers(m):  # 開場動畫用：背景層（底色＋四角裝飾）、上層（帽子＋右下道具），棋盤和棋子由網頁自己畫
+    d = M[m]; head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">'
+    under = head + f'<rect width="512" height="512" fill="{d["bg"]}"/><circle cx="256" cy="256" r="236" fill="{d["bg2"]}"/>' + d['back'] + '</svg>'
+    over = head + (HATS[d['hat']] if d['hat'] else '') + d['front'] + '</svg>'
+    return under, over
+
 def shot(html_path, png, w, h):
     subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
                     f'--window-size={w},{h}', f'--screenshot={png}', 'file://' + html_path], check=True, capture_output=True)
 
 for m in M:
     s = svg(m); n = f'icon-m{m:02d}'
+    u, o = layers(m)
+    open(os.path.join(OUT, f'splash-m{m:02d}-under.svg'), 'w').write(u)
+    open(os.path.join(OUT, f'splash-m{m:02d}-over.svg'), 'w').write(o)
     open(os.path.join(OUT, n + '.svg'), 'w').write(s)
     h = os.path.join(OUT, n + '.html')
     open(h, 'w').write(f'<html><body style="margin:0">{s}</body></html>')
