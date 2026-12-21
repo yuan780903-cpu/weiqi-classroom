@@ -275,3 +275,10 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 時間用 performance.now 實算，100ms tick 只更新數字（ckPaint），換邊才整頁重畫。route() 離開 #clock 會 ckPause()。
 - 跑的時候 html 加 `.ckRun` 藏分頁列，並用 Wake Lock 讓螢幕不暗。
 - 比賽功能後續（樣稿在 設計樣稿/比賽功能/）：模擬比賽、我的比賽＋倒數清單、比賽紀錄、建議組別、找比賽（使用者要求直接帶入資料，不要只開別的網站 → 需 Worker／排程抓公開公告，不抄棋時整理的資料）。
+
+## 找比賽（v1.28.0）
+- 資料：`tools/fetch_competitions.mjs` 讀中華民國圍棋協會 RaceList／RaceDetail（簡章連結）與 PlayGo（tpego.hyplaygo.com，SearchResult CertfiType 1/2/3/4/5/99＋ResultDetail）→ 同日期、名稱相近就合併 → `competitions.json`（網站根目錄）。只讀公開頁、每頁隔 0.6 秒。不抄「棋時」整理的資料。
+- 排程：`.github/workflows/competitions.yml` 每天 UTC 22:00（台灣 06:00）跑，有變才 commit；可在 GitHub Actions 手動「Run workflow」。來源網站改版時，看 Actions 紀錄的錯誤，再改解析規則。
+- App：`renderCmp`（列表）、`renderCmpD`（詳情）、`cmpAct`；sw.js 不快取 competitions.json，App 存一份在 localStorage `weiqi-cmp` 供離線看。
+- 分頁 `cmpFit`：先把全部卡片排進去量 offsetHeight（不要用 getBoundingClientRect，頁面有縮放時會量錯），再照列表高度切頁。
+- 我的比賽存在 store.MC；首頁 goCmp 會變成「比賽倒數・N 天」。之後做「我的比賽＋賽前準備清單」可接著用。

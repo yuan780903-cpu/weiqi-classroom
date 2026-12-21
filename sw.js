@@ -53,6 +53,7 @@ self.addEventListener('fetch', e => {
   const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (!sameOrigin && !isFont) return;
   if (/\.apk$/.test(url.pathname)) return; // 安卓安裝檔每次都上網拿最新的，不放快取
+  if (/competitions\.json$/.test(url.pathname)) return; // 比賽資料每天更新，直接上網拿；離線時 App 用上次存在手機裡的那份
   if (req.mode === 'navigate' || (sameOrigin && /\/(index\.html)?$/.test(url.pathname))) {
     e.respondWith(networkFirst(req));
   } else {

@@ -227,7 +227,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   <div class="slots" id="slots"></div>
   <form id="newP"><input id="pname" maxlength="8" autocomplete="off" placeholder="輸入名字：登入、新增或改名" aria-label="玩家名字"><button class="btn" type="submit">登入</button><button class="btn" type="button" id="renameP">改名</button></form>
 </section>
-<div class="cta"><a class="btn pri" id="goOn" href="#lessons">開始上課</a><a class="btn" id="goDaily" href="#daily" data-sub="每天三題，連續做">今日三題</a><a class="btn" id="goAdapt" href="#adapt" data-sub="題目跟著程度變">程度挑戰</a><a class="btn" href="#timed" data-sub="一分鐘答越多越好">限時挑戰</a><a class="btn" href="#book" data-sub="初階、中階、高階">練習本</a><a class="btn" id="goQuest" href="#week" data-sub="完成拿徽章">本週任務</a><a class="btn" id="goWrong" href="#wrong" data-sub="做錯的題再練" hidden>錯題本</a><a class="btn" href="#clock" data-sub="和同學下棋時計時">比賽棋鐘</a><a class="btn" href="#records" data-sub="看自己下過的棋">對戰紀錄</a><a class="btn sm" id="goInst" href="#install">安裝成 App</a><a class="btn sm" id="goApk" href="https://yuan780903-cpu.github.io/weiqi-classroom/weiqi-classroom.apk" download>下載安卓安裝檔</a></div>
+<div class="cta"><a class="btn pri" id="goOn" href="#lessons">開始上課</a><a class="btn" id="goDaily" href="#daily" data-sub="每天三題，連續做">今日三題</a><a class="btn" id="goAdapt" href="#adapt" data-sub="題目跟著程度變">程度挑戰</a><a class="btn" href="#timed" data-sub="一分鐘答越多越好">限時挑戰</a><a class="btn" href="#book" data-sub="初階、中階、高階">練習本</a><a class="btn" id="goQuest" href="#week" data-sub="完成拿徽章">本週任務</a><a class="btn" id="goWrong" href="#wrong" data-sub="做錯的題再練" hidden>錯題本</a><a class="btn" id="goCmp" href="#cmp" data-sub="全台比賽每天更新">找比賽</a><a class="btn" href="#clock" data-sub="和同學下棋時計時">比賽棋鐘</a><a class="btn" href="#records" data-sub="看自己下過的棋">對戰紀錄</a><a class="btn sm" id="goInst" href="#install">安裝成 App</a><a class="btn sm" id="goApk" href="https://yuan780903-cpu.github.io/weiqi-classroom/weiqi-classroom.apk" download>下載安卓安裝檔</a></div>
 <ul class="cast" id="cast" aria-label="教室裡的朋友"></ul>
 <details class="note">
   <summary>給爸媽的說明<small class="ver" id="ver"></small></summary>
@@ -1675,7 +1675,7 @@ function renderHome(){
   $('tierPick').innerHTML=LV_OPP.map((o,T)=>{const c=OPP[o];return`<button type="button" data-tier="${T}" class="${T===curTier?'on':''}" aria-pressed="${T===curTier}" aria-label="${c.n}，教室 ${c.rank}，第 ${T*5+1} 到 ${T*5+5} 關">${ANI(c.a)}<small>${c.rank}</small></button>`}).join('');
   {const T=curTier,c=OPP[LV_OPP[T]];let b='';for(let k=1;k<=5;k++){const L=T*5+k;b+=L<=lv?`<a class="ok" href="#level-${L}" aria-label="第 ${L} 關，已通過">${L}</a>`:(L===lv+1||store.all)?`<a class="${L===lv+1?'now':''}" href="#level-${L}" aria-label="第 ${L} 關">${L}</a>`:`<span class="no" aria-label="第 ${L} 關，還沒解鎖">${L}</span>`}
     $('tiers').innerHTML=`<section class="tier">${ANI(c.a)}<div><b>${c.n}</b><small>教室 ${c.rank}｜${lvDesc(T)}${T>=10?'｜神經網路':''}</small><p style="margin:4px 0 0;font-size:19px">${c.hi}</p></div><div class="lv">${b}</div></section>`}
-  {const D=store.daily||{},dn=D.d===today();$('goDaily').textContent=dn?`今日三題・連 ${D.streak||1} 天`:'今日三題';$('goDaily').dataset.sub=dn?'今天做完了，明天再來':'每天三題，連續做';$('goAdapt').textContent=`程度挑戰・等級${Math.round(store.pl||1)}`;requestAnimationFrame(fitCta)}
+  {const D=store.daily||{},dn=D.d===today();$('goDaily').textContent=dn?`今日三題・連 ${D.streak||1} 天`:'今日三題';$('goDaily').dataset.sub=dn?'今天做完了，明天再來':'每天三題，連續做';$('goAdapt').textContent=`程度挑戰・等級${Math.round(store.pl||1)}`;{const nx=cmpNext(),g=$('goCmp'),n=nx&&cmpDays(nx.d1);g.textContent=nx?(n===0?'今天比賽':`比賽倒數・${n} 天`):'找比賽';g.dataset.sub=nx?nx.name.replace(/^\d{2,4}\s*(年|學年度)?/,''):'全台比賽每天更新'}requestAnimationFrame(fitCta)}
   $('homeProg').textContent=`上課 ${dl}／${LESSONS.length}　技巧題 ${dp}／${POOL.length}　闖關 ${lv}／100`;
   {const n=Object.keys(store.W||{}).length,du=wkDue().length,g=$('goWrong');g.hidden=!n;g.textContent=du?`錯題本・${du} 題`:`錯題本（${n}）`;g.dataset.sub=du?'今天該複習的題目':'做錯的題再練';g.classList.toggle('due',du>0)}
   {const q=qtCur(),nd=q.t.filter(k=>qtDone(q,k)).length,g=$('goQuest');g.textContent=q.ok?'本週任務完成':`本週任務 ${nd}／3`}
@@ -2152,7 +2152,7 @@ function phDraw(){const c=$('phc');if(!c||!PH.cv)return;const box=c.parentElemen
         if(PH.dead.has(i)){x.beginPath();x.moveTo(q0-rr,q1-rr);x.lineTo(q0+rr,q1+rr);x.moveTo(q0+rr,q1-rr);x.lineTo(q0-rr,q1+rr);x.lineWidth=3*u;x.strokeStyle='#e4572e';x.stroke()}})}}}
   P.forEach(([px,py],i)=>{x.lineWidth=3*u;x.strokeStyle='#fff';x.beginPath();x.arc(px,py,14*u,0,7);x.stroke();x.strokeStyle='#e4572e';x.lineWidth=2*u;x.beginPath();x.arc(px,py,14*u,0,7);x.moveTo(px-20*u,py);x.lineTo(px+20*u,py);x.moveTo(px,py-20*u);x.lineTo(px,py+20*u);x.stroke();
     x.font=`900 ${17*u}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=4*u;x.strokeStyle='#fff';x.strokeText(i+1,px+22*u,py-22*u);x.fillStyle='#e4572e';x.fillText(i+1,px+22*u,py-22*u)})}
-addEventListener('resize',()=>{if(VIEW==='count')phDraw();fitCta()});
+addEventListener('resize',()=>{if(VIEW==='cmp')renderCmp();if(VIEW==='count')phDraw();fitCta()});
 // 首頁大按鈕：空間不夠就收起副標，再不夠就收起開場介紹文字（不要擠字、不要被蓋住）
 function fitCta(){const c=document.querySelector('#v-home .cta');if(!c||!c.offsetParent)return;const h=document.querySelector('#v-home .hero');c.classList.remove('tight','tight2');h&&h.classList.remove('tight');const bad=()=>{const n=document.querySelector('#v-home details.note');const lb=Math.max(...[...c.children].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().bottom));return [...c.children].some(b=>b.offsetParent&&(b.scrollHeight>b.clientHeight+3||b.scrollWidth>b.clientWidth+3))||(n&&lb>n.getBoundingClientRect().top+1)};if(bad())c.classList.add('tight');if(bad()&&h)h.classList.add('tight');if(bad())c.classList.add('tight2')}
 function renderCount(){const app=$('app'),back=`<a href="#play">← 對戰</a>`;
@@ -2192,6 +2192,76 @@ function renderTimed(){const R=store.TT||{},b=k=>R[k]?`最好 ${R[k]} 題`:'還�
   $('app').innerHTML=bar('限時挑戰','答越多題越好')+`<section class="tms"><p class="tmi">時間內盡量多答。答對會自動換下一題；答錯可以再試，或按「跳過」。答錯的題目會放進錯題本。</p>
   <div class="tmc"><button class="btn pri" data-act="tm-go" data-s="60"><b>1 分鐘</b><small>${b('60')}</small></button><button class="btn" data-act="tm-go" data-s="180"><b>3 分鐘</b><small>${b('180')}</small></button></div>
   <p class="tmi">${R.runs?`已經挑戰 ${R.runs} 次。`:'第一次挑戰，先選 1 分鐘試試看。'}不想看時間的話，可以改做「程度挑戰」。</p></section>`}
+// ───────── 找比賽：每天 06:00 由 GitHub 排程整理全台公開比賽公告（tools/fetch_competitions.mjs）→ competitions.json ─────────
+// App 只讀網站自己的 competitions.json；離線時用上次存在手機裡的那份。報名、繳費仍在主辦單位網站完成。
+const CMP={d:null,a:'',w:'open',pg:0,st:[0],meas:0,busy:0,err:0};
+const CMP_A=['','北','中','南','東'],CMP_W=[['open','還能報名'],['m0','這個月'],['m1','下個月'],['mine','已加入']];
+const WK='日一二三四五六';
+const dnum=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const todayS=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const cmpDays=s=>s?dnum(s)-dnum(todayS()):null;
+const md=s=>{const[,m,d]=s.split('-').map(Number);return m+'／'+d};
+const mdw=s=>md(s)+'（'+WK[new Date(dnum(s)*864e5).getUTCDay()]+'）';
+function cmpLoad(){if(CMP.busy)return;CMP.busy=1;
+  if(!CMP.d){try{CMP.d=JSON.parse(localStorage.getItem('weiqi-cmp')||'null')}catch(e){}}
+  fetch('competitions.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(!d||!Array.isArray(d.items))throw 0;CMP.d=d;CMP.err=0;try{localStorage.setItem('weiqi-cmp',JSON.stringify(d))}catch(e){}})
+  .catch(()=>{CMP.err=1}).finally(()=>{CMP.busy=0;CMP.at=Date.now();if(VIEW==='cmp')renderCmp();else if(VIEW==='cmpd')renderCmpD(CMP.id);if(!$('v-home').hidden)renderHome()})}
+const cmpMine=()=>store.MC||(store.MC=[]);
+const cmpHas=id=>cmpMine().some(c=>c.id===id);
+function cmpNext(){const t=todayS();return cmpMine().filter(c=>(c.d2||c.d1)>=t).sort((a,b)=>a.d1.localeCompare(b.d1))[0]}
+function cmpList(){const t=todayS(),it=(CMP.d&&CMP.d.items||[]).filter(c=>(c.d2||c.d1)>=t);const ym=k=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+k);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+  return it.filter(c=>(!CMP.a||c.area===CMP.a)&&(CMP.w==='open'?(!c.dl||c.dl>=t):CMP.w==='m0'?c.d1.startsWith(ym(0)):CMP.w==='m1'?c.d1.startsWith(ym(1)):cmpHas(c.id)))}
+function cmpTag(c){const n=cmpDays(c.dl);if(c.tbd)return'<span class="bdg">日期暫定</span>';if(c.dl&&n<0)return'<span class="bdg end">報名已截止</span>';
+  if(c.dl&&n===0)return'<span class="bdg hot">今天截止報名</span>';if(c.dl&&n===1)return'<span class="bdg hot">明天截止報名</span>';if(c.dl&&n<=3)return`<span class="bdg hot">${n} 天後截止報名</span>`;
+  return c.dl?`<span class="bdg">報名到 ${md(c.dl)}</span>`:`<span class="bdg">${esc((c.cert||'看簡章').replace(/[(（].*$/,''))}</span>`}
+const cmpWhere=c=>{const city=(c.city||'').replace(/[市縣]$/,'');const p=(c.place||'').replace(/^(臺|台)?(北|中|南|東)?[市縣]?立?/,'');const q=p.length>11?p.slice(0,10)+'…':p;return city?city+(q?'・'+q:''):(c.place?(c.place.length>13?c.place.slice(0,12)+'…':c.place):'地點看簡章')};
+function cmpCard(c){const[,m,d]=c.d1.split('-').map(Number),n=cmpDays(c.d1),mine=cmpHas(c.id);
+  return`<a class="cc" href="#cmp-${c.id}"><span class="dt"><small>${m} 月</small><b>${d}</b></span><span class="cb"><b class="t">${esc(c.name)}</b><span class="meta">${cmpTag(c)}${esc(cmpWhere(c))}</span><span class="meta">${c.d2&&c.d2!==c.d1?`${md(c.d1)}–${md(c.d2)}・`:''}${c.fee?'報名費 '+esc(c.fee.replace(/,/g,'／'))+'・':''}${n===0?'就是今天':'還有 '+n+' 天'}${mine?'・<b class="mk">已加入</b>':''}</span></span></a>`}
+function renderCmp(){VIEW='cmp';if(!CMP.d&&!CMP.busy)cmpLoad();else if(!CMP.busy&&(!CMP.at||Date.now()-CMP.at>36e5))cmpLoad();
+  const L=cmpList(),st=CMP.meas?[0]:(CMP.st&&CMP.st.length?CMP.st:[0]),pages=st.length;CMP.pg=Math.max(0,Math.min(CMP.pg,pages-1));const sh=CMP.meas?L:L.slice(st[CMP.pg],st[CMP.pg+1]||L.length);
+  const up=CMP.d&&CMP.d.updated?new Date(CMP.d.updated):null,upT=up?`${up.getMonth()+1}／${up.getDate()} ${String(up.getHours()).padStart(2,'0')}:${String(up.getMinutes()).padStart(2,'0')} 更新`:'';
+  $('app').innerHTML=bar('比賽','找比賽')+`<section class="cmp">
+  <div class="flt" role="group" aria-label="地區">${CMP_A.map(a=>`<button class="chip${CMP.a===a?' on':''}" aria-pressed="${CMP.a===a}" data-act="cmp-a" data-v="${a}">${a?a+'部':'全部地區'}</button>`).join('')}</div>
+  <div class="flt" role="group" aria-label="篩選">${CMP_W.map(([k,l])=>`<button class="chip${CMP.w===k?' on':''}" aria-pressed="${CMP.w===k}" data-act="cmp-w" data-v="${k}">${l}</button>`).join('')}</div>
+  <div class="cl">${!CMP.d?`<p class="cmpe">${CMP.busy?'正在讀比賽資料…':'讀不到比賽資料，請連上網路再試一次。'}</p>`:sh.length?sh.map(cmpCard).join(''):`<p class="cmpe">${CMP.w==='mine'?'還沒有加入比賽。點一場比賽，再按「加入我的比賽」。':'這個條件下沒有比賽，換個地區或月份看看。'}</p>`}</div>
+  <div class="cpg"><button class="btn sm" data-act="cmp-pg" data-d="-1"${CMP.pg?'':' disabled'}>‹ 上一頁</button><b>${L.length?`第 ${CMP.pg+1}／${pages} 頁・共 ${L.length} 場`:'共 0 場'}</b><button class="btn sm" data-act="cmp-pg" data-d="1"${CMP.pg<pages-1?'':' disabled'}>下一頁 ›</button></div>
+  <p class="src">${CMP.err&&CMP.d?'目前離線，顯示上次的資料・':upT?upT+'・':''}來源：中華民國圍棋協會、PlayGo 公開公告・以主辦單位為準</p></section>`;
+  requestAnimationFrame(cmpFit)}
+// 分頁：卡片高低不一，所以先把全部卡片排進去量高度，再照列表區的高度一頁一頁切開（不用捲動）
+function cmpFit(){const l=document.querySelector('#app .cl');if(!l||VIEW!=='cmp')return;
+  const key=l.clientWidth+'x'+l.clientHeight+CMP.a+CMP.w+(CMP.d?CMP.d.updated:'')+cmpMine().length;
+  if(!CMP.meas){if(CMP.fk===key)return;const first=CMP.st?CMP.st[CMP.pg]||0:0;CMP.first=first;CMP.meas=1;renderCmp();return}
+  const cs=[...l.querySelectorAll('.cc')],H=l.clientHeight+1,gap=7,st=[0];let used=0;
+  cs.forEach((c,i)=>{const h=c.offsetHeight;if(i&&used+gap+h>H){st.push(i);used=h}else used+=(i?gap:0)+h});
+  CMP.meas=0;CMP.st=st;CMP.fk=key;let pg=0;while(pg+1<st.length&&st[pg+1]<=(CMP.first||0))pg++;CMP.pg=pg;renderCmp()}
+function cmpGrp(){const pl=Math.round(store.pl||1),b=BANK.find(x=>pl>=x.lo&&pl<=x.hi)||BANK[0];return{pl,b}}
+function renderCmpD(id){VIEW='cmpd';CMP.id=id;if(!CMP.d&&!CMP.busy)cmpLoad();const c=(CMP.d&&CMP.d.items||[]).find(x=>x.id===id)||cmpMine().find(x=>x.id===id);
+  if(!c){$('app').innerHTML=bar('找比賽','找不到這場比賽','',`<a href="#cmp">← 列表</a>`)+`<p class="cmpe">${CMP.busy?'正在讀比賽資料…':'這場比賽已經結束，或主辦單位取消了公告。'}</p>`;return}
+  const n=cmpDays(c.d1),dn=cmpDays(c.dl),mine=cmpHas(c.id),g=cmpGrp(),go=c.apply||c.wqUrl,ext=u=>`href="${esc(u)}" target="_blank" rel="noopener"`;
+  const row=(k,v)=>v?`<span>${k}</span><b>${v}</b>`:'';
+  $('app').innerHTML=bar(`${mdw(c.d1)}・${n===0?'就是今天':'還有 '+n+' 天'}`,esc(c.name),'',`<a href="#cmp">← 列表</a>`)+`<section class="cmpd">
+  <div class="kv">${row('比賽日期',c.d1.slice(0,4)+'／'+mdw(c.d1)+(c.d2&&c.d2!==c.d1?' 到 '+mdw(c.d2):'')+(c.tbd?'・日期暫定':''))}
+  ${row('地點',c.place?esc(c.place)+(c.addr?`<small>${esc(c.addr)}</small>`:''):'看簡章')}
+  ${row('報名截止',c.dl?mdw(c.dl)+'・'+(dn<0?'已截止':dn===0?'今天截止':'還有 '+dn+' 天'):'看簡章')}
+  ${row('報名費',c.fee?esc(c.fee.replace(/,/g,'／')):'看簡章')}${row('人數',c.cap?esc(/^\d+$/.test(c.cap)?'限 '+c.cap+' 人':c.cap):'')}
+  ${row('主辦',esc(c.org||''))}${row('發證單位',esc(c.cert||''))}${row('組別','看簡章（依段級位分組）')}</div>
+  <div class="cgr"><span class="lvl">等級<br>${g.pl}</span><span><b class="k">報名時找哪一組</b><span>「程度挑戰」等級 ${g.pl}，教室級位大約在「${g.b.r}」。簡章裡找級數相近的組，拿不定就問老師。</span><small>教室級位是估計的，不是正式棋力認證。</small></span></div>
+  <div class="acts"><button class="btn${mine?'':' pri'}" data-act="cmp-add" data-id="${c.id}">${mine?'已加入・按一下移除':'加入我的比賽'}<small>${mine?'首頁會倒數這場比賽':'首頁開始倒數'}</small></button>
+  ${c.doc?`<a class="btn" ${ext(c.doc)}>看簡章<small>組別、規則都在這裡</small></a>`:`<span class="btn dis" aria-disabled="true">看簡章<small>還沒公告簡章</small></span>`}
+  <button class="btn" data-act="cmp-ics" data-id="${c.id}">加到行事曆<small>手機日曆會提醒</small></button>
+  ${go?`<a class="btn" ${ext(go)}>去報名<small>在主辦單位網站報名</small></a>`:''}</div>
+  <p class="src">資料來源：${esc(c.src.join('、'))}公開公告・以主辦單位公告為準</p></section>`}
+function cmpIcs(c){const d=s=>s.replace(/-/g,''),end=new Date(dnum(c.d2||c.d1)*864e5+864e5).toISOString().slice(0,10);
+  const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//weiqi-classroom//competition//ZH','BEGIN:VEVENT','UID:'+c.id+'@weiqi-classroom','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;VALUE=DATE:'+d(c.d1),'DTEND;VALUE=DATE:'+d(end),
+    'SUMMARY:'+c.name.replace(/[,;]/g,' '),'LOCATION:'+((c.place||'')+' '+(c.addr||'')).trim().replace(/[,;]/g,' '),'DESCRIPTION:'+(c.dl?'報名截止 '+c.dl+'。':'')+'以主辦單位公告為準。',
+    'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:明天比賽','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download=c.name.slice(0,30)+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+function cmpAct(a,b){const id=b.dataset.id,c=id&&((CMP.d&&CMP.d.items||[]).find(x=>x.id===id)||cmpMine().find(x=>x.id===id));
+  if(a==='cmp-a'){CMP.a=b.dataset.v;CMP.pg=0;CMP.st=[0];renderCmp()}else if(a==='cmp-w'){CMP.w=b.dataset.v;CMP.pg=0;CMP.st=[0];renderCmp()}
+  else if(a==='cmp-pg'){CMP.pg+= +b.dataset.d;CMP.first=CMP.st[CMP.pg]||0;renderCmp()}
+  else if(a==='cmp-add'&&c){const m=cmpMine(),i=m.findIndex(x=>x.id===id);if(i>=0)m.splice(i,1);else{m.push({id:c.id,name:c.name,d1:c.d1,d2:c.d2,place:c.place,addr:c.addr,city:c.city,dl:c.dl,src:c.src});sfx&&sfx('put')}save();renderCmpD(id)}
+  else if(a==='cmp-ics'&&c)cmpIcs(c)}
+
 // ───────── 比賽棋鐘：讀秒（日本式）／包干／加秒；手機平放棋盤旁，上半部倒過來給對面看 ─────────
 // 時間用 performance.now 實算（切到背景也照走，跟真的棋鐘一樣）；離開這頁只會暫停，不會清掉。
 let CK=null,CKI=0,CKW=null,CKEND=0;
@@ -2452,6 +2522,8 @@ function route(){stopPL();stopTimed();if(location.hash!=='#clock')ckPause();PL=n
   else if(h==='mist'){show();openMist();tab='home'}
   else if(h==='timed'){show();renderTimed();tab='home'}
   else if(h==='clock'){show();renderClock();tab='home'}
+  else if(h==='cmp'){show();renderCmp();tab='home'}
+  else if(h.startsWith('cmp-')){show();renderCmpD(h.slice(4));tab='home'}
   else if(h==='skill'){show();SKV=null;renderSkill();tab='home'}
   else if(h==='theme'){show();renderTheme();tab='home'}
   else if(h==='handout'||h==='handout-wrong'){show();if(h==='handout-wrong')HO.src='wrong';if(HO.src==='wrong'&&!Object.keys(store.W||{}).length)HO.src='all';HO.pages=null;renderHandout();tab='home'}
@@ -2498,6 +2570,7 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
     else if(a==='sk-test'){SKV=null;const g=meSig();sigPlay(g.s);sayMove(`${g.m}！雙叫吃！`)}
     save();renderSkill()}
   else if(a==='bk-again'){openDeck('practice',deck.tier)}
+  else if(a.startsWith('cmp-'))cmpAct(a,b);
   else if(a.startsWith('ck-'))ckAct(a,b);
   else if(a==='tm-go'){if(location.hash!=='#timed')history.replaceState(null,'','#timed');openTimed(+b.dataset.s)}
   else if(a==='tm-menu'){stopTimed();renderTimed()}
@@ -2535,7 +2608,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.27.0',APP_DATE='2026-12-21';
+const APP_VER='1.28.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -2701,6 +2774,25 @@ body{background:var(--bg)}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.mrow span{display:none}}
 /* 限時挑戰 */
 .tmr{font:900 22px var(--display);white-space:nowrap;padding:2px 10px;border:2.5px solid var(--ink);border-radius:4px}.tmr.low{background:var(--ink);color:var(--card)}
+/* 找比賽 */
+#app .cmp,#app .cmpd{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;max-width:720px;width:100%;margin:8px auto 0}
+.flt{display:flex;gap:6px;flex-wrap:wrap}.chip{border:2px solid var(--ink);border-radius:999px;padding:0 14px;min-height:44px;font:700 16px var(--display);background:var(--card);color:var(--ink)}
+.chip.on{background:var(--kaki);border-color:var(--kaki);color:#fff}
+#app .cl{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0;overflow:hidden}
+.cc{background:var(--card);border:2.5px solid var(--ink);border-radius:14px;padding:8px 12px;display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;text-decoration:none;color:var(--ink);flex:none}
+.cc .dt{border:2.5px solid var(--ink);border-radius:10px;text-align:center;line-height:1.1;background:#fff;overflow:hidden}.cc .dt small{display:block;font-size:12px;font-weight:700;background:var(--kaki);color:#fff;padding:2px 0}.cc .dt b{display:block;font:900 22px/1.3 var(--display)}
+.cc .cb{display:flex;flex-direction:column;gap:2px;min-width:0}.cc .cb>*{flex:none}.cc .t{font-size:17px;line-height:1.3}.cc .meta{font-size:14px;line-height:1.45;color:var(--soft)}.cc .mk{color:var(--kaki)}
+.bdg{display:inline-block;font-size:13px;font-weight:800;border:1.5px solid var(--ink);border-radius:6px;padding:0 5px;margin-right:6px;color:var(--ink)}.bdg.hot{background:#f2c94c}.bdg.end{background:#e6e1d6;border-style:dashed}
+.cpg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;text-align:center;font-size:15px}.cpg .btn{min-height:46px;padding:4px 14px}.cpg .btn[disabled]{opacity:.4;box-shadow:none}
+#app .src{margin:0;font-size:13px;color:var(--soft);text-align:center}.cmpe{margin:18px 4px;font-size:17px;line-height:1.6}
+.cmpd .kv{background:var(--card);border:2.5px solid var(--ink);border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:5em 1fr;gap:6px 10px;font-size:16px}
+.cmpd .kv>span{color:var(--soft)}.cmpd .kv b small{display:block;font-weight:500;font-size:14px;color:var(--soft)}
+.cgr{background:var(--card);border:2.5px solid var(--ink);border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;font-size:15px;line-height:1.5}
+.cgr .lvl{width:60px;height:60px;border-radius:50%;background:#f2c94c;border:2.5px solid var(--ink);display:grid;place-items:center;text-align:center;font:900 15px/1.15 var(--display)}
+.cgr .k{display:block;color:var(--kaki)}.cgr small{display:block;color:var(--soft);font-size:13px}
+.cmpd .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cmpd .acts .btn{flex-direction:column;gap:0;min-height:58px;padding:4px 10px;font-size:17px;line-height:1.25}
+.cmpd .acts .btn small{font-size:13px;font-weight:500}.cmpd .acts .btn.pri small{color:#fff}.cmpd .acts .dis{opacity:.45;box-shadow:none}
+@media (max-height:640px){.cmpd .kv{font-size:15px;gap:3px 10px;padding:8px 12px}.cgr{font-size:14px;padding:8px 12px}.cgr .lvl{width:50px;height:50px;font-size:13px}.cmpd .acts .btn{min-height:50px}.chip{min-height:40px}}
 /* 比賽棋鐘 */
 .cks{display:flex;flex-direction:column;gap:12px;max-width:640px;margin:10px auto 0}
 .ckm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ckm .btn{font-size:20px}.ckm .btn.on{background:var(--kaki);border-color:var(--kaki);color:#fff}
