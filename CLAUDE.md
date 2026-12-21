@@ -453,3 +453,8 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - OPP_ROLE 角色類型（fc/mc/fa/ma/fo/mo/rb）→ roleVoice() 依 VN 名稱挑台灣語音（Mac 有 美佳/Flo/Sandy/Shelley/Eddy/Reed/Rocko/Grandma/Grandpa；安卓通常一兩種，靠 ROLE_VOX 音高語速區分）。
 - SAYS 四句台詞依 OPPN 輪流；SJ 讓 CHAR_SND 每次音高 0.9～1.1 隨機。
 - 開場 splash 3 秒，T=[0,500,750,1250,1450,1900,2450]，SAY 對應每格念字；瀏覽器沒點過畫面可能擋聲音（屬正常）。
+
+## v1.50.0 AI 三項
+- AI 看盤：store.aiv；aivGame()/aivPL() 用 nnEval 算黑棋勝率＋前三推薦（boardSVG 新選項 sug，數字 1–3）；吃子棋與段位賽不顯示；引擎沒載入時 aivLoad() 載完用 GT 檢查才重畫。按鈕放在分數列（對局）與播放列（講解），不要放進下方按鈕列，否則換行棋盤變小。
+- 陪下語音：put() 後呼叫 aiTalk()；store.tk===false 關（設定選單 #tkBtn）；正在說話或必殺技時不說，兩句隔 2.5 秒。
+- 學習報告 #report：rpData() 用 POOL tag＋store.P／store.W（鍵 '題號:轉向'）＋store.log；rpAnalyze() 用 srcOfLog 重播最近三盤 13 路以下圍地棋，每手黑棋算勝率掉幅 >0.15 為大失誤，結果存 store.RPA。
