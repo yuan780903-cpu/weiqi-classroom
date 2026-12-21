@@ -320,3 +320,13 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 我的比賽：比賽日過了 60 天內、還沒記成績的，最上面一行提醒（crPend）。矮手機直向清單排緊。
 - 備份檔：bfOut 整份 SAVE.profiles 存 JSON（navigator.share 可選雲端硬碟，否則下載）；bfIn 讀回用 mergeSave 合併，不會刪這台的。注意合併後刪掉的紀錄會從備份回來。
 - 同 hash 存檔要用 crGo（hash 一樣時直接 route）。
+
+## v1.34.0 線上對弈（2026-12-21）
+- 伺服器：`tools/online-server`（Cloudflare 免費帳號 yuan780903，Worker `weiqi-room` + SQLite Durable Object `Room`），網址 `wss://weiqi-room.yuan780903.workers.dev/ws/<4位數>`。改完在該資料夾 `npx -y wrangler@4 deploy`。
+  伺服器不懂圍棋：只記座位（0 開房、1 加入，用 store.olPid 認人）、依序存事件並加 s/ts/q、轉播；hello 給整份 log 讓斷線的人重建。房間 24 小時沒動靜自動刪。err：taken（換號）/nohost/full/long。
+- 網頁：程式在 ckTick 前「線上對弈」區塊，全域 `OLN`（注意 `OL` 已被 SVG 外框常數用掉）、`#online`、`#online-join`，data-act `ol-`，棋盤點擊 VIEW==='online' → olTap。
+- 棋局 = olRebuild 從 log 依序 olApply，兩邊算法一樣；有隨機的（猜先、死子提議 estimate）由送出的一方算好放進事件（st.b、mv.dead/est）。
+- 棋鐘用伺服器時間 ts 推算（OLN.off 校時），時間到由任一邊送 to（3 秒內可重送）。數子時棋鐘停。
+- 只在 VIEW==='online' 時動 G；在別頁收到事件只存 log，回到線上頁再重建。
+- 測試兩台：同一瀏覽器要用 localhost 和 127.0.0.1 兩個網址（localStorage 分開，olPid 才不同）。
+- Claude 分享頁可能擋外部連線，連不上會提示改用網站版。

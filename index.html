@@ -1921,7 +1921,7 @@ function renderSetup(){const sel=(id,lab,list,v,dis)=>`<label for="${id}">${lab}
   `<div class="sg"><div class="sgL"><h3 class="grp">動物棋友｜入門，吃子棋和圍地棋都能下</h3><div class="pick opp" role="group" aria-label="動物棋友">${OPP.slice(0,ANIMALS).map(card).join('')}</div>
   <h3 class="grp">人物與機器人｜神經網路引擎，只下圍地棋</h3><div class="pick opp" role="group" aria-label="人物與機器人">${OPP_ORDER.slice(ANIMALS).map(k=>card(OPP[k],k)).join('')}</div></div>
   <div class="sgR"><div class="set">${sel('f-goal','玩法',nn?[[0,'圍地棋']]:[[1,'先吃 1 顆'],[3,'先吃 3 顆'],[5,'先吃 5 顆'],[0,'圍地棋']],nn?0:F.goal,nn)}${sel('f-n','棋盤',[9,13,19].map(v=>[v,v+' 路']),F.n)}${sel('f-hc','讓子',[[1,'自動'+(c&&(nn||!F.goal)?`（目前 ${(store.hc||{})[hcKey()]||0} 子）`:'')],[0,'不讓子']],F.hcAuto?1:0,!c||(!nn&&!!F.goal))}<button type="button" class="btn${F.teach?' on':''}" data-act="teach" aria-pressed="${F.teach}">教學${F.teach?'：開':'：關'}</button></div>
-  <div class="go"><button type="button" class="btn two${F.opp<0?' on':''}" data-act="opp" data-k="-1" aria-pressed="${F.opp<0}">兩人對下</button><button type="button" class="btn pri" data-act="start">開始對戰</button></div>
+  <div class="go"><button type="button" class="btn two${F.opp<0?' on':''}" data-act="opp" data-k="-1" aria-pressed="${F.opp<0}">兩人對下</button><button type="button" class="btn pri" data-act="start">開始對戰</button><a class="btn olgo" href="#online">線上下棋</a></div>
   <p class="score">${c?'':'<span>兩人對下</span>'}<span>${nn||!F.goal?'圍地棋':`先吃到 ${F.goal} 顆的人贏`}</span><span>${F.n} 路</span>${LOADMSG?`<span>${esc(LOADMSG)}</span>`:''}</p>`+
   (c?charCard(F.opp):sayBox('cat','兩個人輪流點棋盤，黑棋先下。'))+'</div></div>'}
 function nnLoad(){if(!NN.loading)NN.loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='kata.js';s.onload=()=>nnInit(window.KATA).then(res,rej);s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)}).catch(e=>{NN.loading=null;throw e});return NN.loading}
@@ -2498,6 +2498,150 @@ function crAct(a,b){const f=CRF;
     if(id[0]==='m')store.MR=(store.MR||[]).filter(m=>'m'+m.t!==id);else store.CR=crList().filter(x=>x.id!==id);save();location.hash='#cmprec'}}
 // 我的比賽：比賽日過了 60 天內、還沒記成績的
 function crPend(){const t=today(),lim=today(60);return cmpMine().filter(c=>(c.d2||c.d1)<t&&(c.d2||c.d1)>=lim&&!crList().some(r=>r.cid===c.id)).sort((a,b)=>b.d1.localeCompare(a.d1))}
+// ───────── 線上對弈 #online（v1.34）─────────
+// 只跟朋友：開房間拿 4 位數房號，朋友輸入房號加入。沒有陌生人配對、沒有打字聊天（只有三句固定的話）。
+// 伺服器：tools/online-server（Cloudflare Worker + Durable Object，weiqi-room.yuan780903.workers.dev），只記座位和事件。
+// 棋盤 = 從事件依序重建（olRebuild），兩邊算法一樣；會用到隨機的（猜先、死子提議）由送出的那一方算好放進事件裡。
+// 事件 k：st 開始{n,b:拿黑的座位,m:分}、mv 下子/虛手{c,i(-1=虛手),dead?,est?}、res 認輸{c}、to 超時{c}、ur 請求悔棋{c}、ua 回覆{ok}、
+//        say 三句話{k}、dt 點死子{i}、ok 同意輸贏、nb 還沒下完、ag 再下一盤。伺服器加 s（座位）、ts（伺服器時間）、q（序號）。
+const OLU='wss://weiqi-room.yuan780903.workers.dev/ws/',OL_SAY=['請多指教','好棋！','謝謝指教'],OL_KEY='weiqi-ol';
+let OLN=null,OLS={n:9,col:'g',m:10},OLJ='',OL_IV=0,OL_ERR='';
+const olPid=()=>{if(!store.olPid){store.olPid=Math.random().toString(36).slice(2,12);save()}return store.olPid};
+const olNow=()=>Date.now()+(OLN&&OLN.off||0);
+const olOppName=()=>OLN&&OLN.seats&&OLN.seats[1-OLN.seat]?OLN.seats[1-OLN.seat].name:'朋友';
+function olOpen(role,code,cfg0){if(OLN){OLN.quit=1;try{OLN.ws&&OLN.ws.close()}catch(e){}}clearTimeout(OLN&&OLN.rt);
+  OLN={role,code,cfg0,seat:-1,cfg:null,log:[],seats:[null,null],on:[false,false],off:0,conn:0,tries:0,opened:0,live:false,taken:0};OL_ERR='';olConnect()}
+function olConnect(){const o=OLN;if(!o||o.quit)return;try{o.ws&&o.ws.close()}catch(e){}
+  const q=new URLSearchParams({role:o.role,pid:olPid(),name:(SAVE.cur||'朋友').slice(0,12)});if(o.role==='host')q.set('cfg',JSON.stringify(o.cfg0));
+  let ws;try{ws=new WebSocket(OLU+o.code+'?'+q)}catch(e){return olFail('這個頁面連不上線上房間。請用網站版：yuan780903-cpu.github.io/weiqi-classroom')}
+  o.ws=ws;o.conn=0;
+  ws.onopen=()=>{if(o.ws!==ws)return;o.conn=1;o.opened=1;o.tries=0;olRender()};
+  ws.onmessage=ev=>{if(o.ws!==ws||OLN!==o)return;let m;try{m=JSON.parse(ev.data)}catch(e){return}olMsg(m)};
+  ws.onclose=ev=>{if(o.ws!==ws)return;o.ws=null;o.conn=0;if(OLN!==o||o.quit||ev.code===4000)return;if(ev.code===4001)return olFail('這個房間在另一個畫面打開了，這裡先離開。');
+    o.tries++;if(!o.opened&&o.tries>=3)return olFail('連不上線上房間。請確認有網路，再試一次。');
+    clearTimeout(o.rt);o.rt=setTimeout(()=>{if(OLN===o&&!o.quit)olConnect()},Math.min(8000,700*o.tries));if(VIEW==='online')olRender()}}
+function olFail(t){if(OLN){OLN.quit=1;try{OLN.ws&&OLN.ws.close()}catch(e){}}const join=OLN&&OLN.role==='join';OLN=null;OL_ERR=t;try{localStorage.removeItem(OL_KEY)}catch(e){}
+  if(VIEW==='online'||VIEW==='onlinej'){if(join)renderOLJoin();else renderOL()}}
+function olSend(e){const o=OLN;if(!o||!o.ws||o.ws.readyState!==1){if(o&&VIEW==='online'){G&&(G.msg='還沒連上，等一下再按。');olRender()}return false}o.ws.send(JSON.stringify({t:'ev',e}));return true}
+function olMsg(m){const o=OLN;
+  if(m.t==='err'){if(m.e==='taken'&&o.role==='host'&&o.taken<6){o.taken++;o.code=String(1000+Math.floor(Math.random()*9000));o.tries=0;o.opened=0;return olConnect()}
+    return olFail(m.e==='nohost'?`找不到房號 ${o.code}。請再問一次朋友房號。`:m.e==='full'?`房號 ${o.code} 已經有兩個人在下了。`:m.e==='long'?'這個房間的棋下太久了，請開新房間。':'連線出了問題，請再試一次。')}
+  if(m.now)o.off=m.now-Date.now();
+  if(m.t==='hello'){o.seat=m.seat;o.cfg=m.cfg;o.seats=m.seats;o.log=m.log||[];try{localStorage.setItem(OL_KEY,JSON.stringify({code:o.code,role:o.role,t:Date.now()}))}catch(e){}
+    if(VIEW==='online')olRebuild();olHostCheck();return olRender()}
+  if(m.t==='pres'){o.on=m.on;o.seats=m.seats||o.seats;olHostCheck();return olRender()}
+  if(m.t==='ev'){const e=m.e;if(e.q<o.log.length)return;if(e.q>o.log.length)return olConnect();o.log.push(e);if(VIEW!=='online')return olHostCheck();
+    if(!G||!G.ol||G.olc!==o.code)olRebuild();else{o.live=true;olApply(e);o.live=false}olHostCheck();olRender()}}
+// 開房的人負責送「開始」：兩個人都在線上、還沒開始；或兩邊都按了再下一盤
+function olHostCheck(){const o=OLN;if(!o||o.quit||o.seat!==0||!o.on[0]||!o.on[1]||!o.cfg)return;const sts=o.log.filter(e=>e.k==='st'),last=sts[sts.length-1];
+  let need=!last,b=o.cfg.col==='b'?0:o.cfg.col==='w'?1:(Math.random()<.5?0:1);
+  if(last&&G&&G.ol&&G.over&&G.ag&&G.ag.size===2){need=true;b=1-last.b}
+  if(need&&o.sentQ!==o.log.length){o.sentQ=o.log.length;olSend({k:'st',n:o.cfg.n,b,m:o.cfg.m})}}
+function olRebuild(){const o=OLN;G=null;o.live=false;for(const e of o.log)olApply(e)}
+function olNewGame(e){const o=OLN,n=e.n,s=initBoard(n,0),ms=e.m*6e4;
+  G={ol:1,olc:o.code,olq:e.q,n,s,init:s,turn:B,recs:[],passes:0,over:'',win:0,msg:'',ghosts:[],own:null,form:null,cnt:null,busy:false,
+    me:e.b===o.seat?B:W,bSeat:e.b,m:e.m,tl:{1:ms,2:ms},lastTs:e.ts,ur:0,ag:new Set(),agree:new Set(),say:null,toSent:0,free:false,ai:null,level:0,goal:0}}
+const olColOf=seat=>G?(seat===G.bSeat?B:W):0;
+function olApply(e){const o=OLN;if(e.k==='st')return olNewGame(e);if(!G||!G.ol)return;const live=o.live;
+  if(e.k==='say'){G.say={c:olColOf(e.s),k:e.k2|0,ts:e.ts};return}
+  if(e.k==='ag'){if(G.over)G.ag.add(e.s);return}
+  if(G.over)return;
+  if(e.k==='mv'){const c=e.c;if(G.cnt||c!==G.turn||olColOf(e.s)!==c)return;if(G.m)G.tl[c]-=Math.max(0,e.ts-G.lastTs);G.lastTs=e.ts;G.ur=0;
+    if(e.i>=0){const t=move(G.s,e.i,c);if(typeof t==='string')return;const before=G.s;put(c,e.i,t);G.ghosts=t.captured.slice();if(live)sfx(t.captured.length?'cap':c===B?'put':'put2')}
+    else{put(c,-1);G.ghosts=[];if(live)sfx('tap')}
+    G.turn=3-c;G.own=null;G.msg='';
+    if(G.passes>=2){const est=new Array(G.n*G.n).fill(0);String(e.est||'').split('').forEach((ch,i)=>{if(i<est.length)est[i]=+ch||0});G.cnt={dead:new Set((e.dead||[]).filter(i=>G.s.g[i])),est};G.agree=new Set();cntPreview()}return}
+  if(e.k==='res')return olOver(3-olColOf(e.s),olColOf(e.s)===G.me?'你認輸了。':`${olOppName()}認輸了，你贏了！`);
+  if(e.k==='to'){const c=e.c;if(c!==G.turn||G.cnt||!G.m)return;return olOver(3-c,c===G.me?'你的時間用完了。':`${olOppName()}的時間用完了，你贏了！`)}
+  if(e.k==='ur'){if(G.cnt||!G.recs.some(r=>r.c===olColOf(e.s)))return;G.ur=olColOf(e.s);if(live&&G.ur!==G.me)sfx('tap');return}
+  if(e.k==='ua'){if(!G.ur||olColOf(e.s)===G.ur)return;const c=G.ur;G.ur=0;
+    if(!e.ok){G.msg=c===G.me?`${olOppName()}說這次不行，繼續下。`:'';return}
+    while(G.recs.length){const r=G.recs.pop();G.s=r.before;if(r.c===c)break}G.turn=c;G.passes=0;G.ghosts=[];G.own=null;G.lastTs=e.ts;G.msg=c===G.me?'對方同意了，你可以重下這一步。':`讓${olOppName()}重下一步。`;return}
+  if(e.k==='dt'){if(!G.cnt||!G.s.g[e.i])return;const gr=group(G.s,e.i),on=!G.cnt.dead.has(e.i);gr.stones.forEach(p=>on?G.cnt.dead.add(p):G.cnt.dead.delete(p));G.agree=new Set();cntPreview();if(live)sfx('tap');return}
+  if(e.k==='ok'){if(!G.cnt)return;G.agree.add(e.s);if(G.agree.size<2)return;const r=cntScore(),win=r.b>r.w?B:r.w>r.b?W:0;G.cnt=null;G.own=r.own;G.form=r;
+    return olOver(win,`黑棋 ${r.b} 點、白棋 ${r.w} 點。`+(win===G.me?'你贏了！':win?`${olOppName()}贏了這一盤。`:'平手！'))}
+  if(e.k==='nb'){if(!G.cnt)return;G.cnt=null;G.own=null;G.form=null;G.passes=0;G.turn=G.recs.length?3-G.recs[G.recs.length-1].c:B;G.lastTs=e.ts;G.msg='繼續下。兩邊都虛手，就會再數一次。';return}}
+function olOver(win,text){G.over=text;G.win=win;G.ur=0;if(OLN.live)setTimeout(()=>sfx(win===G.me?'win':win?'lose':'win'),300);
+  const key=OLN.code+':'+G.olq+':'+(OLN.log[0]&&OLN.log[0].ts),D=store.olDone||(store.olDone=[]);if(!D.includes(key)){D.push(key);while(D.length>30)D.shift();
+    const L=store.log||(store.log=[]);L.push({t:Date.now(),lv:0,o:-1,n:G.n,g:0,w:win,r:`線上和${olOppName()}下（你拿${G.me===B?'黑':'白'}）：`+text,hc:0,m:movesStr(G.recs,G.n),ol:1});while(L.length>100)L.shift();save()}}
+function olLeft(c){if(!G||!G.m||G.over||G.cnt)return 0;return G.tl[c]-(c===G.turn?Math.max(0,olNow()-G.lastTs):0)}
+function olTick(){if(VIEW!=='online'||!OLN||!G||!G.ol){clearInterval(OL_IV);OL_IV=0;return}
+  for(const c of [B,W]){const el=document.getElementById(c===B?'olB':'olW');if(el)el.textContent=G.over||G.cnt?'—':G.m?mtFmt(olLeft(c)):'不限'}
+  if(G.m&&!G.over&&!G.cnt&&olLeft(G.turn)<=0&&Date.now()-(G.toSent||0)>3000&&OLN.ws&&OLN.ws.readyState===1){G.toSent=Date.now();olSend({k:'to',c:G.turn})}
+  if(G.say&&olNow()-G.say.ts>5000){G.say=null;olRender()}}
+function olTap(i){if(!G||!G.ol||i<0)return;
+  if(G.cnt&&!G.over){if(G.s.g[i])olSend({k:'dt',i});return}
+  if(G.over||G.turn!==G.me||G.ur)return;const t=move(G.s,i,G.me);if(typeof t==='string'){G.msg=WHY[t];sfx('no');return olRender()}
+  if(olSend({k:'mv',c:G.me,i}))G.msg=''}
+function olPass(){if(!G||G.over||G.cnt||G.turn!==G.me||G.ur)return;const e={k:'mv',c:G.me,i:-1};
+  if(G.passes>=1){const es=estimate(Object.assign({},G.s,{ko:-1}),3-G.me,G.n>13?80:160),dead=[],seen=new Set();
+    for(let i=0;i<G.s.g.length;i++){const c=G.s.g[i];if(!c||seen.has(i))continue;const gr=group(G.s,i);gr.stones.forEach(p=>seen.add(p));if(gr.stones.filter(p=>es.own[p]===3-c).length*2>gr.stones.length)dead.push(...gr.stones)}
+    e.dead=dead;e.est=Array.from(es.own,v=>v|0).join('')}
+  olSend(e)}
+function olRender(){if(VIEW==='onlinej')return renderOLJoin();if(VIEW==='online')renderOL()}
+function renderOL(){VIEW='online';const o=OLN;
+  if(!o){const seg=(k,list)=>`<div class="seg" role="group">${list.map(([v,l])=>`<button class="btn${OLS[k]===v?' on':''}" aria-pressed="${OLS[k]===v}" data-act="ol-set" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+    $('app').innerHTML=bar('對戰','和朋友線上下棋','','<a href="#play">← 對戰</a>')+`<section class="mk ols">
+    <div class="mkopt"><span class="k">棋盤</span>${seg('n',[[9,'9 路'],[13,'13 路'],[19,'19 路']])}</div>
+    <div class="mkopt"><span class="k">誰拿黑</span>${seg('col',[['g','猜先'],['b','我黑'],['w','我白']])}</div>
+    <div class="mkopt"><span class="k">每人時間</span>${seg('m',[[0,'不限'],[10,'10 分'],[20,'20 分']])}</div>
+    ${OL_ERR?`<div class="fb" role="alert"><span class="m">！</span><span>${esc(OL_ERR)}</span></div>`:''}
+    <div class="mkbox"><span class="k">怎麼下</span><p class="mktip">按「開房間」會拿到 4 位數房號，念給朋友聽。朋友打開圍棋小教室 → 對戰 → 線上下棋 → 我有房號，輸入就連上。</p><p class="mkno">只能和知道房號的朋友下，不能打字聊天。房間 24 小時沒人用會自動清掉。</p></div>
+    <div class="mksp"></div>
+    <div class="mkbt"><button class="btn pri" data-act="ol-host">開房間</button><a class="btn" href="#online-join">我有房號，去加入</a></div></section>`;return}
+  if(o.seat>=0&&o.log.length&&(!G||!G.ol||G.olc!==o.code))olRebuild();
+  if(!G||!G.ol){const st=o.conn?(o.seat<0?'連線中…':'等朋友加入…'):'連線中…';
+    $('app').innerHTML=bar('和朋友線上下棋',o.role==='host'?'房間開好了':'加入房間','','<button data-act="ol-leave">← 離開</button>')+`<section class="mk ols">
+    <div class="mkbox olw"><span class="k">${o.role==='host'?'房號（念給朋友聽）':'房號'}</span><div class="olcode" aria-label="房號 ${o.code.split('').join(' ')}">${o.code.split('').map(d=>`<b>${d}</b>`).join('')}</div>
+    <p class="olbig" role="status">${o.on[0]&&o.on[1]?'朋友來了，準備開始…':st}</p>${o.cfg?`<p class="mkno">${o.cfg.n} 路・${o.cfg.col==='g'?'猜先':o.cfg.col==='b'?'開房的人拿黑':'開房的人拿白'}・${o.cfg.m?`每人 ${o.cfg.m} 分`:'時間不限'}</p>`:''}</div>
+    ${o.role==='host'?'<p class="mktip">朋友打開圍棋小教室 → 對戰 → 線上下棋 → 我有房號 → 輸入上面 4 個數字。</p>':''}<div class="mksp"></div>
+    <div class="mkbt"><button class="btn" data-act="ol-leave">取消，離開房間</button></div></section>`;return}
+  renderOLGame()}
+function renderOLGame(){const o=OLN,C=G.cnt&&!G.over,opp=olOppName(),me=G.me,oc=3-me,run=!G.over&&!C?G.turn:0,oppOn=o.on[1-o.seat];
+  const head=bar(`房號 ${o.code}・${G.n} 路${G.m?`・每人 ${G.m} 分`:''}`,`你 vs ${esc(opp)}`,o.conn?'':'<span class="olnet">連線中…</span>',G.over?'<button data-act="ol-leave">← 離開</button>':'<button data-act="ol-resign">認輸</button>');
+  const sayB=c=>G.say&&G.say.c===c?`<em class="olsay">${esc(OL_SAY[G.say.k]||'')}</em>`:'';
+  const ck=(c,nm,av)=>`<span class="mtc${run===c?' run':''}">${av}<span class="nm" aria-label="${esc(nm)}拿${c===B?'黑棋':'白棋'}">${run===c?'▶ ':''}<i class="olst ${c===B?'b':'w'}" aria-hidden="true"></i>${esc(nm)}${sayB(c)}</span><b id="${c===B?'olB':'olW'}">${G.over||G.cnt?'—':G.m?mtFmt(olLeft(c)):'不限'}</b></span>`;
+  let fb;
+  if(C){const meOk=G.agree.has(o.seat),opOk=G.agree.has(1-o.seat);fb=`<div class="fb" role="status"><span class="m">✕</span><span>兩個人都虛手了。點死掉的子打 ✕，兩邊都按同意才算數。${opOk?`${esc(opp)}已經同意了。`:meOk?`等${esc(opp)}同意…`:''}</span></div>`}
+  else if(G.over)fb=`<div class="fb ok" role="status"><span class="m">○</span><span>${esc(G.over)}</span></div>`;
+  else if(G.ur&&G.ur!==me)fb=`<div class="fb" role="alert"><span class="m">？</span><span>${esc(opp)}想悔一步，可以嗎？</span></div>`;
+  else if(G.ur)fb=`<div class="fb" role="status"><span class="m">…</span><span>等${esc(opp)}同意悔棋…</span></div>`;
+  else if(!oppOn)fb=`<div class="fb" role="status"><span class="m">…</span><span>${esc(opp)}斷線了，等他回來…${G.m?'（時間照走）':''}</span></div>`;
+  else if(G.msg)fb=`<div class="fb" role="status"><span class="m">！</span><span>${esc(G.msg)}</span></div>`;
+  else fb=`<div class="fb${G.turn===me?'':' empty'}" role="status">${G.turn===me?'<span class="m">▶</span><span>輪到你下。</span>':`等${esc(opp)}下…`}</div>`;
+  let ctl;
+  if(C){const meOk=G.agree.has(o.seat);ctl=`<div class="l"><button class="btn pri" data-act="ol-ok"${meOk?' disabled':''}>${meOk?'已同意，等對方':'同意，算輸贏'}</button><button class="btn" data-act="ol-nb">還沒下完</button></div>`}
+  else if(G.over){const meAg=G.ag.has(o.seat),opAg=G.ag.has(1-o.seat);ctl=`<div class="l"><button class="btn pri" data-act="ol-ag"${meAg?' disabled':''}>${meAg?`等${esc(opp)}按再下一盤`:opAg?`${esc(opp)}想再下，再下一盤`:'再下一盤（換顏色）'}</button><button class="btn" data-act="ol-leave">離開房間</button></div>`}
+  else if(G.ur&&G.ur!==me)ctl=`<div class="l"><button class="btn pri" data-act="ol-ua" data-k="1">好，讓他悔</button><button class="btn" data-act="ol-ua" data-k="0">不要</button></div>`;
+  else{const can=!G.ur&&G.recs.some(r=>r.c===me);ctl=`<div class="l"><button class="btn" data-act="ol-pass"${G.turn!==me||G.ur?' disabled':''}>虛手</button><button class="btn" data-act="ol-ur"${can?'':' disabled'}>請對方讓我悔一步</button></div>`}
+  const says=C?'':`<div class="l olsays">${OL_SAY.map((t,k)=>`<button class="btn" data-act="ol-say" data-k="${k}">${t}</button>`).join('')}</div>`;
+  $('app').innerHTML=head+`<p class="score mtk">${ck(oc,opp,`<span class="mkme olav">${esc(opp.slice(0,1))}</span>`)}${ck(me,'你','<span class="mkme">你</span>')}</p>
+  <div class="bw">${boardSVG(G.s,{...markOpt(G.recs,G.s),last:true,ghosts:G.ghosts,own:G.own,dead:C?[...G.cnt.dead]:[]})}</div>${fb}${G.over&&G.own&&G.form?formHTML(G.form,opp):''}
+  <div class="ctl">${ctl}${says}</div>`;
+  if(!OL_IV)OL_IV=setInterval(olTick,250)}
+function renderOLJoin(){VIEW='onlinej';const d=OLJ.padEnd(4,' ').split('');
+  $('app').innerHTML=bar('和朋友線上下棋','輸入房號','','<a href="#online">← 取消</a>')+`<section class="mk olj">
+  <div class="olcode in" aria-label="已輸入 ${OLJ.length} 個數字">${d.map(x=>`<b class="${x===' '?'e':''}">${x===' '?'':x}</b>`).join('')}</div>
+  <p class="olbig" role="status">${OL_ERR?esc(OL_ERR):OLJ.length<4?`再按 ${4-OLJ.length} 個數字`:'按「加入」'}</p>
+  <div class="olpad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button class="btn" data-act="ol-d" data-k="${k}">${k}</button>`).join('')}<button class="btn sm" data-act="ol-d" data-k="c">清除</button><button class="btn" data-act="ol-d" data-k="0">0</button><button class="btn sm" data-act="ol-d" data-k="b">← 退</button></div>
+  <div class="mksp"></div><button class="btn pri mkgo" data-act="ol-join"${OLJ.length<4?' disabled':''}>加入</button></section>`}
+function olAct(a,b){const o=OLN;
+  if(a==='ol-set'){const k=b.dataset.k,v=b.dataset.v;OLS[k]=k==='col'?v:+v;OL_ERR='';return renderOL()}
+  if(a==='ol-host'){OL_ERR='';olOpen('host',String(1000+Math.floor(Math.random()*9000)),{...OLS});return renderOL()}
+  if(a==='ol-d'){const k=b.dataset.k;OL_ERR='';if(k==='c')OLJ='';else if(k==='b')OLJ=OLJ.slice(0,-1);else if(OLJ.length<4)OLJ+=k;return renderOLJoin()}
+  if(a==='ol-join'){if(OLJ.length<4)return;OL_ERR='';olOpen('join',OLJ);location.hash='#online';return}
+  if(a==='ol-leave'){if(G&&G.ol&&!G.over&&!confirm('離開房間？這盤還沒下完。'))return;olQuit();return renderOL()}
+  if(!o||!G||!G.ol)return;
+  if(a==='ol-resign'){if(!G.over&&confirm('確定要認輸嗎？'))olSend({k:'res'});return}
+  if(a==='ol-pass')return olPass();
+  if(a==='ol-ur'){if(!G.ur)olSend({k:'ur'});return}
+  if(a==='ol-ua')return olSend({k:'ua',ok:b.dataset.k==='1'});
+  if(a==='ol-ok')return olSend({k:'ok'});
+  if(a==='ol-nb')return olSend({k:'nb'});
+  if(a==='ol-ag')return olSend({k:'ag'});
+  if(a==='ol-say'){const now=Date.now();if(o.sayAt&&now-o.sayAt<2500)return;o.sayAt=now;return olSend({k:'say',k2:+b.dataset.k})}}
+function olQuit(){if(OLN){OLN.quit=1;clearTimeout(OLN.rt);try{OLN.ws&&OLN.ws.close(1000)}catch(e){}}OLN=null;if(G&&G.ol)G=null;try{localStorage.removeItem(OL_KEY)}catch(e){}}
+function olResume(){if(OLN)return;let r=null;try{r=JSON.parse(localStorage.getItem(OL_KEY)||'null')}catch(e){}if(r&&r.code&&Date.now()-r.t<24*3600e3)olOpen(r.role,r.code,null)}
 function ckTick(){if(!CK||!CK.run)return;const now=performance.now(),dt=now-CK.last,c=CK.c,who=CK.turn,S=CK.s[who];CK.last=now;
   if(!S.byo){S.t-=dt;if(S.t<=0){if(c.k==='byo'&&c.p>0){S.byo=true;S.pt=c.b*1000+S.t;S.t=0;CK.said=-1;ckSay('讀秒開始');ckBeep(true)}else return ckOver(who)}}
   else{S.pt-=dt;if(S.pt<=0){S.p--;if(S.p<=0)return ckOver(who);S.pt+=c.b*1000;CK.said=-1;ckSay(S.p===1?'最後一次讀秒':`還有 ${S.p} 次`);ckBeep(true)}}
@@ -2747,7 +2891,7 @@ function route(){stopPL();stopTimed();if(location.hash!=='#clock')ckPause();PL=n
   else if(h==='skill'){show();SKV=null;renderSkill();tab='home'}
   else if(h==='theme'){show();renderTheme();tab='home'}
   else if(h==='handout'||h==='handout-wrong'){show();if(h==='handout-wrong')HO.src='wrong';if(HO.src==='wrong'&&!Object.keys(store.W||{}).length)HO.src='all';HO.pages=null;renderHandout();tab='home'}
-  else if(h==='play'){show();renderSetup()}
+  else if(h==='play'){show();renderSetup()}else if(h==='online'){show();olResume();renderOL();tab='play'}else if(h==='online-join'){show();OLJ='';renderOLJoin();tab='play'}
   else if(h==='install'){show();renderInstall();tab='home'}
   else if(h==='count'){show();renderCount();tab='play'}
   else{if(!['lessons','videos','levels'].includes(h))tab='home';app.hidden=true;home.hidden=false;
@@ -2756,7 +2900,7 @@ function route(){stopPL();stopTimed();if(location.hash!=='#clock')ckPause();PL=n
   document.querySelector('.page').scrollTop=0}
 let VIEW='';
 $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);const svg=ev.target.closest('svg.board');
-  if(svg){if(VIEW==='pl'&&PL&&PL.tr)return tapTry(tapIndex(svg,ev));if(VIEW==='count')return tapCount(tapIndex(svg,ev));if(VIEW!=='game'&&VIEW!=='deck')return;const i=tapIndex(svg,ev);return VIEW==='game'?tapGame(i):tapDeck(i)}
+  if(svg){if(VIEW==='pl'&&PL&&PL.tr)return tapTry(tapIndex(svg,ev));if(VIEW==='count')return tapCount(tapIndex(svg,ev));if(VIEW==='online')return olTap(tapIndex(svg,ev));if(VIEW!=='game'&&VIEW!=='deck')return;const i=tapIndex(svg,ev);return VIEW==='game'?tapGame(i):tapDeck(i)}
   const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;if(a!=='pick')sfx('tap');
   if(a==='xp'){store.xp=!xpOn();save();if(!store.xp)cur.rf=-1;renderDeck()}else if(a==='rd'){store.rd=!store.rd;save();if(store.rd&&cur.msg)speakTxt(cur.msg);else try{speechSynthesis.cancel()}catch(e){}renderDeck()}else if(a==='pick')pickDeck(+b.dataset.k);else if(a==='hint')hintDeck();else if(a==='redo')loadStep();else if(a==='next')nextDeck();
   else if(a==='goto'){deck.si=+b.dataset.k;loadStep()}
@@ -2794,6 +2938,7 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
   else if(a.startsWith('mc-'))mcAct(a,b);
   else if(a.startsWith('mk-'))mkAct(a,b);
   else if(a.startsWith('cr-'))crAct(a,b);
+  else if(a.startsWith('ol-'))olAct(a,b);
   else if(a.startsWith('ck-'))ckAct(a,b);
   else if(a==='tm-go'){if(location.hash!=='#timed')history.replaceState(null,'','#timed');openTimed(+b.dataset.s)}
   else if(a==='tm-menu'){stopTimed();renderTimed()}
@@ -2831,7 +2976,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.33.0',APP_DATE='2026-12-21';
+const APP_VER='1.34.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3112,7 +3257,7 @@ body{background:var(--bg)}
 /* 矮的手機直向（LINE／Safari 內建瀏覽器扣掉網址列、工具列約 375×560～740）：底部選單壓扁，沒有棋盤的頁面整頁等比例縮小，一頁放得下 */
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
   .tabs a{min-height:44px;font-size:15px}.tabs button{min-height:32px;font-size:14px}
-  #v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr)){zoom:.9}}
+  #v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj)){zoom:.9}}
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
   #app:has(>.bw)>.bar{padding-bottom:4px;margin-bottom:4px;min-height:0}#app:has(>.bw)>.bar button{min-height:40px;font-size:15px;padding:2px 10px}
   #app:has(>.bw)>.bar h2{font-size:19px}#app:has(>.bw)>.bar .k{font-size:12px}#app:has(>.bw)>.bar .pg{font-size:20px}
@@ -3122,9 +3267,9 @@ body{background:var(--bg)}
   #app[data-view=count]>.say{grid-template-columns:1fr!important}#app[data-view=count]>.phs{line-height:1.25;font-size:14px}#app[data-view=count]>.phs b{font-size:16px!important}#app[data-view=count]>.phs select{min-height:32px}#app[data-view=count]>.phmo .btn{min-height:40px}
   #app:has(>.bw)>.ctl{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}#app:has(>.bw)>.ctl>.l{display:contents}
   #app:has(>.bw)>.ctl .btn{flex:1 1 44px;min-width:0;min-height:42px;padding:2px 3px;font-size:14px;white-space:nowrap}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:720px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr)){zoom:.84}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:660px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr)){zoom:.8}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr)){zoom:.72}#app[data-view=count]>.say{display:none}#app[data-view=count]>.phs p{margin:0}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:720px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj)){zoom:.84}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:660px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj)){zoom:.8}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj)){zoom:.72}#app[data-view=count]>.say{display:none}#app[data-view=count]>.phs p{margin:0}}
 /* 首頁按鈕多了練習本：矮的橫向螢幕把按鈕排緊一點 */
 @media (min-aspect-ratio:5/4) and (max-height:900px){#v-home .cta{gap:6px}#v-home .cta .btn{min-height:42px;padding:4px 10px;font-size:16px}}
 /* 練習本 */
@@ -3308,6 +3453,23 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
   .myc.haspd .mch .meta:last-child{display:none}#app .myc.haspd{gap:4px}.myc.haspd .crpd{padding:3px 6px 3px 10px}.myc.haspd .crpd .btn{min-height:44px}.myc.haspd .mch .cd b{font-size:28px}.myc.haspd .mch{padding:3px 12px}.myc.haspd .mcl li{padding:1px 8px}.myc.haspd .mcl{gap:3px}}
 .myc.haspd .mch{padding:6px 12px}.myc.haspd .mcl .tx small{display:none}.myc.haspd .mcl li{padding:4px 8px}
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){.cr{gap:6px;margin-top:6px}.crc{padding:5px 8px}.crk{width:46px;height:46px;font-size:14px}.crf .fm{gap:5px 8px}.cr textarea.in{min-height:46px}}
+/* 線上對弈 */
+.olw{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.olcode{display:flex;gap:10px;justify-content:center}.olcode b{width:62px;height:76px;border:3px solid var(--ink);border-radius:10px;display:grid;place-items:center;font:900 44px var(--display);background:var(--card);color:var(--ink)}
+.olcode.in b.e{border-style:dashed;border-color:var(--soft)}
+.olbig{font:900 19px var(--display);text-align:center;margin:0}
+.olpad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:420px;width:100%;margin:0 auto}.olpad .btn{min-height:52px;font:900 24px var(--display)}.olpad .btn.sm{font-size:16px}
+.olj .mkgo{max-width:420px;width:100%;margin:0 auto}
+.olsays{gap:5px}.olsays .btn{flex:1;min-height:44px;font-size:14px;border-style:dashed;padding:2px 4px}
+.olsay{font-style:normal;margin-left:6px;border:2px solid var(--ink);border-radius:10px;padding:0 6px;font-size:13px;background:#fff;color:var(--ink)}
+.olnet{font-size:14px;font-weight:800;border:1.5px dashed var(--ink);border-radius:4px;padding:2px 6px}
+.olav{background:var(--ink)}
+.olst{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid var(--ink);margin-right:4px;vertical-align:-1px}.olst.b{background:var(--ink)}.olst.w{background:#fff}
+@media (max-width:600px){.mtk:has(.olst) .mkme{display:none}.mtk:has(.olst) .mtc{padding:2px 6px}}
+#app:has(>.bw)>.ctl>.l.olsays{display:flex;flex:1 1 100%;gap:4px}
+.go:has(.olgo){grid-template-columns:auto 1fr auto}.go .olgo{display:grid;place-items:center;text-align:center;line-height:1.15;padding:2px 10px}
+@media (max-width:420px){.go:has(.olgo){gap:6px}.go:has(.olgo) .btn{font-size:17px;padding:2px 8px}.go:has(.olgo) .btn.pri{font-size:20px}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:700px){.olcode b{width:54px;height:64px;font-size:38px}.olpad .btn{min-height:46px}}
 </style>
 
 </body>
