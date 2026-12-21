@@ -312,3 +312,11 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 配對：勝場排序後回溯找不重複的配對，你一定執黑。排名：勝場→對手分（對手勝場加總）。
 - 對局：`launch(cfg)` 的 cfg 帶 `mt:{ms,r,R}`，畫在 #mock 頁（不換網址）；`startGame` 有 mt 就 `mtInit`；`renderGame` 有 G.mt 就改用 `renderMatch`（沒有悔棋、形勢、教學、提示）；`gOver` 開頭呼叫 `mkResult`；計時 250ms 一次，數子確認時停錶，時間到 GT++ 中止電腦再判輸。
 - 獎狀列印：複製 #mkcert 到 #prt（class mkprt），print 樣式在最後。
+
+## v1.33.0 比賽紀錄（2026-12-21）
+- `#cmprec` 列表／`#cmprec-new`（手動記一場）／`#cmprec-new-<我的比賽id>`（帶入比賽）／`#cmprec-<id>` 詳細（正式 r…、模擬 m+時間）。
+- 資料：正式 `store.CR=[{id,cid,name,d,place,grp,w,l,rk(1優勝/2/3/…/0參賽),mood,note,prep,t}]`；模擬沿用 `store.MR`（mkResult 另存每輪 rr）。程式在 ckTick 前的 cr* 區塊，data-act 前綴 `cr-`。
+- 列表分頁靠實測：CRN={k:尺寸+筆數,n:每頁}，逐張試排；進頁面後再量一次（字型載入）。
+- 我的比賽：比賽日過了 60 天內、還沒記成績的，最上面一行提醒（crPend）。矮手機直向清單排緊。
+- 備份檔：bfOut 整份 SAVE.profiles 存 JSON（navigator.share 可選雲端硬碟，否則下載）；bfIn 讀回用 mergeSave 合併，不會刪這台的。注意合併後刪掉的紀錄會從備份回來。
+- 同 hash 存檔要用 crGo（hash 一樣時直接 route）。

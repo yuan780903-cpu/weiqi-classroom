@@ -2183,7 +2183,7 @@ function phDraw(){const c=$('phc');if(!c||!PH.cv)return;const box=c.parentElemen
         if(PH.dead.has(i)){x.beginPath();x.moveTo(q0-rr,q1-rr);x.lineTo(q0+rr,q1+rr);x.moveTo(q0+rr,q1-rr);x.lineTo(q0-rr,q1+rr);x.lineWidth=3*u;x.strokeStyle='#e4572e';x.stroke()}})}}}
   P.forEach(([px,py],i)=>{x.lineWidth=3*u;x.strokeStyle='#fff';x.beginPath();x.arc(px,py,14*u,0,7);x.stroke();x.strokeStyle='#e4572e';x.lineWidth=2*u;x.beginPath();x.arc(px,py,14*u,0,7);x.moveTo(px-20*u,py);x.lineTo(px+20*u,py);x.moveTo(px,py-20*u);x.lineTo(px,py+20*u);x.stroke();
     x.font=`900 ${17*u}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=4*u;x.strokeStyle='#fff';x.strokeText(i+1,px+22*u,py-22*u);x.fillStyle='#e4572e';x.fillText(i+1,px+22*u,py-22*u)})}
-addEventListener('resize',()=>{if(VIEW==='cmp')renderCmp();if(VIEW==='count')phDraw();fitCta()});
+addEventListener('resize',()=>{if(VIEW==='cmp')renderCmp();if(VIEW==='cmprec')renderCR();if(VIEW==='count')phDraw();fitCta()});
 // 首頁大按鈕：空間不夠就收起副標，再不夠就收起開場介紹文字（不要擠字、不要被蓋住）
 function fitCta(){const c=document.querySelector('#v-home .cta');if(!c||!c.offsetParent)return;const h=document.querySelector('#v-home .hero');c.classList.remove('tight','tight2');h&&h.classList.remove('tight');const bad=()=>{const n=document.querySelector('#v-home details.note');const lb=Math.max(...[...c.children].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().bottom));return [...c.children].some(b=>b.offsetParent&&(b.scrollHeight>b.clientHeight+3||b.scrollWidth>b.clientWidth+3))||(n&&lb>n.getBoundingClientRect().top+1)};if(bad())c.classList.add('tight');if(bad()&&h)h.classList.add('tight');if(bad())c.classList.add('tight2')}
 function renderCount(){const app=$('app'),back=`<a href="#play">← 對戰</a>`;
@@ -2305,14 +2305,15 @@ function mcItems(c){const at=c.at||0,day=today(-0),since=at?new Date(at):null,sd
    {k:'dd',l:'做 7 天今日三題',h:'每天一點，手感不會掉',v:dd,n:7,go:'#daily',gl:'做題'},
    {k:'cnt',l:'會自己數輸贏',h:'下完要會數地，看裁判算對沒',m:1,v:ok.cnt?1:0,n:1,go:'#count',gl:'練數子'},
    {k:'eve',l:'前一天準備好',h:'早點睡、帶水和外套、看好集合時間',m:1,v:ok.eve?1:0,n:1}]}
-function renderMyCmp(){VIEW='mycmp';const t=today(),all=cmpMine().filter(c=>(c.d2||c.d1)>=t).sort((a,b)=>a.d1.localeCompare(b.d1));
-  if(!all.length){$('app').innerHTML=bar('比賽','我的比賽')+`<section class="myc"><p class="cmpe">還沒有加入比賽。<br>到「找比賽」點一場，再按「加入我的比賽」，這裡就會開始倒數，還有賽前準備清單。</p><a class="btn pri" href="#cmp">找比賽</a><a class="btn" href="#mock">先在家模擬比賽</a></section>`;return}
+function renderMyCmp(){VIEW='mycmp';const t=today(),all=cmpMine().filter(c=>(c.d2||c.d1)>=t).sort((a,b)=>a.d1.localeCompare(b.d1)),pd=crPend()[0];
+  const pdH=pd?`<div class="mkbox crpd"><span class="crpt"><span class="k">比賽結束了，辛苦了！</span><b class="crn">${esc(pd.name)}</b></span><a class="btn pri" href="#cmprec-new-${pd.id}">記下成績</a></div>`:'';
+  if(!all.length){$('app').innerHTML=bar('比賽','我的比賽')+`<section class="myc">${pdH}<p class="cmpe">還沒有加入比賽。<br>到「找比賽」點一場，再按「加入我的比賽」，這裡就會開始倒數，還有賽前準備清單。</p><a class="btn pri" href="#cmp">找比賽</a><a class="btn" href="#mock">先在家模擬比賽</a><a class="btn" href="#cmprec">看全部比賽紀錄</a></section>`;return}
   const c=all.find(x=>x.id===MCI)||all[0];MCI=c.id;const n=cmpDays(c.d1),L=mcItems(c),done=L.filter(i=>i.v>=i.n).length;
-  $('app').innerHTML=bar('比賽','我的比賽',`${done}／${L.length} 項`)+`<section class="myc">
+  $('app').innerHTML=bar('比賽','我的比賽',`${done}／${L.length} 項`)+`<section class="myc${pd?' haspd':''}">${pdH}
   ${all.length>1?`<div class="flt" role="group" aria-label="選比賽">${all.map(x=>`<button class="chip${x.id===c.id?' on':''}" aria-pressed="${x.id===c.id}" data-act="mc-sel" data-id="${x.id}">${md(x.d1)}</button>`).join('')}</div>`:''}
   <a class="mch" href="#cmp-${c.id}"><span class="cd"><b>${n===0?'今天':n}</b>${n===0?'':'天後'}</span><span class="cb"><b class="t">${esc(c.name)}</b><span class="meta">${mdw(c.d1)}${c.d2&&c.d2!==c.d1?' 到 '+mdw(c.d2):''}・${esc(cmpWhere(c))}</span><span class="meta">看比賽詳情 ›</span></span></a>
   <ol class="mcl">${L.map(i=>{const ok=i.v>=i.n;return`<li class="${ok?'ok':''}"><span class="st" aria-hidden="true">${ok?'✓':i.n>1?Math.min(i.v,i.n)+'/'+i.n:''}</span><span class="tx"><b>${i.l}${ok?'<em>做到了</em>':i.n>1?`<em>${Math.min(i.v,i.n)}／${i.n}</em>`:''}</b><small>${i.h}</small></span>${i.m?`<button class="btn sm" data-act="mc-ok" data-k="${i.k}" aria-pressed="${!!ok}">${ok?'取消':'勾起來'}</button>`:i.go&&!ok?`<a class="btn sm" href="${i.go}">${i.gl}</a>`:'<span></span>'}</li>`}).join('')}</ol>
-  <p class="src">和電腦下棋、棋鐘、今日三題從加入這場比賽那天開始算，會自動打勾。　<a href="#mock">在家模擬比賽 ›</a></p></section>`}
+  <p class="src">和電腦下棋、棋鐘、今日三題從加入這場比賽那天開始算，會自動打勾。　<a href="#mock">模擬比賽 ›</a>　<a href="#cmprec">比賽紀錄 ›</a></p></section>`}
 function mcAct(a,b){if(a==='mc-sel'){MCI=b.dataset.id;renderMyCmp()}else if(a==='mc-ok'){const c=cmpMine().find(x=>x.id===MCI);if(!c)return;c.ok=c.ok||{};c.ok[b.dataset.k]=!c.ok[b.dataset.k];if(c.ok[b.dataset.k])sfx&&sfx('put');save();renderMyCmp()}}
 
 // ───────── 比賽棋鐘：讀秒（日本式）／包干／加秒；手機平放棋盤旁，上半部倒過來給對面看 ─────────
@@ -2398,7 +2399,7 @@ function renderMock(){VIEW='mock';const T=store.MK,b=BANK[T?T.gi:mkGi()];
   const r=T.rs.length,kick=`模擬比賽・${b.n}組`;
   if(T.st==='done'){const L=mkRank(T),rk=L.findIndex(x=>!x.id)+1,wl=mkWL(T,0),d=new Date(T.at);
     $('app').innerHTML=bar(kick,'比賽結束','','<a href="#cmp">← 比賽</a>')+`<section class="mk mkd"><div class="cert" id="mkcert"><h3>獎　狀</h3><p>${esc(SAVE.cur)} 參加模擬比賽<br>${b.n}組（${T.n} 路・${T.R} 輪）</p><div class="big">第 ${rk} 名</div><p>${wl.t}<br>${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日</p><div class="seal">圍棋<br>小教室</div><p class="mkno">模擬比賽成績，不是正式棋力認證</p></div>
-    <div class="mkbt"><button class="btn pri" data-act="mk-save"${T.saved?' disabled':''}>${T.saved?'已存進比賽紀錄':'存進比賽紀錄'}</button><button class="btn" data-act="mk-print">印出獎狀</button><button class="btn" data-act="mk-new">再比一次</button></div></section>`;return}
+    <div class="mkbt">${T.saved?'<a class="btn pri" href="#cmprec">看比賽紀錄</a>':'<button class="btn pri" data-act="mk-save">存進比賽紀錄</button>'}<button class="btn" data-act="mk-print">印出獎狀</button><button class="btn" data-act="mk-new">再比一次</button></div></section>`;return}
   if(T.st==='post'||MKV===1){const m=mkMine(T,r-1),p=mkP(T,m.opp),last=r>=T.R;
     const top=T.st==='post'?`<div class="mkbox mkres"><b>這一輪：${m.res==='w'?`你贏了${esc(p.n)}`:m.res==='d'?`你和${esc(p.n)}和棋`:`${esc(p.n)}贏了這一盤`}</b></div>`:mkRec(T);
     $('app').innerHTML=bar(kick,T.st==='post'?`第 ${r} 輪結束`:'目前名次',`${r}／${T.R}`,'<a href="#cmp">← 比賽</a>')+`<section class="mk">${top}<div class="mkbox">${mkTable(T)}<p class="mkno">勝場一樣，比「對手分」（對手們的勝場加起來）。</p></div>
@@ -2422,7 +2423,81 @@ function mkAct(a,b){const T=store.MK;
   if(a==='mk-print'){const c=document.getElementById('mkcert');if(!c)return;let p=document.getElementById('prt');if(p)p.remove();p=document.createElement('div');p.id='prt';p.className='mkprt';p.innerHTML=c.outerHTML;document.body.appendChild(p);
     const done=()=>{p.remove();removeEventListener('afterprint',done)};addEventListener('afterprint',done);setTimeout(()=>print(),50);return}
   if(a==='mk-resign'){if(!G||!G.mt||G.over)return;if(!confirm('確定要認輸嗎？這一輪會算輸。'))return;GT++;G.busy=false;G.cnt=null;gOver(W,'你認輸了。');return renderGame()}}
-function mkSave(T){if(!T||T.saved||T.st!=='done')return;const L=mkRank(T),wl=mkWL(T,0);(store.MR||(store.MR=[])).push({t:T.at,gi:T.gi,n:T.n,R:T.R,m:T.m,rk:L.findIndex(x=>!x.id)+1,w:wl.w,l:wl.l,d:wl.d});if(store.MR.length>50)store.MR=store.MR.slice(-50);T.saved=1;save()}
+function mkSave(T){if(!T||T.saved||T.st!=='done')return;const L=mkRank(T),wl=mkWL(T,0);(store.MR||(store.MR=[])).push({t:T.at,gi:T.gi,n:T.n,R:T.R,m:T.m,rk:L.findIndex(x=>!x.id)+1,w:wl.w,l:wl.l,d:wl.d,rr:T.rs.map((R,k)=>(mkMine(T,k)||{}).res||'')});if(store.MR.length>50)store.MR=store.MR.slice(-50);T.saved=1;save()}
+// ───────── 比賽紀錄 #cmprec（v1.33）─────────
+// 正式比賽：store.CR=[{id,cid,name,d,place,grp,w,l,rk,mood,note,prep:[[項目,有做到]],t}]，rk＝1 優勝、2、3…、0 參賽；只存在這台裝置。
+// 模擬比賽：讀 store.MR（mkSave 存的），id 用 'm'+t。
+const CR_MOOD=['好開心','有點緊張','可惜','下次加油'];let CRF=null,CRP=0,CRN={k:'',n:0};
+const crList=()=>store.CR||(store.CR=[]);
+function crAll(){const a=crList().map(r=>({...r,k:'o'})),b=(store.MR||[]).map(m=>{const dt=new Date(m.t);return{k:'m',id:'m'+m.t,name:`模擬比賽・${BANK[m.gi].n}組`,d:dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'),w:m.w,l:m.l,dr:m.d||0,rk:m.rk,m}});
+  return a.concat(b).sort((x,y)=>y.d.localeCompare(x.d)||(y.t||0)-(x.t||0))}
+const crRk=r=>r.k==='m'?`第 ${r.rk}<br>名`:r.rk===1?'優勝':r.rk>1?`第 ${r.rk}<br>名`:'參賽';
+const crRk1=r=>r.k==='m'?`第 ${r.rk} 名`:r.rk===1?'優勝':r.rk>1?`第 ${r.rk} 名`:'參賽';
+const crWL=r=>`${r.w} 勝 ${r.l} 敗${r.dr?` ${r.dr} 和`:''}`;
+function crCard(r){const sub=r.k==='m'?`${md(r.d)}・${r.m.n} 路 ${r.m.R} 輪・${crWL(r)}`:`${md(r.d)}${r.grp?'・'+esc(r.grp):''}・${crWL(r)}`;
+  return`<a class="crc" href="#cmprec-${r.id}"><span class="crk${r.k==='m'?' mo':''}">${crRk(r)}</span><span class="tx"><b>${esc(r.name)}</b><span><span class="tag${r.k==='m'?' mo':''}">${r.k==='m'?'模擬':'正式'}</span>${sub}</span></span></a>`}
+function renderCR(){VIEW='cmprec';const all=crAll(),O=all.filter(r=>r.k==='o'),W=O.reduce((a,r)=>a+r.w,0),L=O.reduce((a,r)=>a+r.l,0),best=O.filter(r=>r.rk>0).sort((a,b)=>a.rk-b.rk)[0];
+  const key=innerWidth+'x'+innerHeight+':'+all.length;if(CRN.k!==key)CRN={k:key,n:0};const per=CRN.n||all.length,pages=Math.max(1,Math.ceil(all.length/per));CRP=Math.max(0,Math.min(CRP,pages-1));
+  const sh=all.slice(CRP*per,CRP*per+per);let y='',list='';for(const r of sh){const yy=r.d.slice(0,4);if(yy!==y){y=yy;list+=`<p class="cry">${yy} 年</p>`}list+=crCard(r)}
+  $('app').innerHTML=bar('比賽','比賽紀錄',`<a class="btn sm" href="#cmprec-new">＋ 記一場</a>`,'<a href="#records">← 紀錄</a>')+`<section class="cr">
+  <div class="crs"><div><b>${O.length}</b><span>正式比賽</span></div><div><b>${O.length?`${W} 勝 ${L} 敗`:'—'}</b><span>總戰績</span></div><div><b>${best?crRk1(best):'—'}</b><span>最好名次</span></div></div>
+  <div class="crl">${all.length?list:'<p class="cmpe">還沒有比賽紀錄。<br>參加完比賽，按右上角「＋ 記一場」；模擬比賽比完按「存進比賽紀錄」也會收到這裡。</p>'}</div>
+  ${pages>1?`<div class="crpg"><button class="btn" data-act="cr-pg" data-k="-1"${CRP?'':' disabled'}>‹ 上一頁</button><span>${CRP+1}／${pages}</span><button class="btn" data-act="cr-pg" data-k="1"${CRP<pages-1?'':' disabled'}>下一頁 ›</button></div>`:''}
+  <div class="crbk"><button class="btn" data-act="cr-bko">備份到雲端硬碟</button><button class="btn" data-act="cr-bki">讀回備份</button></div></section>`;
+  if(!CRN.n&&all.length){const bx=document.querySelector('.crl');if(!bx||!bx.clientHeight){requestAnimationFrame(()=>{if(VIEW==='cmprec'&&!CRN.n)renderCR()});return}
+    const over=()=>{const box=document.querySelector('.crl');if(!box)return 0;const bt=box.getBoundingClientRect().bottom;return[...box.querySelectorAll('.crc')].some(e=>e.getBoundingClientRect().bottom>bt+1)};
+    if(!over()){CRN.n=all.length;return}let n=all.length;while(n>1){n--;CRN.n=n;CRP=Math.min(CRP,Math.ceil(all.length/n)-1);renderCR();if(!over())return}}}
+function crNew(cid){const c=cid&&cmpMine().find(x=>x.id===cid);const old=c&&crList().find(r=>r.cid===cid);if(old)return crEdit(old);
+  CRF={id:'',cid:c?c.id:'',name:c?c.name:'',d:c?c.d1:today(),place:c?cmpWhere(c):'',grp:'',w:0,l:0,rk:0,rko:4,mood:'',note:'',prep:c?mcItems(c).map(i=>[i.l,i.v>=i.n]):null};renderCRF()}
+function crEdit(r){CRF={...r,rko:r.rk>3?r.rk:4};renderCRF()}
+function renderCRF(){VIEW='cmprecf';const f=CRF,stp=(k)=>`<span class="stp"><button class="btn" data-act="cr-n" data-k="${k}" data-v="-1" aria-label="減一">－</button><b>${f[k]}</b><button class="btn" data-act="cr-n" data-k="${k}" data-v="1" aria-label="加一">＋</button></span>`;
+  const rks=[[1,'優勝'],[2,'第 2 名'],[3,'第 3 名'],[-1,'其他'],[0,'參賽']],rkOn=v=>v===-1?f.rk>3:f.rk===v;
+  $('app').innerHTML=bar('比賽紀錄',f.id?'修改這場比賽':'記下這場比賽','','<button data-act="cr-cancel">← 取消</button>')+`<section class="cr crf">
+  ${f.cid?`<div class="mkbox crfc"><b class="crn">${esc(f.name)}</b><span class="mkno">${mdw(f.d)}${f.place?'・'+esc(f.place):''}</span></div>`:
+   `<div class="fm"><label class="k" for="crName">名稱</label><input id="crName" class="in" maxlength="40" value="${esc(f.name)}" placeholder="例如 嘉義市長盃"><label class="k" for="crD">日期</label><input id="crD" class="in" type="date" value="${f.d}"></div>`}
+  <div class="fm"><label class="k" for="crG">組別</label><input id="crG" class="in" maxlength="20" value="${esc(f.grp)}" placeholder="例如 24 級組">
+   <span class="k">戰績</span><span class="crwl"><span>贏</span>${stp('w')}<span>輸</span>${stp('l')}</span>
+   <span class="k">名次</span><span class="chips">${rks.map(([v,l])=>f.rk>3&&(v===2||v===3)?'':f.rk>3&&v===-1?`<span class="stp sm on"><button class="btn" data-act="cr-n" data-k="rk" data-v="-1" aria-label="名次減一">－</button><b>第 ${f.rk} 名</b><button class="btn" data-act="cr-n" data-k="rk" data-v="1" aria-label="名次加一">＋</button></span>`:`<button class="chip${rkOn(v)?' on':''}" aria-pressed="${rkOn(v)}" data-act="cr-rk" data-v="${v}">${l}</button>`).join('')}</span></div>
+  <div class="fm"><span class="k">心情</span><span class="chips">${CR_MOOD.map(m=>`<button class="chip${f.mood===m?' on':''}" aria-pressed="${f.mood===m}" data-act="cr-mood" data-v="${m}">${m}</button>`).join('')}</span></div>
+  <div class="crnote"><label class="k" for="crNote">學到什麼（可不填）</label><textarea id="crNote" class="in" maxlength="120" placeholder="例如：第 3 盤太急著吃子，下次先數氣。">${esc(f.note)}</textarea></div>
+  <button class="btn pri mkgo" data-act="cr-save">存起來</button></section>`}
+function crRead(){const g=id=>document.getElementById(id);if(!CRF)return;if(g('crName'))CRF.name=g('crName').value.trim();if(g('crD')&&g('crD').value)CRF.d=g('crD').value;if(g('crG'))CRF.grp=g('crG').value.trim();if(g('crNote'))CRF.note=g('crNote').value.trim()}
+function renderCRD(id){VIEW='cmprecd';const r=crAll().find(x=>x.id===id);if(!r){location.replace('#cmprec');return}
+  if(r.k==='m'){const m=r.m,rr=m.rr||[];
+    $('app').innerHTML=bar('比賽紀錄・模擬',`${BANK[m.gi].n}組`,'','<a href="#cmprec">← 列表</a>')+`<section class="cr">
+    <div class="mkbox crh"><span class="crk mo big">${crRk(r)}</span><span><b>${crWL(r)}</b><span class="mkno">${r.d.replace(/-/g,'／')}・${m.n} 路・${m.R} 輪・每人 ${m.m} 分</span></span></div>
+    ${rr.length?`<div class="mkrec">${rr.map((x,k)=>`<span class="mkr ${x}">第${k+1}輪<b>${x==='w'?'勝':x==='l'?'敗':'和'}</b></span>`).join('')}</div>`:''}
+    <p class="mkno">模擬比賽是和網站角色比的，名次是模擬的，不是正式成績。</p><div class="mksp"></div>
+    <div class="mkbt"><a class="btn pri" href="#mock">再比一次模擬比賽</a><button class="btn" data-act="cr-del" data-id="${r.id}">刪掉這筆</button></div></section>`;return}
+  $('app').innerHTML=bar('比賽紀錄・正式',esc(r.name),'','<a href="#cmprec">← 列表</a>')+`<section class="cr">
+  <div class="mkbox crh"><span class="crk big">${crRk(r)}</span><span><b>${crWL(r)}</b><span class="mkno">${r.d.replace(/-/g,'／')}${r.grp?'・'+esc(r.grp):''}${r.place?'<br>'+esc(r.place):''}</span></span></div>
+  <div class="mkbox"><span class="k">心情</span><p class="mktip">${esc(r.mood||'沒有選')}</p>${r.note?`<span class="k" style="margin-top:6px">學到什麼</span><p class="mktip">${esc(r.note)}</p>`:''}</div>
+  ${r.prep?(()=>{const ok=r.prep.filter(x=>x[1]);return`<div class="mkbox"><span class="k">賽前準備 做到 ${ok.length}／${r.prep.length} 項</span><p class="crprep">${ok.length?ok.map(x=>esc(x[0])+' ✓').join('・'):'這次沒有勾到，下次早點開始準備。'}</p></div>`})():''}<div class="mksp"></div>
+  <div class="mkbt"><button class="btn" data-act="cr-edit" data-id="${r.id}">修改</button><button class="btn" data-act="cr-del" data-id="${r.id}">刪掉這筆</button></div></section>`}
+// 備份檔：整份進度（全部小朋友）存成一個檔；手機、Boox 會跳出分享，可選「雲端硬碟」
+async function bfOut(){const d=today(),txt=JSON.stringify({app:'weiqi-classroom',ver:APP_VER,at:Date.now(),cur:SAVE.cur,profiles:SAVE.profiles}),name=`圍棋小教室備份_${d}.json`;
+  try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'圍棋小教室備份'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+  setTimeout(()=>alert('備份檔下載好了（在「下載」資料夾）。\n想放到雲端硬碟：打開 Google 雲端硬碟，按「＋」→「上傳」，選這個檔。'),300)}
+function bfIn(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{let b;try{b=JSON.parse(r.result)}catch(e){b=null}if(!b||b.app!=='weiqi-classroom'||!b.profiles||typeof b.profiles!=='object'){alert('這不是圍棋小教室的備份檔。');return}
+    const n=Object.keys(b.profiles).length;if(!confirm(`要讀回這個備份嗎？（${n} 位小朋友的進度）\n會和這台的進度合在一起，不會把這台的刪掉。`))return;
+    mergeSave(b);save();CRN.k='';alert('讀回好了！');route()};r.readAsText(f)};i.click()}
+const crGo=h=>{if(location.hash===h)route();else location.hash=h};
+function crAct(a,b){const f=CRF;
+  if(a==='cr-bko')return bfOut();if(a==='cr-bki')return bfIn();
+  if(a==='cr-pg'){CRP+=+b.dataset.k;return renderCR()}
+  if(a==='cr-n'){crRead();const k=b.dataset.k;f[k]=Math.max(k==='rk'?2:0,Math.min(k==='rk'?999:15,f[k]+ +b.dataset.v));return renderCRF()}
+  if(a==='cr-rk'){crRead();const v=+b.dataset.v;f.rk=v===-1?(f.rk>3?f.rk:f.rko||4):v;return renderCRF()}
+  if(a==='cr-mood'){crRead();f.mood=f.mood===b.dataset.v?'':b.dataset.v;return renderCRF()}
+  if(a==='cr-cancel'){const id=f&&f.id;CRF=null;crGo(id?'#cmprec-'+id:'#cmprec');return}
+  if(a==='cr-save'){crRead();if(!f.cid&&!f.name){alert('請填比賽名稱。');return}const L=crList(),r={id:f.id||'r'+Date.now(),cid:f.cid,name:f.name,d:f.d,place:f.place||'',grp:f.grp,w:f.w,l:f.l,rk:f.rk,mood:f.mood,note:f.note,prep:f.prep||null,t:f.t||Date.now()};
+    const k=L.findIndex(x=>x.id===r.id);if(k>=0)L[k]=r;else L.push(r);save();CRF=null;sfx('win');crGo('#cmprec-'+r.id);return}
+  if(a==='cr-edit'){const r=crList().find(x=>x.id===b.dataset.id);if(r)crEdit(r);return}
+  if(a==='cr-del'){const id=b.dataset.id;if(!confirm('確定要刪掉這筆比賽紀錄嗎？刪掉就找不回來了。'))return;
+    if(id[0]==='m')store.MR=(store.MR||[]).filter(m=>'m'+m.t!==id);else store.CR=crList().filter(x=>x.id!==id);save();location.hash='#cmprec'}}
+// 我的比賽：比賽日過了 60 天內、還沒記成績的
+function crPend(){const t=today(),lim=today(60);return cmpMine().filter(c=>(c.d2||c.d1)<t&&(c.d2||c.d1)>=lim&&!crList().some(r=>r.cid===c.id)).sort((a,b)=>b.d1.localeCompare(a.d1))}
 function ckTick(){if(!CK||!CK.run)return;const now=performance.now(),dt=now-CK.last,c=CK.c,who=CK.turn,S=CK.s[who];CK.last=now;
   if(!S.byo){S.t-=dt;if(S.t<=0){if(c.k==='byo'&&c.p>0){S.byo=true;S.pt=c.b*1000+S.t;S.t=0;CK.said=-1;ckSay('讀秒開始');ckBeep(true)}else return ckOver(who)}}
   else{S.pt-=dt;if(S.pt<=0){S.p--;if(S.p<=0)return ckOver(who);S.pt+=c.b*1000;CK.said=-1;ckSay(S.p===1?'最後一次讀秒':`還有 ${S.p} 次`);ckBeep(true)}}
@@ -2541,7 +2616,7 @@ function countGame(){if(G.busy||G.goal||G.mt)return;if(G.own){G.own=null;G.form=
 function renderRecords(){const L=(store.log||[]).slice().reverse(),ai=L.filter(e=>e.o>=0),won=ai.filter(e=>e.w===B).length,D=store.daily||{};
   const row=(e,k)=>{const d=new Date(e.t),ts=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,who=e.o>=0?'對 '+OPP[e.o].n:'兩人對下',res=e.o>=0?(e.w===B?'贏':e.w===W?'輸':'平手'):(e.w===B?'黑勝':e.w===W?'白勝':'平手');
     return`<li><button type="button" data-act="rec" data-k="${L.length-1-k}"><span class="k">${ts}</span><span><b>${e.lv?`第 ${e.lv} 關`:'自由對戰'}・${esc(who)}</b><small>${e.n} 路${e.g?`吃子棋（先吃 ${e.g} 顆）`:'圍地棋'}${e.hc?`・讓 ${e.hc} 子`:''}・${(e.m.length/3)|0} 手${e.note?'・有心得':''}</small></span><span class="res${e.o>=0&&e.w===B?' w':''}">${res}</span></button></li>`};
-  $('app').innerHTML=bar('紀錄',esc(SAVE.cur),'<span class="rbt"><a class="btn" href="#skill">必殺技</a><a class="btn" href="#sgf">匯入棋譜</a></span>')+(()=>{const c=mistCount();return c.all?`<p class="mrow"><a class="btn${c.un?' due':''}" href="#mist">實戰錯題・${c.un?`${c.un} 題要練`:'全部做對'}</a><span>從你的對局找出來的：能吃沒吃、被叫吃沒逃、漏掉雙叫吃。</span></p>`:''})()+`<p class="score"><span>對戰 ${L.length} 盤</span><span>對 AI ${won} 勝 ${ai.length-won} 負${ai.length?`（勝率 ${Math.round(won/ai.length*100)}%）`:''}</span><span>闖關 ${store.lv||0}／100</span><span>今日三題連續 ${D.d===today()||D.d===today(1)?D.streak||0:0} 天</span><span>題目等級 ${Math.round(store.pl||1)}</span><span>徽章 ${(store.bdg||[]).length} 枚</span></p>`+
+  $('app').innerHTML=bar('紀錄',esc(SAVE.cur),'<span class="rbt"><a class="btn" href="#cmprec">比賽紀錄</a><a class="btn" href="#skill">必殺技</a><a class="btn" href="#sgf">匯入棋譜</a></span>')+(()=>{const c=mistCount();return c.all?`<p class="mrow"><a class="btn${c.un?' due':''}" href="#mist">實戰錯題・${c.un?`${c.un} 題要練`:'全部做對'}</a><span>從你的對局找出來的：能吃沒吃、被叫吃沒逃、漏掉雙叫吃。</span></p>`:''})()+`<p class="score"><span>對戰 ${L.length} 盤</span><span>對 AI ${won} 勝 ${ai.length-won} 負${ai.length?`（勝率 ${Math.round(won/ai.length*100)}%）`:''}</span><span>闖關 ${store.lv||0}／100</span><span>今日三題連續 ${D.d===today()||D.d===today(1)?D.streak||0:0} 天</span><span>題目等級 ${Math.round(store.pl||1)}</span><span>徽章 ${(store.bdg||[]).length} 枚</span></p>`+
   (L.length?`<ol class="recs">${L.map(row).join('')}</ol>`:'<div class="fb empty" role="status">還沒有對戰紀錄。去闖關或自由對戰，下完一盤就會記在這裡。</div>')}
 
 // ───────── 匯出：棋譜、GIF 動畫、MP4 影片 ─────────
@@ -2667,7 +2742,7 @@ function route(){stopPL();stopTimed();if(location.hash!=='#clock')ckPause();PL=n
   else if(h==='timed'){show();renderTimed();tab='home'}
   else if(h==='clock'){show();renderClock();tab='home'}
   else if(h==='cmp'){show();renderCmp();tab='home'}
-  else if(h==='mycmp'){show();renderMyCmp();tab='home'}else if(h==='mock'){show();renderMock();tab='home'}
+  else if(h==='mycmp'){show();renderMyCmp();tab='home'}else if(h==='mock'){show();renderMock();tab='home'}else if(h==='cmprec'){show();CRF=null;renderCR();setTimeout(()=>{if(VIEW==='cmprec'){CRN.k='';renderCR()}},120);document.fonts&&document.fonts.ready.then(()=>{if(VIEW==='cmprec'){CRN.k='';renderCR()}});tab='home'}else if(/^cmprec-/.test(h)){show();const x=h.slice(7);if(x==='new')crNew();else if(x.startsWith('new-'))crNew(x.slice(4));else renderCRD(x);tab='home'}
   else if(h.startsWith('cmp-')){show();renderCmpD(h.slice(4));tab='home'}
   else if(h==='skill'){show();SKV=null;renderSkill();tab='home'}
   else if(h==='theme'){show();renderTheme();tab='home'}
@@ -2718,6 +2793,7 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
   else if(a.startsWith('cmp-'))cmpAct(a,b);
   else if(a.startsWith('mc-'))mcAct(a,b);
   else if(a.startsWith('mk-'))mkAct(a,b);
+  else if(a.startsWith('cr-'))crAct(a,b);
   else if(a.startsWith('ck-'))ckAct(a,b);
   else if(a==='tm-go'){if(location.hash!=='#timed')history.replaceState(null,'','#timed');openTimed(+b.dataset.s)}
   else if(a==='tm-menu'){stopTimed();renderTimed()}
@@ -2755,7 +2831,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.32.0',APP_DATE='2026-12-21';
+const APP_VER='1.33.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3036,7 +3112,7 @@ body{background:var(--bg)}
 /* 矮的手機直向（LINE／Safari 內建瀏覽器扣掉網址列、工具列約 375×560～740）：底部選單壓扁，沒有棋盤的頁面整頁等比例縮小，一頁放得下 */
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
   .tabs a{min-height:44px;font-size:15px}.tabs button{min-height:32px;font-size:14px}
-  #v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk)){zoom:.9}}
+  #v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr)){zoom:.9}}
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
   #app:has(>.bw)>.bar{padding-bottom:4px;margin-bottom:4px;min-height:0}#app:has(>.bw)>.bar button{min-height:40px;font-size:15px;padding:2px 10px}
   #app:has(>.bw)>.bar h2{font-size:19px}#app:has(>.bw)>.bar .k{font-size:12px}#app:has(>.bw)>.bar .pg{font-size:20px}
@@ -3046,9 +3122,9 @@ body{background:var(--bg)}
   #app[data-view=count]>.say{grid-template-columns:1fr!important}#app[data-view=count]>.phs{line-height:1.25;font-size:14px}#app[data-view=count]>.phs b{font-size:16px!important}#app[data-view=count]>.phs select{min-height:32px}#app[data-view=count]>.phmo .btn{min-height:40px}
   #app:has(>.bw)>.ctl{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}#app:has(>.bw)>.ctl>.l{display:contents}
   #app:has(>.bw)>.ctl .btn{flex:1 1 44px;min-width:0;min-height:42px;padding:2px 3px;font-size:14px;white-space:nowrap}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:720px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk)){zoom:.84}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:660px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk)){zoom:.8}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk)){zoom:.72}#app[data-view=count]>.say{display:none}#app[data-view=count]>.phs p{margin:0}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:720px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr)){zoom:.84}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:660px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr)){zoom:.8}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr)){zoom:.72}#app[data-view=count]>.say{display:none}#app[data-view=count]>.phs p{margin:0}}
 /* 首頁按鈕多了練習本：矮的橫向螢幕把按鈕排緊一點 */
 @media (min-aspect-ratio:5/4) and (max-height:900px){#v-home .cta{gap:6px}#v-home .cta .btn{min-height:42px;padding:4px 10px;font-size:16px}}
 /* 練習本 */
@@ -3199,6 +3275,39 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
   .mk{gap:6px;margin-top:6px}.mkbox{padding:6px 10px}.mk .seg .btn{min-height:42px;font-size:15px}.mk ul{font-size:14px;line-height:1.5}
   .mkav{width:34px;height:34px}.mkav.big{width:60px;height:60px}.mkpl small{font-size:12px}.mkgo{min-height:48px;font-size:18px}.mkt td{padding:2px 4px}.cert .big{font-size:38px}}
 @media print{.mkprt{padding:30mm}.mkprt .cert{border:4px double #b8321c;padding:24mm 14mm;text-align:center;display:flex!important;flex-direction:column;gap:10mm;height:220mm;justify-content:center}.mkprt .cert h3{font-size:44px}.mkprt .cert .big{font-size:64px}.mkprt .cert p{font-size:22px}}
+/* 比賽紀錄 */
+.cr{display:flex;flex-direction:column;gap:8px;margin-top:8px;min-height:0;flex:1;max-width:720px;width:100%;margin-left:auto;margin-right:auto}
+.cr .k{display:block;font-size:14px;color:var(--kaki);font-weight:800;letter-spacing:.04em;margin-bottom:3px}
+.crs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.crs div{background:var(--card);border:2px solid var(--ink);border-radius:6px;text-align:center;padding:5px 2px}.crs b{display:block;font:900 21px var(--display);white-space:nowrap}.crs span{font-size:13px;color:var(--soft)}
+.crl{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px}
+.cry{margin:2px 0 0;font-weight:800;font-size:14px}
+.crc{display:flex;gap:10px;align-items:center;background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:7px 10px;color:var(--ink);text-decoration:none;flex:none}
+.crk{flex:none;width:52px;height:52px;border-radius:50%;border:2.5px solid var(--kaki);color:var(--kaki);display:grid;place-items:center;font:900 15px/1.1 var(--display);text-align:center}
+.crk.mo{border-style:dashed;border-color:var(--soft);color:var(--soft)}.crk.big{width:70px;height:70px;font-size:18px}
+.crc .tx{flex:1;min-width:0;display:flex;flex-direction:column}.crc .tx b{font:900 16px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crc .tx>span{font-size:14px;color:var(--soft)}
+.tag{display:inline-block;font-size:13px;font-weight:800;border:1.5px solid var(--ink);border-radius:3px;padding:0 5px;margin-right:5px;color:var(--ink)}.tag.mo{border-style:dashed;color:var(--soft)}
+.crbk{display:flex;gap:6px}.crbk .btn{flex:1;min-height:44px;font-size:15px}
+.crpg{display:flex;align-items:center;gap:8px}.crpg .btn{flex:1;min-height:44px}.crpg span{font-weight:800}
+.crf .fm{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:7px 6px;align-items:center}.crf .fm .k{margin:0}
+.cr .in{border:2px solid var(--ink);border-radius:6px;padding:8px 10px;background:#fff;font:16px var(--body);color:var(--ink);min-height:44px;width:100%;box-sizing:border-box}
+.cr textarea.in{min-height:58px;resize:none}.crn{display:block;font:900 17px var(--display)}
+.stp{display:flex;align-items:center;gap:8px}.stp .btn{width:46px;min-height:44px;padding:0;font-size:20px}.stp b{font:900 21px var(--display);min-width:1.6em;text-align:center}
+.stp.sm{gap:3px;border:2px solid var(--ink);border-radius:999px;padding:1px;background:var(--ink);color:#fff}.stp.sm b{font-size:15px;min-width:3.6em}.stp.sm .btn{width:40px;min-height:38px;border-radius:999px}
+.cr .chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.cr .chip{min-height:42px;padding:2px 8px;font-size:14px;line-height:1.2;border-width:2px}
+.crwl{display:flex;align-items:center;gap:4px;font-weight:800}.crwl .stp{gap:4px}.crwl .stp .btn{width:44px}.crwl .stp b{min-width:1.3em}
+.crfc{padding:5px 12px}.crfc .crn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crfc .mkno{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.crnote .k{margin-bottom:2px}
+.crh{display:flex;gap:14px;align-items:center}.crh b{display:block;font:900 21px var(--display)}
+.crprep{margin:0;font-size:14.5px;line-height:1.6}
+.crpd{border-color:var(--kaki);box-shadow:inset 0 0 0 2px var(--kaki);display:flex;align-items:center;gap:10px;padding:6px 8px 6px 12px;flex:none}.crpd .crpt{flex:1;min-width:0;display:flex;flex-direction:column}.crpd .k{margin:0;font-size:13px;color:var(--kaki);font-weight:800;letter-spacing:.04em}.crpd .crn{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crpd .btn{flex:none;min-height:46px;padding:4px 14px}
+.myc.haspd .src{display:none}
+/* 矮手機直向（不再整頁縮小）：清單收起說明小字、排緊，讓 6 項加倒數卡一畫面放得下 */
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
+  .mch{padding:5px 12px;gap:10px}.mch .cd{min-width:64px}.mch .cd b{font-size:32px}.mch .t{font-size:16px}
+  .mcl{gap:4px}.mcl li{padding:2px 8px;gap:8px;grid-template-columns:38px 1fr auto}.mcl .st{width:34px;height:34px}.mcl .tx small{display:none}.myc .src{display:none}
+  .myc.haspd .mch .meta:last-child{display:none}#app .myc.haspd{gap:4px}.myc.haspd .crpd{padding:3px 6px 3px 10px}.myc.haspd .crpd .btn{min-height:44px}.myc.haspd .mch .cd b{font-size:28px}.myc.haspd .mch{padding:3px 12px}.myc.haspd .mcl li{padding:1px 8px}.myc.haspd .mcl{gap:3px}}
+.myc.haspd .mch{padding:6px 12px}.myc.haspd .mcl .tx small{display:none}.myc.haspd .mcl li{padding:4px 8px}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){.cr{gap:6px;margin-top:6px}.crc{padding:5px 8px}.crk{width:46px;height:46px;font-size:14px}.crf .fm{gap:5px 8px}.cr textarea.in{min-height:46px}}
 </style>
 
 </body>
