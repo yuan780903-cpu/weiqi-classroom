@@ -357,3 +357,9 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 ## v1.37.1 對戰紀錄分頁（2026-12-21）
 - renderRecords 先設 VIEW='records'。`RCN={k,n}` 一頁幾盤：先全部放進 .recs（含分頁列）量 li 底邊有幾個在框內，再分頁；key＝視窗大小＋盤數＋錯題列/新徽章列有無。`RCP` 目前頁；委派 `rcpg`。
 - 路由進來時 120ms 後和 fonts.ready 後各重量一次；resize 也重畫。.recs 改 overflow:hidden。
+
+## v1.37.2 常用按鈕放大（2026-12-21）
+- 縮放頁（直向 zoom .9/.84/.8/.72、橫向 .86）裡 .btn 與 select 的 min-height 補成 44÷縮放（49/53/55/62，橫向 52），畫面上才有 44px。改縮放倍率要一起改這些數字。
+- 直向縮放時首頁 .cta 三欄；橫向 .86 的首頁按鈕高度規則放在最後一個 style 結尾（前面有 42px 的規則會蓋掉）。
+- 極矮直向（max-height:600）：首頁 .btn.sm（安裝鈕）藏起、改在說明裡出現 .hoapp；對戰角色卡藏 p；線上下棋藏 .mkno；棋鐘 .ckp 四欄。
+- 驗收：375×560／636／740、936×600、1280×800 全路由跑「doc 高度＋overflow 容器」檢查。

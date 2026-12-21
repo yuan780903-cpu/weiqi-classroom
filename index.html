@@ -233,6 +233,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   <summary>給爸媽的說明<small class="ver" id="ver"></small></summary>
   <p class="hoin"><a class="btn" href="#handout">印練習講義</a>從題庫或錯題本挑題，排成 A4 題目頁和解答頁，可以列印或下載成圖片。</p>
   <p class="hoin"><a class="btn" href="#theme">網頁模板</a>有五種配色和經典黑白可以換，選好會記在這台裝置。Boox 這類黑白螢幕建議用「經典」。</p>
+  <p class="hoin hoapp"><a class="btn" href="#install">安裝成 App</a>把圍棋小教室放到主畫面，沒有網路也能用。安卓也可以下載安裝檔。</p>
   <p class="hoin"><a class="btn" href="#sgf">匯入棋譜</a>把老師或比賽的棋譜（SGF）貼進來，用講解畫面一手一手看。</p>
   <ul>
     <li>闖關共一百關、二十位守關者，每位五關。前十關是「吃子棋」（先吃到指定顆數的人獲勝，兒童入門最常用），第十一關起是數地盤的圍地棋，第五十一關起由神經網路角色守關。</li>
@@ -3060,7 +3061,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.37.1',APP_DATE='2026-12-21';
+const APP_VER='1.37.2',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3337,11 +3338,11 @@ body{background:var(--bg)}
 /* 直向但不夠高（Boox 扣掉網址列、系統列）：招式說明收起來，只留名稱和次數 */
 @media (max-aspect-ratio:5/4) and (min-width:601px) and (max-height:1150px){.skl span{display:none}.skl li{grid-template-columns:1fr auto;padding:4px 2px}.skl b{font-size:18px}.sks{gap:4px}.sks button,.sks span{min-height:0}.skfr svg{height:26px}.skc{gap:6px}.skg{gap:10px}}
 /* 很矮的橫向螢幕（例如文石把顯示大小調大後橫放，高度只剩 600 左右）：整頁等比例縮小一點，排版跟 700 高的畫面一樣、不用捲動 */
-@media (min-aspect-ratio:5/4) and (min-width:900px) and (max-height:660px){#v-home,#v-app{zoom:.86}}
+@media (min-aspect-ratio:5/4) and (min-width:900px) and (max-height:660px){#v-home,#v-app{zoom:.86}#v-home :is(.btn,select),#v-app :is(.btn,select){min-height:52px}#v-home .cta{grid-auto-rows:minmax(52px,1fr)}#v-home .cta .btn{min-height:52px}}
 /* 矮的手機直向（LINE／Safari 內建瀏覽器扣掉網址列、工具列約 375×560～740）：底部選單壓扁，沒有棋盤的頁面整頁等比例縮小，一頁放得下 */
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
   .tabs a{min-height:44px;font-size:15px}.tabs button{min-height:32px;font-size:14px}
-  #v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)){zoom:.9}}
+  #v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)){zoom:.9}#v-home :is(.btn,select),#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)) :is(.btn,select){min-height:49px}#v-home .cta{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(49px,1fr)}#v-home .cta #goOn{grid-column:span 3}#v-home .cta .btn{min-height:0;padding:4px 8px}}
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
   #app:has(>.bw)>.bar{padding-bottom:4px;margin-bottom:4px;min-height:0}#app:has(>.bw)>.bar button{min-height:40px;font-size:15px;padding:2px 10px}
   #app:has(>.bw)>.bar h2{font-size:19px}#app:has(>.bw)>.bar .k{font-size:12px}#app:has(>.bw)>.bar .pg{font-size:20px}
@@ -3351,9 +3352,9 @@ body{background:var(--bg)}
   #app[data-view=count]>.say{grid-template-columns:1fr!important}#app[data-view=count]>.phs{line-height:1.25;font-size:14px}#app[data-view=count]>.phs b{font-size:16px!important}#app[data-view=count]>.phs select{min-height:32px}#app[data-view=count]>.phmo .btn{min-height:40px}
   #app:has(>.bw)>.ctl{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}#app:has(>.bw)>.ctl>.l{display:contents}
   #app:has(>.bw)>.ctl .btn{flex:1 1 44px;min-width:0;min-height:42px;padding:2px 3px;font-size:14px;white-space:nowrap}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:720px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)){zoom:.84}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:660px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)){zoom:.8}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)){zoom:.72}#app[data-view=count]>.say{display:none}#app[data-view=count]>.phs p{margin:0}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:720px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)){zoom:.84}#v-home :is(.btn,select),#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)) :is(.btn,select){min-height:53px}#v-home .cta{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(53px,1fr)}#v-home .cta #goOn{grid-column:span 3}#v-home .cta .btn{min-height:0;padding:4px 8px}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:660px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)){zoom:.8}#v-home :is(.btn,select),#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)) :is(.btn,select){min-height:55px}#v-home .cta{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(55px,1fr)}#v-home .cta #goOn{grid-column:span 3}#v-home .cta .btn{min-height:0;padding:4px 8px}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)){zoom:.72}#v-home :is(.btn,select),#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)) :is(.btn,select){min-height:62px}.sgR .ccard>p{display:none}.ols .mkno{display:none}.ols .mktip{font-size:15px;line-height:1.4}#v-home .cta .btn.sm{display:none}.sgR .ccard{margin-top:4px;padding:4px 10px}.sgR .ccard>svg{width:40px;height:40px}#v-home .cta{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(62px,1fr)}#v-home .cta #goOn{grid-column:span 3}#v-home .cta .btn{min-height:0;padding:4px 8px}#app[data-view=count]>.say{display:none}#app[data-view=count]>.phs p{margin:0}}
 /* 首頁按鈕多了練習本：矮的橫向螢幕把按鈕排緊一點 */
 @media (min-aspect-ratio:5/4) and (max-height:900px){#v-home .cta{gap:6px}#v-home .cta .btn{min-height:42px;padding:4px 10px;font-size:16px}}
 /* 練習本 */
@@ -3571,6 +3572,13 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
 .hnd{margin:0;padding:6px 8px;border-top:2px solid var(--rule);font-size:14px;line-height:1.45;min-height:2.9em}
 .hnsum{font:900 16px var(--display)}
 @media (min-width:700px){.hs{width:58px;height:58px;font-size:32px}.hng{font-size:17px}.hnn{font-size:16px}.hnd{font-size:17px}}
+
+/* 說明裡的「安裝成 App」只在首頁藏起安裝按鈕的極矮螢幕出現 */
+.hoapp{display:none}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){.hoapp{display:flex}.cks .ckp{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.cks .ckp .btn{padding-left:2px;padding-right:2px;white-space:nowrap}}
+
+/* 橫向矮螢幕（Boox 橫放）整頁縮 .86：首頁按鈕補到畫面上至少 44px（放最後，蓋過前面的 42px） */
+@media (min-aspect-ratio:5/4) and (min-width:900px) and (max-height:660px){#v-home .cta .btn{min-height:52px}}
 </style>
 
 </body>
