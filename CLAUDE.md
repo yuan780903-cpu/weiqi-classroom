@@ -488,3 +488,8 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 分段提示：hintDeck 第一次只說區域（hintArea），第二次圈答案＋2 個附近候選，第三次圈答案；多解題（>2 解）直接給。
 - 角色棋風：OPP 的 sty（ter／mid／33）→ G.ai.sty → nnStyle 調整前 30% 盤面的選點機率（只用在取樣／T=0 路徑，搜尋型角色不受影響）；角色卡顯示 STY_T。
 - 文石橫向看棋畫面（data-view=pl）按鈕縮小，避免加了勝率圖按鈕後超出。
+
+## v1.54.0（2026-12-21）版權及安全宣告
+- #about（renderAbout，ABOUT 六分頁、ABK 目前分頁）。入口在首頁「給爸媽的說明」。
+- ABOUT_MIT 是 KataGo LICENSE 的版權聲明與授權文字：kata.js 內含 KataGo 權重，MIT 要求散布時附上，**不可刪**。
+- 宣告內容要和實際行為一致：新增任何對外連線（fetch、WebSocket、外部字型／腳本）、蒐集新資料或外部連結時，要同步改「隱私」「連網」「安全與免責」分頁，並更新頁尾日期。

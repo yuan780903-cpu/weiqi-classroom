@@ -235,6 +235,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   <p class="hoin"><a class="btn" href="#handout">印練習講義</a>從題庫或錯題本挑題，排成 A4 題目頁和解答頁，可以列印或下載成圖片。</p>
   <p class="hoin"><a class="btn" href="#theme">網頁模板</a>有五種配色和經典黑白可以換，選好會記在這台裝置。Boox 這類黑白螢幕建議用「經典」。</p>
   <p class="hoin hoapp"><a class="btn" href="#install">安裝成 App</a>把圍棋小教室放到主畫面，沒有網路也能用。安卓也可以下載安裝檔。</p>
+  <p class="hoin"><a class="btn" href="#about">版權及安全宣告</a>原創內容、開源授權、資料存在哪裡、什麼時候會連網。</p>
   <p class="hoin"><a class="btn" href="#sgf">匯入棋譜</a>把老師或比賽的棋譜（SGF）貼進來，用講解畫面一手一手看。</p>
   <ul>
     <li>闖關共一百關、二十位守關者，每位五關。前十關是「吃子棋」（先吃到指定顆數的人獲勝，兒童入門最常用），第十一關起是數地盤的圍地棋，第五十一關起由神經網路角色守關。</li>
@@ -2311,6 +2312,28 @@ function renderAIRoom(){const L=dpItems(),n=L.filter(x=>x.ok).length,T=store.TST
   $('app').innerHTML=bar('AI 練功房','在這台裝置上計算，不上傳','','<a href="#">← 首頁</a>')+
     `<ol class="dpl">${it.map(([h,t,w])=>`<li><a class="btn" href="${h}"><b>${t}</b><span>${esc(w)}</span><em>去練</em></a></li>`).join('')}</ol>`+
     `<p class="inote">看棋時按「勝率圖」可以看整盤的起伏；做題按「提示」會一步一步提示。AI 的判斷都是估計。</p>`}
+// ───────── v1.54 版權及安全宣告 #about：六個分頁一次顯示一頁（不用捲動）。改內容時要和實際行為一致 ─────────
+// KataGo 是 MIT 授權：散布含其權重的 kata.js 必須附上原版權聲明和授權文字（ABOUT_MIT，不可刪）。
+const ABOUT_MIT=`Copyright 2025 David J Wu ("lightvector") and/or other authors of the content in this repository.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`;
+const ABOUT=[
+ {t:'版權',h:'內容是原創的',li:['課程文字、題目、角色、圖畫、音效與介面，都是圍棋小教室自己製作的。','題目由程式產生，每一題都用程式驗證過答案。','製作時參考過圍棋書籍和其他圍棋 App 的分類方式，只作為學習參考，沒有複製它們的題目、圖片或文字。','圍棋規則和術語（叫吃、征子、彎三等）是大家共用的知識，術語採用台灣常用的說法。','比賽資訊整理自主辦單位的公開公告，報名和繳費都要到主辦單位網站完成，內容以主辦單位公告為準。','自己匯入的棋譜，版權屬於原作者，只在這台裝置裡觀看。']},
+ {t:'開源元件',h:'用到的開源元件',li:['圍棋 AI：KataGo 公開的 g170 小型神經網路權重（MIT 授權）。網路的計算程式是本站依公開規格重新寫成的，不是 KataGo 官方程式。授權全文在「授權全文」這一頁。','字型：思源宋體 Noto Serif TC、霞鶩文楷 LXGW WenKai TC，皆為 SIL Open Font License 1.1，由 Google Fonts 提供。','其餘程式碼都是本站自己寫的，沒有使用其他外部程式庫。'],mit:0},
+ {t:'授權全文',h:'KataGo 授權（MIT License）',li:[],mit:1},
+ {t:'隱私',h:'資料存在哪裡',li:['不需要註冊、帳號或密碼。名字只是用來分開每位小朋友的進度，可以用暱稱。','進度、對戰紀錄、錯題、設定都存在這台裝置的瀏覽器裡。清除瀏覽器資料或解除安裝 App 就會刪掉。','AI 看盤、AI 出題、拍照算輸贏，都在這台裝置上計算，照片和棋局不會上傳。','沒有廣告，沒有追蹤或分析程式，也不蒐集位置、通訊錄、麥克風。','用有權限的 Claude 帳號開啟時，進度會另外同步到該帳號的雲端；沒登入就只存在這台裝置。']},
+ {t:'連網',h:'什麼時候會連上網路',li:['打開網站、第一次載入 AI（約 8 MB）：從 GitHub Pages 下載網頁檔案，之後可以離線使用。','字型：從 Google Fonts 下載，Google 會看到裝置的網路位址（IP），不會收到進度或名字。','找比賽：只下載本站整理好的比賽清單，不送出任何資料。','線上對弈：只能和輸入同一個房號的朋友下。伺服器只轉送房號、對方看得到的名字（最多 12 個字）、棋步和三句固定的話，沒有陌生人配對、沒有打字聊天。','朗讀：使用裝置內建的語音。少數系統的語音會由系統廠商在雲端處理，請依該廠商的隱私說明。']},
+ {t:'安全與免責',h:'給家長的安全說明',li:['沒有購買、儲值、廣告，也沒有陌生人聊天。唯一的外部連結是比賽的主辦單位網站，會在新分頁開啟。','教室級位、段位、勝率、目數都是程式的估計，不是棋院檢定或正式棋力認證。','AI 的判斷可能有錯，僅供學習參考。','本網站依現況提供，不保證完全沒有錯誤；比賽時間、地點、費用以主辦單位公告為準。','發現錯誤或不妥的內容，請告訴提供這個網址的老師或家長。']}];
+let ABK=0;
+function renderAbout(){const A=ABOUT[ABK];
+  $('app').innerHTML=bar('版權及安全宣告',A.h,`${ABK+1}／${ABOUT.length}`,'<a href="#">← 首頁</a>')+
+    `<div class="abt" role="tablist" aria-label="宣告分頁">${ABOUT.map((x,k)=>`<button class="btn${k===ABK?' on':''}" data-act="abt" data-k="${k}" role="tab" aria-selected="${k===ABK}">${x.t}</button>`).join('')}</div>`+
+    (A.mit?`<pre class="abm" lang="en">${esc(ABOUT_MIT)}</pre><p class="inote">來源：github.com/lightvector/KataGo 的 LICENSE 檔。</p>`:`<ul class="abl">${A.li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`)+
+    `<p class="inote">圍棋小教室・本頁說明最後更新 2026-12-21</p>`}
 function renderPL(){const T=PL.tr;if(T)return renderTry();const f=PL.frames[PL.fi],n=PL.frames.length,endA=PL.fi===n-1,rv=PL.kind==='review',fm=rv?plForm():null;const PAV=aivPL(rv,f);
   const back=rv?`<button data-act="pl-back">← ${PL.src&&PL.src.imp?'匯入':PL.back?'紀錄':'回棋局'}</button>`:'';
   const keys=rv&&PL.keys&&PL.keys.length?`<div class="keys" role="group" aria-label="關鍵手"><span>關鍵手</span>${PL.keys.map(k=>`<button class="btn${PL.fi===k?' on':''}" data-act="pl-go" data-k="${k}">△ 第 ${k} 手</button>`).join('')}</div>`:'';
@@ -3329,6 +3352,7 @@ function route(){stopPL();stopTimed();if(location.hash!=='#clock')ckPause();PL=n
   else if(h==='yose'){show();openYZ();tab='home'}
   else if(h==='plan'){show();renderDP();tab='home'}
   else if(h==='ai'){show();renderAIRoom();tab='home'}
+  else if(h==='about'){show();renderAbout();tab='home'}
   else if(h==='timed'){show();renderTimed();tab='home'}
   else if(h==='clock'){show();renderClock();tab='cmp'}
   else if(h==='cmp'){show();renderCmp();tab='cmp'}
@@ -3363,7 +3387,7 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
   else if(a==='rcpg'){RCP+=+b.dataset.k;renderRecords()}else if(a==='rec'){const e=(store.log||[])[+b.dataset.k];if(e)openReview(srcOfLog(e),()=>renderRecords())}
   else if(a==='aiv'){store.aiv=!store.aiv;save();if(b.dataset.k==='p')renderPL();else renderGame()}
   else if(a==='rp-ai'){rpAnalyze()}
-  else if(a==='rc-say'){rcSpeak()}else if(a==='yz-a'){yzAns(+b.dataset.k)}else if(a==='yz-next'){if(!YZ.busy)yzNew()}else if(a==='op-n'){openOP(+b.dataset.k)}else if(a==='op-next'){opNext()}else if(a==='aip-next'){AIP.k++;AIP.res=null;AIP.msg='';renderAIP()}else if(a==='aip-prev'){AIP.k--;AIP.res=null;AIP.msg='';renderAIP()}else if(a==='aip-retry'){AIP.res=null;AIP.msg='';renderAIP()}
+  else if(a==='rc-say'){rcSpeak()}else if(a==='abt'){ABK=+b.dataset.k;renderAbout()}else if(a==='yz-a'){yzAns(+b.dataset.k)}else if(a==='yz-next'){if(!YZ.busy)yzNew()}else if(a==='op-n'){openOP(+b.dataset.k)}else if(a==='op-next'){opNext()}else if(a==='aip-next'){AIP.k++;AIP.res=null;AIP.msg='';renderAIP()}else if(a==='aip-prev'){AIP.k--;AIP.res=null;AIP.msg='';renderAIP()}else if(a==='aip-retry'){AIP.res=null;AIP.msg='';renderAIP()}
   else if(a==='opp'){F.opp=+b.dataset.k;renderSetup();oppSay(F.opp)}
   else if(a==='teach'){F.teach=!F.teach;if(VIEW==='setup')renderSetup();else renderGame()}
   else if(a==='start')startFree();
@@ -3402,7 +3426,7 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
 $('app').addEventListener('change',ev=>{if(ev.target.dataset.ph==='file'){phLoad(ev.target.files&&ev.target.files[0]);return}if(ev.target.dataset.ph==='komi'){PH.komi=+ev.target.value;renderCount();return}if(ev.target.id==='sgfFile'){const f=ev.target.files&&ev.target.files[0];if(!f)return;if(f.size>500000){SG.msg='檔案太大，棋譜檔通常不到 100 KB。';return renderSgf()}f.arrayBuffer().then(b=>sgfOpen(sgfDecode(b),true),()=>{SG.msg='讀不到這個檔案。';renderSgf()});return}if(ev.target.id==='hoSrc'||ev.target.id==='hoFlip'){if(ev.target.id==='hoSrc')HO.src=ev.target.value;else HO.flip=ev.target.checked;hoBuild();return renderHandout()}const k=ev.target.dataset.set;if(!k)return;const v=+ev.target.value;
   if(k==='f-goal')F.goal=v;else if(k==='f-hc')F.hcAuto=!!v;else F.n=v;renderSetup()});
 // 記住目前是哪一種畫面，棋盤點擊才知道要交給誰
-for(const[fn,v]of[['renderInstall','install'],['renderCount','count'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderSgf','sgf'],['renderMistEmpty','records'],['renderTimed','records'],['renderBank','records'],['renderBooks','records'],['renderBookUnits','records'],['renderSkill','records'],['renderTheme','records'],['renderHandout','handout'],['renderExport','export'],['renderAIP','aip'],['renderOP','op'],['renderYZ','yz'],['renderDP','records'],['renderAIRoom','records']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
+for(const[fn,v]of[['renderInstall','install'],['renderCount','count'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderSgf','sgf'],['renderMistEmpty','records'],['renderTimed','records'],['renderBank','records'],['renderBooks','records'],['renderBookUnits','records'],['renderSkill','records'],['renderTheme','records'],['renderHandout','handout'],['renderExport','export'],['renderAIP','aip'],['renderOP','op'],['renderYZ','yz'],['renderDP','records'],['renderAIRoom','records'],['renderAbout','records']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
 // 全螢幕：按下就切到放大版面（收起角色對話與設定，棋盤吃滿畫面），並試著請瀏覽器進入真正的全螢幕
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 let BIG=false;
@@ -3449,7 +3473,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.53.0',APP_DATE='2026-12-21';
+const APP_VER='1.54.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -4232,6 +4256,8 @@ details.note .npg span{font-size:16px}
   #app:has(>.bw):not(:has(>.dots))>.bar{gap:8px}#app:has(>.bw):not(:has(>.dots))>.bar h2{font-size:18px!important;line-height:1.25}#app:has(>.bw):not(:has(>.dots))>.bar a,#app:has(>.bw):not(:has(>.dots))>.bar button{padding:3px 8px}
 }
 /* v1.51 一句話覆盤 */
+.abt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;flex-shrink:0}.abt .btn{min-height:44px;padding:6px 12px;font-size:16px}.abl{margin:6px 0;padding-left:1.3em;font-size:16px;line-height:1.55}.abl li{margin:3px 0}.abm{white-space:pre-wrap;font:14px/1.4 ui-monospace,Menlo,monospace;margin:6px 0;padding:8px 10px;border:2px solid currentColor;background:#fff;color:#1d1d24}
+@media (max-width:600px){.abm{font-size:13px;line-height:1.3;padding:6px 8px}.abt .btn{font-size:15px;padding:4px 10px}}
 @media (min-width:760px) and (max-width:899px) and (orientation:landscape){#app[data-view=pl] .ctl{gap:8px}#app[data-view=pl] .ctl .l{gap:8px}#app[data-view=pl] .ctl .btn{font-size:17px;padding:6px 12px;min-height:44px}#app[data-view=pl] .wct span{display:none}#app[data-view=pl] .wcs{height:44px}#app[data-view=pl] .wcl{font-size:14px}#app[data-view=pl] .wcl .btn{min-height:40px;font-size:15px}}
 .oph{list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0;padding:0;font-size:15px;flex-shrink:0}
 .wcw{flex-shrink:0;margin:4px 0}.wct,.wcl{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:2px 0;font-size:14px}.wct b{font-weight:900}.wcs{display:block;width:100%;height:56px;cursor:pointer}.wcl .btn{min-height:40px;padding:4px 10px;font-size:15px}
