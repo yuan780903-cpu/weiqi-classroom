@@ -402,3 +402,11 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 直向一律 5 欄兩排；橫向（≥900 寬、5:4 以上）仍是左側一直排，#morePop 往右跳出。
 - 跳出：.more:hover 或 .more.open（moreSet() 切換；點別處、換頁收起）。CSS 在 </style> 前最後一段「v1.42 底部選單」，用 #tabs 提高權重蓋過舊 .tabs 規則。
 - 日後新增設定（例如注音開關）放進 #morePop。
+
+## v1.43.0 全站注音開關（2026-12-21）
+- #morePop 多一顆 #zyBtn「注音開／關」；localStorage 'weiqi-zhuyin'='1'/'0'（裝置層級，不進存檔），預設關。
+- 資料：// ===ZHUYIN-DATA-START/END=== 區段的 ZY_C（字＋讀音連寫字串）、ZY_B（雙字破音：'0讀音' 指第一字、'1讀音' 指第二字）。由 tools/build_zhuyin.py 產生（要 pypinyin：python3 -m venv zy && zy/bin/pip install pypinyin && zy/bin/python tools/build_zhuyin.py）。新增大量文字後重跑；讀錯就在腳本 TW（單字預設）、MAN／MAN2（雙字）補，別手改資料段。
+- 執行：MutationObserver 監看全頁，ZYON 時把文字節點的國字換成 <span class="zy" data-t=原文><span class="zc">字<span class="zp">直排注音</span></span>…；跳過 svg/canvas/input/textarea/title/[data-nozy]。關閉時 zyOff() 用 data-t 還原。
+- 讀音判斷順序 zyAt：跟後一字的雙字表 → 跟前一字的雙字表 → 單字預設。全形標點黏在前一字，不會跑到行首。
+- 開注音時 .page/.sgR/.bk/#v-home>.tab 改 overflow-y:auto（字變寬放不下時可捲，不切字）；關注音時仍守一屏不捲。
+- 注意：開注音時元素 textContent 會含注音符號，程式不要讀畫面文字做判斷。
