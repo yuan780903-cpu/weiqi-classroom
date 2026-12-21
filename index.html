@@ -1732,7 +1732,7 @@ function renderHome(){
   {const D=store.daily||{},dn=D.d===today();$('goDaily').textContent=dn?`今日三題・連 ${D.streak||1} 天`:'今日三題';$('goDaily').dataset.sub=dn?'今天做完了，明天再來':'每天三題，連續做';$('goAdapt').textContent=`程度挑戰・等級${Math.round(store.pl||1)}`;{const nx=cmpNext(),g=$('goCmp'),n=nx&&cmpDays(nx.d1);g.textContent=nx?(n===0?'今天比賽':`比賽倒數・${n} 天`):'找比賽';g.href=nx?'#mycmp':'#cmp';g.dataset.sub=nx?nx.name.replace(/^\d{2,4}\s*(年|學年度)?/,''):'全台比賽每天更新'}requestAnimationFrame(fitCta)}
   $('homeProg').textContent=`上課 ${dl}／${LESSONS.length}　技巧題 ${dp}／${POOL.length}　闖關 ${lv}／100`;
   {const n=Object.keys(store.W||{}).length,du=wkDue().length,g=$('goWrong');g.hidden=!n;g.textContent=du?`錯題本・${du} 題`:`錯題本（${n}）`;g.dataset.sub=du?'今天該複習的題目':'做錯的題再練';g.classList.toggle('due',du>0)}
-  {const q=qtCur(),nd=q.t.filter(k=>qtDone(q,k)).length,g=$('goQuest');g.textContent=q.ok?'本週任務完成':`本週任務 ${nd}／3`}
+  {const q=qtCur(),nd=q.t.filter(k=>qtDone(q,k)).length,g=$('goQuest');g.textContent=q.ok?'本週任務完成':`本週任務 ${nd}／3`;const nw=store.HNnew||0;g.classList.toggle('due',nw>0);g.dataset.sub=nw?`榮譽榜有 ${nw} 枚新徽章`:'完成拿徽章'}
   $('who').textContent='玩家：'+SAVE.cur;cloudLabel(CLOUD.state);
   $('slots').innerHTML=Object.keys(SAVE.profiles).map(n=>`<button type="button" data-p="${esc(n)}" class="${n===SAVE.cur?'on':''}" aria-pressed="${n===SAVE.cur}">${esc(n)}・${SAVE.profiles[n].lv||0} 關</button>`).join('');
   {const g=$('goOn');if(dl<LESSONS.length){const nx=LESSONS.findIndex((_,i)=>!store.L[i]);g.href='#lesson-'+(nx+1);g.textContent=dl?'繼續上課':'開始上課';g.dataset.sub=`${lessonLabel(nx)}・${LESSONS[nx].t}`}else{g.href='#levels';g.textContent=lv>=100?'再闖一次':`挑戰第 ${lv+1} 關`;g.dataset.sub=`${LESSONS.length} 堂課都上完了！`}}
@@ -2060,7 +2060,7 @@ const qtDone=(q,k)=>(q.c[QT[k].e]||0)>=QT[k].n;
 let QTM='';
 function qtEv(e,quiet){const q=qtCur(),k=q.t.find(x=>QT[x].e===e);if(!k)return '';const was=qtDone(q,k);q.c[e]=(q.c[e]||0)+1;let m='';
   if(!was&&qtDone(q,k)){m=` 本週任務完成：${QT[k].t}。`;
-    if(!q.ok&&q.t.every(x=>qtDone(q,x))){q.ok=true;const Bg=store.bdg||(store.bdg=[]);Bg.push(q.w);m+=` 三個都完成，拿到徽章「${SEAL[(Bg.length-1)%SEAL.length][0]}」！`}}
+    if(!q.ok&&q.t.every(x=>qtDone(q,x))){q.ok=true;const Bg=store.bdg||(store.bdg=[]);Bg.push(q.w);m+=` 三個都完成，拿到徽章「${SEAL[(Bg.length-1)%SEAL.length][0]}」！`+hnCheck()}}
   save();if(quiet&&m)QTM=m.trim();return m}
 function qtFin(){const m=QTM;QTM='';return m?`<p class="qm">${esc(m)}</p>`:''}
 function sealHTML(i,w,next){const[c,d]=SEAL[i%SEAL.length];return`<li class="seal${next?' next':''}" title="${c}：${d}"><b>${next?'？':c}</b><small>${next?'下一枚':`${+w.slice(5,7)}/${+w.slice(8)}`}</small></li>`}
@@ -2071,6 +2071,8 @@ function renderQuest(){const q=qtCur(),Bg=store.bdg||[],w=q.w,end=new Date(new D
   const shown=Bg.slice(-11),off=Bg.length-shown.length;
   $('app').innerHTML=bar('本週任務',rng,`${nd}／3`)+`<section class="quest"><ol class="qrows">${rows}</ol>`+
   `<p class="qinfo">${q.ok?`這週的徽章拿到了！下週一會換三個新任務。`:`三個都完成，就能拿到徽章「${nx[0]}」（${nx[1]}）。${left?`這週還剩 ${left+1} 天。`:'今天是這週最後一天。'}`}</p>`+
+  (()=>{const x=hnNext(),nw=store.HNnew||0,sum=HONOR.reduce((a,h)=>a+((store.HN||{})[h.k]||[0])[0],0);
+    return`<p class="qhn">${hnStamp(x?x.h:HONOR[0],x?x.t:3)}<span>${x?`<b>${x.h.n}</b>：再 ${x.need} ${x.h.u}，升${HN_T[x.t+1]}。<small>${x.h.how}就算。</small>`:'<b>榮譽榜</b>能自己拿的徽章都滿三階了！'}</span>${x?`<a class="btn" href="${HN_GO[x.h.k]}">去做</a>`:''}<a class="btn${nw?' due':''}" href="#honor">榮譽榜 ${sum}／${HONOR.length*3}${nw?'・新':''}</a></p>`})()+
   `<h3 class="qh">我的徽章<small>${Bg.length?`共 ${Bg.length} 枚`:'還沒有，從這週開始'}</small></h3><ul class="seals">${shown.map((x,i)=>sealHTML(off+i,x)).join('')}${q.ok?'':sealHTML(Bg.length,'',true)}</ul></section>`}
 // ───────── 講義出圖：A4 題目頁＋解答頁（白底黑線，列印與電子紙都清楚）─────────
 // 一頁 1240×1754（A4、150dpi）。畫面預覽、列印、下載 PNG 用同一份 SVG。
@@ -2711,6 +2713,9 @@ function hnTier(h,v){let t=0;h.a.forEach((x,i)=>{if(v>=x)t=i+1});return t}
 function hnCheck(){const N=store.HN||(store.HN={}),got=[];for(const h of HONOR){const t=hnTier(h,h.v()),o=(N[h.k]||[0])[0];if(t>o){N[h.k]=[t,Date.now()];got.push(`「${h.n}」${HN_T[t]}`)}}
   if(got.length){store.HNnew=(store.HNnew||0)+got.length}return got.length?` 拿到新徽章：${got.join('、')}！`:''}
 let HNS='';
+// 週任務頁「下一個徽章」：挑自己就做得到、離下一階最近的一個（比例最小）
+const HN_GO={ls:'#lessons',vd:'#videos',pz:'#practice',sk:'#play',lv:'#levels',dd:'#daily',gm:'#play',aw:'#play',bg:'#play',mk:'#mock'};
+function hnNext(){const N=store.HN||{};let best=null,br=2;for(const h of HONOR){if(!HN_GO[h.k])continue;const t=Math.max((N[h.k]||[0])[0],hnTier(h,h.v()));if(t>=3)continue;const v=h.v(),need=h.a[t]-v,r=need/(h.a[t]-(t?h.a[t-1]:0));if(need>0&&r<br){br=r;best={h,t,v,need}}}return best}
 function hnStamp(h,t){return`<b class="hs t${t}" aria-hidden="true">${h.c}</b>`}
 function renderHonor(){VIEW='honor';hnCheck();store.HNnew=0;save();const N=store.HN||{};let tot=0,got=0,html='';
   for(const g of['上課','闖關','對戰','比賽']){const gs=HONOR.filter(h=>h.g===g);html+=`<p class="hng">${g}</p>`;
@@ -3061,7 +3066,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.37.2',APP_DATE='2026-12-21';
+const APP_VER='1.38.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3579,6 +3584,14 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
 
 /* 橫向矮螢幕（Boox 橫放）整頁縮 .86：首頁按鈕補到畫面上至少 44px（放最後，蓋過前面的 42px） */
 @media (min-aspect-ratio:5/4) and (min-width:900px) and (max-height:660px){#v-home .cta .btn{min-height:52px}}
+
+/* 週任務頁：下一個榮譽榜徽章 */
+.qhn{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:8px 10px;border:2px solid var(--line,#333);border-radius:12px;font-size:17px;line-height:1.35}
+.qhn .hs{flex:none;width:44px;height:44px;font-size:20px}
+.qhn>span{flex:1;min-width:0}.qhn small{display:block;font-size:14px;opacity:.8}
+.qhn .btn{flex:none;white-space:nowrap}
+@media (max-width:600px){.qhn{flex-wrap:wrap;gap:6px 8px;font-size:15px}.qhn>span{flex:1 1 60%}.qhn .btn{flex:1 1 40%}}
+@media (min-aspect-ratio:5/4) and (max-height:700px){.quest .qrows li{padding-top:8px;padding-bottom:8px}.quest .qh{margin-top:10px}}
 </style>
 
 </body>
