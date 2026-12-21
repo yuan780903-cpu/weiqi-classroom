@@ -381,4 +381,6 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 手機 .flt 不換行、.chip 平分。.bkn 兩欄。.bk row-gap:0、overflow:hidden。
 - 榮譽榜 .hngrid 撐滿（grid-auto-rows minmax(0,1fr)）；寬≥900 且高≥700 時 .hs 76px。
 - 橫向 .rows.two 依張數排欄（:has(>li:nth-child(n):last-child)）：5/6/9→3 欄、10→5 欄、4→2 欄。上課或影片分組張數改了要檢查。
-- 已知小問題：375×560 時安裝頁、拍照算輸贏頁按鈕約 36–40px。
+
+## v1.40.1 安裝頁、拍照頁按鈕補高（2026-12-21）
+- 四個直向縮放 media 各加一條：#app[data-view="install"] .itabs .btn、#app .icard .ibig、#app .phgo .btn 補到 49/53/55/62px。.phgo .btn 舊規則有 !important，所以這裡也用 !important。

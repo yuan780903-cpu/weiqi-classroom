@@ -3068,7 +3068,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.40.0',APP_DATE='2026-12-21';
+const APP_VER='1.40.1',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3656,6 +3656,11 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
 @media (max-width:600px){.bk{row-gap:0}}
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){.qhn small{display:none}.qhn{margin-top:6px;padding:4px 8px}.quest .qh{margin-top:6px}}
 @media (min-aspect-ratio:5/4) and (min-width:900px) and (max-height:660px){#v-app .chip{min-height:52px}}
+/* 安裝頁、拍照算輸贏：整頁縮小時按鈕補高，畫面上至少 44px */
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){#app[data-view="install"] .itabs .btn,#app .icard .ibig,#app .phgo .btn{min-height:49px!important}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:720px){#app[data-view="install"] .itabs .btn,#app .icard .ibig,#app .phgo .btn{min-height:53px!important}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:660px){#app[data-view="install"] .itabs .btn,#app .icard .ibig,#app .phgo .btn{min-height:55px!important}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){#app[data-view="install"] .itabs .btn,#app .icard .ibig,#app .phgo .btn{min-height:62px!important}}
 </style>
 
 </body>
