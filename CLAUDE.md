@@ -375,3 +375,10 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 沒有錯題本時「對戰紀錄」佔兩格補滿最後一排（手機兩欄時相反）。
 - 首頁 .btn.sm（安裝）全部藏起，改由說明裡的 .hoapp 提供。
 - 闖關頁解鎖改 .unl/.unlk 小字連結（id 仍是 unlock）。
+
+## v1.40.0 其他頁視覺整理（2026-12-21）
+- 手機 .bar:has(.rbt)：右側按鈕列佔整行（grid-column:1/-1），.rbt 三欄。
+- 手機 .flt 不換行、.chip 平分。.bkn 兩欄。.bk row-gap:0、overflow:hidden。
+- 榮譽榜 .hngrid 撐滿（grid-auto-rows minmax(0,1fr)）；寬≥900 且高≥700 時 .hs 76px。
+- 橫向 .rows.two 依張數排欄（:has(>li:nth-child(n):last-child)）：5/6/9→3 欄、10→5 欄、4→2 欄。上課或影片分組張數改了要檢查。
+- 已知小問題：375×560 時安裝頁、拍照算輸贏頁按鈕約 36–40px。

@@ -3068,7 +3068,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.39.0',APP_DATE='2026-12-21';
+const APP_VER='1.40.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3623,6 +3623,39 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
 /* 闖關頁「家長：全部解鎖」：不顯眼的小字，放右下角 */
 .unl{margin:auto 0 0;display:flex;justify-content:flex-end}
 .unlk{background:none;border:0;padding:0 4px;min-height:44px;font:500 14px var(--body,inherit);color:inherit;opacity:.6;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* ── v1.40 其他頁視覺整理 ── */
+/* 手機：標題列右邊有一排按鈕（對戰紀錄）時，按鈕換到下一行、三格平分，標題不再被擠成直的 */
+@media (max-width:600px){
+  .bar:has(.rbt){grid-template-columns:auto 1fr}
+  .bar .pg:has(.rbt){grid-column:1/-1}
+  .rbt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .rbt .btn{justify-content:center;white-space:nowrap;font-size:15px;min-height:44px}
+  /* 找比賽：地區、時間篩選各排成一行 */
+  .flt{flex-wrap:nowrap}
+  .flt .chip{flex:1 1 auto;padding:0 6px;font-size:15px;min-width:0;white-space:nowrap}
+  /* 技巧題庫：底下兩個按鈕並排、說明字 14px，級別卡多一點高度，說明不再壓到進度條 */
+  .bkn{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:14px}
+  .bkn span{grid-column:1/-1}
+  .bk{overflow:hidden}
+  .bkt{line-height:1.4}
+}
+/* 榮譽榜：徽章格撐滿畫面，不再下面空一半 */
+.hngrid{flex:1 1 auto;align-content:stretch;grid-auto-rows:minmax(0,1fr)}
+.hn{justify-content:center}
+@media (max-width:600px) and (min-height:700px){.hs{width:52px;height:52px;font-size:28px}.hnn{font-size:15px}.hnd{font-size:15px}}
+/* 電腦、平板橫放：上課／影片卡片依張數排欄，不留空格（6、9 張三欄，10 張五欄，4 張兩欄） */
+@media (min-aspect-ratio:5/4) and (min-width:900px){
+  .rows.two:is(:has(>li:nth-child(5):last-child),:has(>li:nth-child(6):last-child),:has(>li:nth-child(9):last-child)){grid-template-columns:repeat(3,1fr)}
+  .rows.two:has(>li:nth-child(10):last-child){grid-template-columns:repeat(5,1fr)}
+  .rows.two:has(>li:nth-child(4):last-child){grid-template-columns:repeat(2,1fr)}
+}
+/* 電腦：榮譽榜徽章放大 */
+@media (min-width:900px) and (min-height:700px){.hnr{max-width:900px}.hnr .hs{width:76px;height:76px;font-size:42px}.hnn{font-size:19px}.hnt{font-size:15px}.hng{font-size:20px}.hnd{font-size:18px}}
+/* 小修：手機卡片行距收緊；極矮手機週任務「下一個徽章」只留一行；Boox 橫放縮小時篩選鈕也補高 */
+@media (max-width:600px){.bk{row-gap:0}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){.qhn small{display:none}.qhn{margin-top:6px;padding:4px 8px}.quest .qh{margin-top:6px}}
+@media (min-aspect-ratio:5/4) and (min-width:900px) and (max-height:660px){#v-app .chip{min-height:52px}}
 </style>
 
 </body>
