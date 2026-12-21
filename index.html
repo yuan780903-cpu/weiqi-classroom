@@ -1573,8 +1573,9 @@ function twV(u){u.lang='zh-TW';const v=TWV||twPick();if(v)u.voice=v;return u}
 let NZB=null;
 function nzBuf(){if(NZB)return NZB;const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return NZB=b}
 function env(g,t,dur,v,at,rel){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(at||.01));g.gain.setValueAtTime(v,Math.max(t+(at||.01),t+dur-(rel||.05)));g.gain.exponentialRampToValueAtTime(.0001,t+dur)}
-function vo(t,dur,o){const x=AC.createOscillator(),g=AC.createGain();x.type=o.w||'sine';const f=x.frequency;f.setValueAtTime(o.f,t);
-  if(o.pts)o.pts.forEach(([dt,v])=>f.exponentialRampToValueAtTime(v,t+dt));else if(o.to)f.exponentialRampToValueAtTime(o.to,t+dur);
+let SJ=1; // 每次叫聲的音高微調（0.9～1.1），同一個角色每次聽起來不完全一樣
+function vo(t,dur,o){const x=AC.createOscillator(),g=AC.createGain();x.type=o.w||'sine';const f=x.frequency;f.setValueAtTime(o.f*SJ,t);
+  if(o.pts)o.pts.forEach(([dt,v])=>f.exponentialRampToValueAtTime(v*SJ,t+dt));else if(o.to)f.exponentialRampToValueAtTime(o.to*SJ,t+dur);
   let last=x;if(o.vib){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=o.vib;lg.gain.value=o.vd||o.f*.03;l.connect(lg);lg.connect(f);l.start(t);l.stop(t+dur+.05)}
   if(o.am){const l=AC.createOscillator(),lg=AC.createGain(),m=AC.createGain();m.gain.value=.5;l.frequency.value=o.am;lg.gain.value=.5;l.connect(lg);lg.connect(m.gain);x.connect(m);last=m;l.start(t);l.stop(t+dur+.05)}
   if(o.bp){const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=o.bp;fl.Q.value=o.q||3;last.connect(fl);last=fl}
@@ -1617,11 +1618,25 @@ const CHAR_SND={
  p21:t=>{[0,.18,.3].forEach(d=>nz(t+d,.05,{f:4500,q:1.2,v:.6,at:.003}));nz(t+.5,.25,{f:2500,to:1200,q:1,v:.22,at:.02});return .8}, // 蘇教授：粉筆叩叩＋翻頁
  p22:t=>{nz(t,1.2,{f:300,to:800,q:.6,v:.4,at:.45,rel:.6,type:'lowpass'});vo(t+.4,.25,{f:1900,pts:[[.08,2300],[.25,1500]],v:.08});vo(t+.72,.22,{f:2000,pts:[[.07,2400],[.22,1600]],v:.07});return 1.2} // 海伯：海浪＋海鷗
 };
-const OPP_VOX={p10:[.9,.75],p11:[1,1],p12:[.85,.7],p16:[1,.9],p17:[1,1.1],p18:[.85,.7],p20:[.85,.65],p21:[.95,.85],p22:[.9,.7],p5:[1.1,.6],p9:[1.1,.6],p19:[1,.5]};
-let OPPT=0;
+// v1.49.0 角色聲音更多變化：①依性別年齡挑不同的台灣人聲（裝置有幾種就分給幾種）②每位角色三句台詞輪流說 ③叫聲音高每次微變
+// 角色類型：fc 女孩 mc 男孩 fa 女生 ma 男生 fo 奶奶 mo 爺爺 rb 機器人
+const OPP_ROLE={chick:'fc',rabbit:'fc',squirrel:'mc',frog:'mc',penguin:'mc',fox:'fc',panda:'mc',tiger:'ma',owl:'mo',dragon:'ma',
+ p1:'fc',p2:'mc',p3:'fc',p4:'mc',p5:'rb',p6:'fc',p7:'mc',p8:'fc',p9:'rb',p10:'fo',p11:'fa',p12:'mo',p13:'fc',p14:'ma',p15:'fc',p16:'ma',p17:'fa',p18:'mo',p19:'rb',p20:'mo',p21:'ma',p22:'mo'};
+// [語速, 音高]：小孩高、長輩低慢、機器人平板
+const ROLE_VOX={fc:[1.08,1.55],mc:[1.1,1.3],fa:[1,1.05],ma:[.98,.8],fo:[.88,.85],mo:[.86,.62],rb:[1.12,.5]};
+// 裝置上的聲音名稱：女聲、男聲、奶奶、爺爺（Mac 有 美佳／Flo／Sandy／Shelley／Eddy／Reed／Rocko／Grandma／Grandpa；安卓多半只有一兩種，就靠音高語速分出角色）
+const VN={f:/美佳|Mei-?Jia|Flo|Sandy|Shelley|Hsiao(Chen|Yu)|female|女/i,m:/Eddy|Reed|Rocko|YunJhe|male|男/i,fo:/Grandma|奶奶|阿嬤/i,mo:/Grandpa|爺爺|阿公/i};
+function twAll(){try{return (speechSynthesis.getVoices()||[]).filter(v=>/zh[-_]TW|zh[-_]Hant|cmn[-_]Hant/i.test(v.lang)||/臺灣|台灣|Taiwan/i.test(v.name))}catch(e){return[]}}
+function roleVoice(role,i){const all=twAll();if(!all.length)return twPick();const pick=re=>all.filter(v=>re.test(v.name)&&!(re!==VN.fo&&VN.fo.test(v.name))&&!(re!==VN.mo&&VN.mo.test(v.name)));
+  let pool=role==='fo'?pick(VN.fo):role==='mo'?pick(VN.mo):[];if(!pool.length)pool=/^f/.test(role)?pick(VN.f):/^m|rb/.test(role)?pick(VN.m):[];if(!pool.length)pool=pick(VN.f).length?pick(VN.f):all;
+  return pool[i%pool.length]}
+const SAYS=[(o,m)=>`我是${o.n}，我的必殺技是「${m}」！`,(o,m)=>`${o.hi}看我的「${m}」！`,(o,m)=>`嘿嘿，小心我的必殺技「${m}」喔！`,(o,m)=>`${o.n}來了！準備接招，「${m}」！`];
+let OPPT=0,OPPN={};
 function oppSay(i){if(store.mute)return;const o=OPP[i],g=SIG[i];if(!o||!g)return;clearTimeout(OPPT);let d=0;
-  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const f=CHAR_SND[o.a];if(f)d=f(AC.currentTime+.03)}catch(e){}
-  try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=twV(new SpeechSynthesisUtterance(`我是${o.n}，我的必殺技是「${g.m}」！`));const vx=OPP_VOX[o.a]||(i<ANIMALS?[1.1,1.6]:[1.05,1.35]);u.rate=vx[0];u.pitch=vx[1];OPPT=setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){}},d*1000+80)}catch(e){}}
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const f=CHAR_SND[o.a];SJ=.9+Math.random()*.2;if(f)d=f(AC.currentTime+.03);SJ=1}catch(e){SJ=1}
+  try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const k=OPPN[i]=((OPPN[i]??-1)+1)%SAYS.length;const role=OPP_ROLE[o.a]||'fc';
+    const u=new SpeechSynthesisUtterance(SAYS[k](o,g.m));u.lang='zh-TW';const v=roleVoice(role,i);if(v)u.voice=v;const vx=ROLE_VOX[role];
+    const jit=.96+Math.random()*.08;u.rate=vx[0]*jit;u.pitch=Math.min(2,vx[1]*(v&&(VN.fo.test(v.name)||VN.mo.test(v.name))?1.15:1));OPPT=setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){}},d*1000+80)}catch(e){}}
 function sayMove(text){if(store.mute||store.nv)return;try{if(!window.speechSynthesis)return;speechSynthesis.cancel();setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(text);twV(u);u.rate=1.05;u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}},1100)}catch(e){}}
 // 印章外框（寬 400、高 180 的座標）
 const FR=(()=>{const K='#1d1d24',pts=(N,f)=>{let d='';for(let k=0;k<N;k++){const a=k/N*Math.PI*2,[x,y]=f(a,k);d+=(k?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d+'Z'},
@@ -3151,7 +3166,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.48.0',APP_DATE='2026-12-21';
+const APP_VER='1.49.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3223,8 +3238,12 @@ ${g}
 <div class="spt"><div class="nm"><h1>圍棋小教室</h1><span class="seal" aria-hidden="true">棋</span></div><p>今天也來下一盤</p></div>`;
   document.body.appendChild(el);
   if(o.freeze!=null){el.dataset.f=o.freeze;return}
-  const T=[0,280,420,700,840,1150,1500],ts=T.map((t,i)=>setTimeout(()=>el.dataset.f=i,t));
-  const end=()=>{ts.forEach(clearTimeout);clearTimeout(te);el.remove()},te=setTimeout(end,2000);
+  // v1.49.0 加長成 3 秒，每一格的字用台灣人聲念出來（音效關掉不念；瀏覽器若擋下「還沒點過畫面就出聲」就安靜播完）
+  const T=[0,500,750,1250,1450,1900,2450],SAY=['對弈','黑先，落子','','白應，無悔','','手談。圍棋小教室','今天也來下一盤！'];
+  const say=t=>{if(!t||store.mute||!window.speechSynthesis)return;try{const u=twV(new SpeechSynthesisUtterance(t));u.rate=1.05;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}};
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  const ts=T.map((t,i)=>setTimeout(()=>{el.dataset.f=i;say(SAY[i])},t));
+  const end=()=>{ts.forEach(clearTimeout);clearTimeout(te);if(el.isConnected){el.remove();try{speechSynthesis.cancel()}catch(e){}}},te=setTimeout(()=>{ts.forEach(clearTimeout);el.remove()},3000);
   el.addEventListener('click',end);addEventListener('keydown',end,{once:true});
 }
 /* 開場動畫：每次打開（同一個分頁只播一次）；線上對弈邀請連結、測試環境不播 */

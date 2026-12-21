@@ -448,3 +448,8 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - CHAR_SND[o.a](t) 回傳秒數：積木 vo()（振盪器＋滑音／顫音／AM／濾波）、nz()（噪音＋濾波）、bell()（鐘的非諧泛音）。
 - oppSay(i)：先 CHAR_SND，等聲音長度後 speechSynthesis 說「我是X，我的必殺技是「Y」！」；OPP_VOX 調語速音高。
 - 驗證法：把 AC 換成 OfflineAudioContext 逐一 render，看峰值 <1、RMS 不要太小。
+
+## v1.49.0 角色聲音多樣化＋開場念字
+- OPP_ROLE 角色類型（fc/mc/fa/ma/fo/mo/rb）→ roleVoice() 依 VN 名稱挑台灣語音（Mac 有 美佳/Flo/Sandy/Shelley/Eddy/Reed/Rocko/Grandma/Grandpa；安卓通常一兩種，靠 ROLE_VOX 音高語速區分）。
+- SAYS 四句台詞依 OPPN 輪流；SJ 讓 CHAR_SND 每次音高 0.9～1.1 隨機。
+- 開場 splash 3 秒，T=[0,500,750,1250,1450,1900,2450]，SAY 對應每格念字；瀏覽器沒點過畫面可能擋聲音（屬正常）。
