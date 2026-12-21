@@ -1,4 +1,5 @@
 # 找比賽：每天台灣時間 06:00 整理一次全台公開比賽公告，有變才更新 competitions.json
+# 同時換上當天的節日安裝圖示（tools/set_icon.mjs），換月或農曆節日才會有變化
 name: 更新比賽資料
 on:
   schedule:
@@ -17,11 +18,12 @@ jobs:
         with:
           node-version: 22
       - run: node tools/fetch_competitions.mjs competitions.json
+      - run: node tools/set_icon.mjs
       - name: 有變才提交
         run: |
           git config user.name "competitions-bot"
           git config user.email "competitions-bot@users.noreply.github.com"
-          git add competitions.json
+          git add competitions.json icon-512.png icon-192.png icon-180.png sw.js
           if git diff --cached --quiet; then echo "沒有變化"; exit 0; fi
-          git commit -m "比賽資料每日更新"
+          git commit -m "比賽資料、節日圖示每日更新"
           git push

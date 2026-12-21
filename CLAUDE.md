@@ -411,3 +411,10 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - CMP.msg（已更新／已是最新／連不上網路）只顯示一分鐘（CMP.mt）；更新後 CMP.fk='' 讓分頁重新量。
 - 按鈕只能重抓網站上的 competitions.json，抓不到主辦單位的新公告；新公告靠 GitHub 排程每天 06:00 整理。
 - 手機（≤600 寬）.srcx 來源說明隱藏，只留更新時間。375×560 一頁只放得下 1 場是舊有情形。
+
+## v1.45.0 每月節日安裝圖示（2026-12-21）
+- 12 款在 icons/icon-mNN.svg 與 -512／-192／-180.png，由 tools/gen_icons.py 產生（要 Chrome＋sips；改圖改這支再重跑）。樣稿：設計樣稿/安裝圖示_12個月.png。參考巴菲遠每月節日 logo 的配置。
+- tools/set_icon.mjs：依台北日期挑月份（春節前後 4 天→2、元宵±3→3、端午前 7 天→6、中秋前 7 天→9；LUNAR 表到 2032，之後要補），複製成 icon-512／192／180.png，並把 sw.js 的 V 改成 'weiqi-v2-mNN'（換圖示才清快取，已安裝的 App 會拿到新圖示）。
+- 每次改版的流程要加：node tools/set_icon.mjs（在 npm test 前後皆可），並 git add icon-*.png sw.js。
+- GitHub 每日 06:00「更新比賽資料」排程也會跑 set_icon.mjs，有變才提交。
+- 限制：安卓 APK 的桌面圖示是打包在 APK 裡的，不會跟著換；iPhone 加到主畫面後圖示不會更新（新加的才是新款）；安卓 Chrome 安裝的網頁 App 會在一兩天內自動換。

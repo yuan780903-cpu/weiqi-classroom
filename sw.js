@@ -1,8 +1,9 @@
 // 圍棋小教室的離線快取。
 // 改了 kata.js、圖示或這支檔案的快取規則時，把 V 的數字加一，舊快取會自動清掉。
+// V 後面的 -mNN 是節日圖示的月份，由 tools/set_icon.mjs 自動改（換圖示時舊快取跟著清掉）。
 // 只是「不快取某種檔案」（例如 .apk）不用改 V，因為舊快取裡本來就沒有它。
 // index.html 每次都先上網拿新的（3 秒內沒回應或離線才用快取），所以只改 index.html 不用動 V。
-const V = 'weiqi-v2'; // v2（1.31.0）：manifest 改成可橫放，換版讓已安裝的 App 拿到新的 manifest
+const V = 'weiqi-v2-m12'; // v2（1.31.0）：manifest 改成可橫放，換版讓已安裝的 App 拿到新的 manifest
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
