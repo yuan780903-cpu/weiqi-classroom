@@ -2506,7 +2506,7 @@ function renderCRF(){VIEW='cmprecf';const f=CRF,stp=(k)=>`<span class="stp"><but
    <span class="k">戰績</span><span class="crwl"><span>贏</span>${stp('w')}<span>輸</span>${stp('l')}</span>
    <span class="k">名次</span><span class="chips">${rks.map(([v,l])=>f.rk>3&&(v===2||v===3)?'':f.rk>3&&v===-1?`<span class="stp sm on"><button class="btn" data-act="cr-n" data-k="rk" data-v="-1" aria-label="名次減一">－</button><b>第 ${f.rk} 名</b><button class="btn" data-act="cr-n" data-k="rk" data-v="1" aria-label="名次加一">＋</button></span>`:`<button class="chip${rkOn(v)?' on':''}" aria-pressed="${rkOn(v)}" data-act="cr-rk" data-v="${v}">${l}</button>`).join('')}</span></div>
   <div class="fm"><span class="k">心情</span><span class="chips">${CR_MOOD.map(m=>`<button class="chip${f.mood===m?' on':''}" aria-pressed="${f.mood===m}" data-act="cr-mood" data-v="${m}">${m}</button>`).join('')}</span></div>
-  <div class="crnote"><label class="k" for="crNote">學到什麼（可不填）</label><textarea id="crNote" class="in" maxlength="120" placeholder="例如：第 3 盤太急著吃子，下次先數氣。">${esc(f.note)}</textarea></div>
+  <div class="crnote"><label class="k" for="crNote">學到什麼（可不填）</label><textarea id="crNote" class="in" maxlength="120" placeholder="學到什麼？例如：第 3 盤太急著吃子，下次先數氣。">${esc(f.note)}</textarea></div>
   <button class="btn pri mkgo" data-act="cr-save">存起來</button></section>`}
 function crRead(){const g=id=>document.getElementById(id);if(!CRF)return;if(g('crName'))CRF.name=g('crName').value.trim();if(g('crD')&&g('crD').value)CRF.d=g('crD').value;if(g('crG'))CRF.grp=g('crG').value.trim();if(g('crNote'))CRF.note=g('crNote').value.trim()}
 function renderCRD(id){VIEW='cmprecd';const r=crAll().find(x=>x.id===id);if(!r){location.replace('#cmprec');return}
@@ -3076,7 +3076,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.45.1',APP_DATE='2026-12-21';
+const APP_VER='1.45.2',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3698,6 +3698,17 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
 /* 找比賽：一鍵更新比賽資料（來源說明旁邊） */
 .cupd{display:flex;align-items:center;gap:10px}.cupd .src{flex:1;text-align:left!important}.cupd .src b{color:var(--ink)}.cupd .btn{flex:none;min-height:44px;white-space:nowrap}
 @media (max-width:600px){.cupd .srcx{display:none}}
+/* v1.45.2 最矮的手機（375×560）：必殺技頁顏色排一列、外框只顯示下一個要解鎖的；比賽紀錄表單的心得欄變矮、標題收進提示字，「存起來」才不會被底部選單蓋住 */
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){
+#app .skcol{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+#app .skcol button{padding:0 1px;font-size:13px;min-width:0;gap:0}
+#app .skcol button i{display:none}
+#app .skfr .lock~.lock{display:none}
+#app .skm{gap:6px}
+#app .crnote .k{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#crNote{height:46px;min-height:46px;resize:none}
+#app .crf{gap:2px}
+}
 </style>
 
 </body>
