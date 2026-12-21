@@ -152,7 +152,14 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   #v-home>.tab:not([hidden]){height:100%;display:flex;flex-direction:column}
   .spine{font-size:min(88px,6.4cqh)}
   .rows.two{flex:1;min-height:0;grid-auto-rows:1fr}.rows.two li{display:flex;min-height:0}.rows.two a{flex:1;min-height:0;align-content:center}
+  #v-home .cta{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(44px,1fr);gap:8px;align-content:stretch}
+  #v-home .cta .btn{min-height:0;height:auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:8px 14px;gap:2px;font-size:clamp(17px,2.6cqh,24px);font-weight:800;border-radius:14px}
+  #v-home .cta .btn[data-sub]::after{content:attr(data-sub);font-size:clamp(13px,1.7cqh,16px);font-weight:500;opacity:.78;line-height:1.3}
+  #v-home .cta #goOn{grid-column:span 3;font-size:clamp(22px,3.4cqh,32px)}
+  #v-home .cta .btn.sm{font-size:clamp(14px,1.9cqh,17px);font-weight:600}
 }
+#v-home .cta.tight .btn[data-sub]::after{display:none}#v-home .cta.tight .btn{padding:2px 12px;line-height:1.2}#v-home .cta.tight #goOn{font-size:min(24px,3cqh)}.hero.tight .lead{display:none}#v-home .cta.tight2 #goOn{grid-column:auto;font-size:18px}
+@container (max-height:840px) and (min-width:600px){#v-home .cta{grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(40px,1fr);gap:6px}#v-home .cta #goOn{grid-column:span 4}#v-home .cta .btn:not(#goOn){font-size:15px;white-space:nowrap;padding:2px 8px}}
 /* 手機直向：裝飾的棋盤和動物列收起來，上課／影片卡片兩欄，選角改成頭像格子（名字在下面的角色卡） */
 @media (max-aspect-ratio:5/4) and (max-width:600px){
   #v-home{padding:10px 12px}
@@ -162,7 +169,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   .heroR .stamp{width:48px;height:48px;font-size:15px}
   .cast{display:none}
   .saves{margin-top:8px;padding:8px 12px;gap:6px}.sv1 b{font-size:20px}.sv1 span{font-size:13px}.prog{font-size:16px}
-  .cta{gap:8px;margin-top:8px}.cta .btn{min-height:48px;padding:4px 12px;font-size:17px}
+  .cta{gap:8px;margin-top:8px}.cta .btn{min-height:48px;padding:4px 12px;font-size:17px}#v-home .cta{grid-template-columns:1fr 1fr}#v-home .cta #goOn{grid-column:span 2}#v-home .cta .btn{padding:6px 12px}
   .note{margin-top:auto;padding:8px 14px;font-size:16px}.note summary{font-size:18px}
   .sec{padding:0 0 6px;margin-bottom:8px;border-bottom-width:4px}.sec h2{font-size:24px}.sec p{font-size:15px}
   .rows.two{grid-template-columns:1fr 1fr;gap:8px;margin-top:0}
@@ -220,7 +227,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   <div class="slots" id="slots"></div>
   <form id="newP"><input id="pname" maxlength="8" autocomplete="off" placeholder="輸入名字：登入、新增或改名" aria-label="玩家名字"><button class="btn" type="submit">登入</button><button class="btn" type="button" id="renameP">改名</button></form>
 </section>
-<div class="cta"><a class="btn pri" id="goOn" href="#lessons">開始上課</a><a class="btn" id="goDaily" href="#daily">今日三題</a><a class="btn" id="goAdapt" href="#adapt">程度挑戰</a><a class="btn" href="#timed">限時挑戰</a><a class="btn" href="#book">練習本</a><a class="btn" id="goQuest" href="#week">本週任務</a><a class="btn" id="goWrong" href="#wrong" hidden>錯題本</a><a class="btn" href="#records">對戰紀錄</a><a class="btn" id="goInst" href="#install">安裝成 App</a><a class="btn" id="goApk" href="https://yuan780903-cpu.github.io/weiqi-classroom/weiqi-classroom.apk" download>下載安卓安裝檔</a></div>
+<div class="cta"><a class="btn pri" id="goOn" href="#lessons">開始上課</a><a class="btn" id="goDaily" href="#daily" data-sub="每天三題，連續做">今日三題</a><a class="btn" id="goAdapt" href="#adapt" data-sub="題目跟著程度變">程度挑戰</a><a class="btn" href="#timed" data-sub="一分鐘答越多越好">限時挑戰</a><a class="btn" href="#book" data-sub="初階、中階、高階">練習本</a><a class="btn" id="goQuest" href="#week" data-sub="完成拿徽章">本週任務</a><a class="btn" id="goWrong" href="#wrong" data-sub="做錯的題再練" hidden>錯題本</a><a class="btn" href="#records" data-sub="看自己下過的棋">對戰紀錄</a><a class="btn sm" id="goInst" href="#install">安裝成 App</a><a class="btn sm" id="goApk" href="https://yuan780903-cpu.github.io/weiqi-classroom/weiqi-classroom.apk" download>下載安卓安裝檔</a></div>
 <ul class="cast" id="cast" aria-label="教室裡的朋友"></ul>
 <details class="note">
   <summary>給爸媽的說明<small class="ver" id="ver"></small></summary>
@@ -990,7 +997,26 @@ const LESSONS=[
  {say:'復習時間！直三的要點在哪裡？',board:['.......','.......','.......','.......','XXXXXX.','OOOOOX.','O...OX.'],task:{type:'choice',opts:['旁邊','中間'],ans:1},ok:'中間。',no:'三個空點的正中間。'},
  {say:'直四是活棋還是死棋？',board:['.....','.....','.....','.....','.....'],task:{type:'choice',opts:['活棋','死棋'],ans:0},ok:'活棋。',no:'直四怎麼點都能分出兩隻眼。'},
  {say:'接下來 8 題混合練習：接不歸、對殺、點眼、做活。',board:['.....','.....','.....','.....','.....'],task:{type:'choice',opts:['開始'],ans:0},ok:'加油！'},
- {drill:['接不歸','對殺','點眼','做活'],k:[2,2,2,2]}]}
+ {drill:['接不歸','對殺','點眼','做活'],k:[2,2,2,2]}]},
+{t:'金角銀邊草肚皮',d:'開局先下角，再下邊',steps:[
+ {say:'圍一樣大的地，角上用的棋子最少，中間最多。開局先下哪裡？',board:['.........','.........','.........','.........','.........','.........','.........','.........','.........'],mark:[[2,2],[4,2],[4,4]],task:{type:'choice',opts:['角','邊','中間'],ans:0},ok:'角！大家常說「金角、銀邊、草肚皮」：角最值錢。',no:'角有兩邊是棋盤的邊，幫你圍地，最省棋子。'},
+ {say:'開局第一手，請下在任何一個角的星位或小目（離邊第三、四條線的地方）。',board:['.........','.........','.........','.........','.........','.........','.........','.........','.........'],task:{type:'point',pts:[[2,2],[6,2],[2,6],[6,6],[2,3],[3,2],[5,2],[6,3],[2,5],[3,6],[5,6],[6,5]]},ok:'很好！先佔角，是開局最重要的一步。',no:'下在角上，離邊三、四條線的地方。'},
+ {say:'第一手下在最邊邊的第一條線上，好不好？',board:['.........','.........','.........','.........','.........','.........','.........','.........','.........'],mark:[[0,0],[4,0]],task:{type:'choice',opts:['好','不好'],ans:1},ok:'不好。第一線太低，圍不到地，也很容易被吃。',no:'太靠邊的棋，裡面能圍的地太少。'}]},
+{t:'守角、掛角、拆邊',d:'開局前幾手怎麼下',steps:[
+ {say:'黑棋有一個角，白棋也有一個角。還有兩個空角，黑棋再佔一個。',board:['.........','.........','......X..','.........','.........','.........','..O......','.........','.........'],task:{type:'point',pts:[[2,2],[2,3],[3,2],[6,6],[5,6],[6,5]]},ok:'佔到第二個角了！空角是開局最大的地方。',no:'找還沒有人下的角。'},
+ {say:'在自己的角旁邊再下一手，讓角更安全，這叫「守角」。白棋來靠近你的角，叫做什麼？',board:['.........','.........','....O.X..','.........','.........','.........','.........','.........','.........'],mark:[[4,2]],task:{type:'choice',opts:['守角','掛角'],ans:1},ok:'掛角。靠近對方的角，不讓對方圍得太舒服。',no:'靠近別人的角，叫掛角。'},
+ {say:'沿著邊隔一兩格再下一手，叫「拆邊」。為什麼不要拆太遠？',board:['.....','.....','.....','.....','.....'],task:{type:'choice',opts:['中間會被打進來','會變成雙活'],ans:0},ok:'對！拆太遠，中間空太大，對方就打進來了。',no:'中間空太大，對方可以下進去。'}]},
+{t:'收官',d:'最後把邊界補好',steps:[
+ {say:'快下完的時候，雙方會把地盤的邊界補好，這叫「收官」。A 地方下了多 3 目、B 地方多 1 目，先下哪裡？',board:['.....','.....','.....','.....','.....'],task:{type:'choice',opts:['A（3 目）','B（1 目）'],ans:0},ok:'先下大的！收官就是從大的地方開始下。',no:'目數大的先下。'},
+ {say:'黑棋的牆有一個缺口，白棋下一手就會闖進黑地。把缺口補起來。',board:['...XO..','...XO..','...XO..','...XO..','..X.O..','...XO..','...XO..'],task:{type:'point',pts:[[3,4]]},ok:'補好了！牆圍起來，地盤就安全了。',no:'找黑色牆壁上的缺口。'},
+ {say:'兩邊的地都圍好了，中間剩一個誰也不是的空點。這個點下了會多一目嗎？',board:['...XO..','...XO..','...XO..','..X.O..','...XO..','...XO..','...XO..'],mark:[[3,3]],task:{type:'choice',opts:['會','不會'],ans:1},ok:'不會。這種點叫「單官」，下不下都一樣，最後補一下就好。',no:'左右都已經是別人的牆，誰下都不會多地。'}]},
+{t:'第一盤 9 路棋',d:'黑貓老師陪你一步一步下',steps:[
+ {say:'第一手先佔角。請下在右上角的星位。',board:['.........','.........','.........','.........','.........','.........','.........','.........','.........'],mark:[[6,2]],task:{type:'point',pts:[[6,2]]},ok:'下得好！',no:'下在三角形的地方。'},
+ {say:'白棋佔了左下角。黑棋再佔一個角：右下角星位。',board:['.........','.........','......X..','.........','.........','.........','..O......','.........','.........'],mark:[[6,6]],task:{type:'point',pts:[[6,6]]},ok:'下得好！',no:'下在三角形的地方。'},
+ {say:'白棋也佔了左上角。四個角都有人了，黑棋下在正中間「天元」，把自己兩個角連成一片。',board:['.........','.........','..O...X..','.........','.........','.........','..O...X..','.........','.........'],mark:[[4,4]],task:{type:'point',pts:[[4,4]]},ok:'下得好！',no:'下在三角形的地方。'},
+ {say:'白棋從左邊靠過來。黑棋往上下一手，在上面築一道牆。',board:['.........','.........','..O...X..','.........','...OX....','.........','..O...X..','.........','.........'],mark:[[4,2]],task:{type:'point',pts:[[4,2]]},ok:'下得好！',no:'下在三角形的地方。'},
+ {say:'白棋也往上走。黑棋再往下面下一手，把牆補完整。',board:['.........','.........','..OOX.X..','.........','...OX....','.........','..O...X..','.........','.........'],mark:[[4,6]],task:{type:'point',pts:[[4,6]]},ok:'下得好！',no:'下在三角形的地方。'},
+ {say:'黑棋的牆在右邊，白棋的牆在左邊。牆圍起來的地，哪一邊比較大？',board:['.........','.........','..OOX.X..','.........','...OX....','.........','..OOX.X..','.........','.........'],task:{type:'choice',opts:['黑棋（右邊）','白棋（左邊）'],ans:0},ok:'黑棋的地比較大！以後兩邊再把邊界補好，數一數地就知道誰贏。接下來去「對戰」找動物棋友下吧！',no:'數數看牆的右邊和左邊，各有幾排空地。'}]}
 ];
 // 技巧題庫：闖關的每一關會依序抽一題（並翻轉、旋轉）
 const POOL=[
@@ -1564,13 +1590,13 @@ function renderHome(){
   $('tierPick').innerHTML=LV_OPP.map((o,T)=>{const c=OPP[o];return`<button type="button" data-tier="${T}" class="${T===curTier?'on':''}" aria-pressed="${T===curTier}" aria-label="${c.n}，教室 ${c.rank}，第 ${T*5+1} 到 ${T*5+5} 關">${ANI(c.a)}<small>${c.rank}</small></button>`}).join('');
   {const T=curTier,c=OPP[LV_OPP[T]];let b='';for(let k=1;k<=5;k++){const L=T*5+k;b+=L<=lv?`<a class="ok" href="#level-${L}" aria-label="第 ${L} 關，已通過">${L}</a>`:(L===lv+1||store.all)?`<a class="${L===lv+1?'now':''}" href="#level-${L}" aria-label="第 ${L} 關">${L}</a>`:`<span class="no" aria-label="第 ${L} 關，還沒解鎖">${L}</span>`}
     $('tiers').innerHTML=`<section class="tier">${ANI(c.a)}<div><b>${c.n}</b><small>教室 ${c.rank}｜${lvDesc(T)}${T>=10?'｜神經網路':''}</small><p style="margin:4px 0 0;font-size:19px">${c.hi}</p></div><div class="lv">${b}</div></section>`}
-  {const D=store.daily||{},dn=D.d===today();$('goDaily').textContent=dn?`今日三題 ✓ 連續 ${D.streak||1} 天`:'今日三題';$('goAdapt').textContent=`程度挑戰（等級 ${Math.round(store.pl||1)}）`}
+  {const D=store.daily||{},dn=D.d===today();$('goDaily').textContent=dn?`今日三題・連 ${D.streak||1} 天`:'今日三題';$('goDaily').dataset.sub=dn?'今天做完了，明天再來':'每天三題，連續做';$('goAdapt').textContent=`程度挑戰・等級${Math.round(store.pl||1)}`;requestAnimationFrame(fitCta)}
   $('homeProg').textContent=`上課 ${dl}／${LESSONS.length}　技巧題 ${dp}／${POOL.length}　闖關 ${lv}／100`;
-  {const n=Object.keys(store.W||{}).length,du=wkDue().length,g=$('goWrong');g.hidden=!n;g.textContent=du?`錯題本・今天 ${du} 題`:`錯題本（${n}）`;g.classList.toggle('due',du>0)}
+  {const n=Object.keys(store.W||{}).length,du=wkDue().length,g=$('goWrong');g.hidden=!n;g.textContent=du?`錯題本・${du} 題`:`錯題本（${n}）`;g.dataset.sub=du?'今天該複習的題目':'做錯的題再練';g.classList.toggle('due',du>0)}
   {const q=qtCur(),nd=q.t.filter(k=>qtDone(q,k)).length,g=$('goQuest');g.textContent=q.ok?'本週任務完成':`本週任務 ${nd}／3`}
   $('who').textContent='玩家：'+SAVE.cur;cloudLabel(CLOUD.state);
   $('slots').innerHTML=Object.keys(SAVE.profiles).map(n=>`<button type="button" data-p="${esc(n)}" class="${n===SAVE.cur?'on':''}" aria-pressed="${n===SAVE.cur}">${esc(n)}・${SAVE.profiles[n].lv||0} 關</button>`).join('');
-  {const g=$('goOn');if(dl<LESSONS.length){g.href='#lessons';g.textContent=dl?'繼續上課':'開始上課'}else{g.href='#levels';g.textContent=lv>=100?'再闖一次':`挑戰第 ${lv+1} 關`}}
+  {const g=$('goOn');if(dl<LESSONS.length){const nx=LESSONS.findIndex((_,i)=>!store.L[i]);g.href='#lesson-'+(nx+1);g.textContent=dl?'繼續上課':'開始上課';g.dataset.sub=`${lessonLabel(nx)}・${LESSONS[nx].t}`}else{g.href='#levels';g.textContent=lv>=100?'再闖一次':`挑戰第 ${lv+1} 關`;g.dataset.sub=`${LESSONS.length} 堂課都上完了！`}}
   $('unlock').textContent=store.all?'家長：恢復依序解鎖':'家長：全部解鎖'}
 let curTier=-1;
 $('unlock').addEventListener('click',()=>{store.all=!store.all;save();renderHome()});
@@ -2041,7 +2067,9 @@ function phDraw(){const c=$('phc');if(!c||!PH.cv)return;const box=c.parentElemen
         if(PH.dead.has(i)){x.beginPath();x.moveTo(q0-rr,q1-rr);x.lineTo(q0+rr,q1+rr);x.moveTo(q0+rr,q1-rr);x.lineTo(q0-rr,q1+rr);x.lineWidth=3*u;x.strokeStyle='#e4572e';x.stroke()}})}}}
   P.forEach(([px,py],i)=>{x.lineWidth=3*u;x.strokeStyle='#fff';x.beginPath();x.arc(px,py,14*u,0,7);x.stroke();x.strokeStyle='#e4572e';x.lineWidth=2*u;x.beginPath();x.arc(px,py,14*u,0,7);x.moveTo(px-20*u,py);x.lineTo(px+20*u,py);x.moveTo(px,py-20*u);x.lineTo(px,py+20*u);x.stroke();
     x.font=`900 ${17*u}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=4*u;x.strokeStyle='#fff';x.strokeText(i+1,px+22*u,py-22*u);x.fillStyle='#e4572e';x.fillText(i+1,px+22*u,py-22*u)})}
-addEventListener('resize',()=>{if(VIEW==='count')phDraw()});
+addEventListener('resize',()=>{if(VIEW==='count')phDraw();fitCta()});
+// 首頁大按鈕：空間不夠就收起副標，再不夠就收起開場介紹文字（不要擠字、不要被蓋住）
+function fitCta(){const c=document.querySelector('#v-home .cta');if(!c||!c.offsetParent)return;const h=document.querySelector('#v-home .hero');c.classList.remove('tight','tight2');h&&h.classList.remove('tight');const bad=()=>{const n=document.querySelector('#v-home details.note');const lb=Math.max(...[...c.children].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().bottom));return [...c.children].some(b=>b.offsetParent&&(b.scrollHeight>b.clientHeight+3||b.scrollWidth>b.clientWidth+3))||(n&&lb>n.getBoundingClientRect().top+1)};if(bad())c.classList.add('tight');if(bad()&&h)h.classList.add('tight');if(bad())c.classList.add('tight2')}
 function renderCount(){const app=$('app'),back=`<a href="#play">← 對戰</a>`;
   if(PH.step==='pick'||!PH.cv){app.innerHTML=bar('拍照算輸贏','下完棋拍一張，馬上算輸贏','',back)+
     `<div class="phpk"><p class="grp">棋盤大小</p><div class="phn" role="group" aria-label="棋盤大小">${PH_NS.map(n=>`<button type="button" class="btn${PH.n===n?' on':''}" data-act="ph-n" data-k="${n}" aria-pressed="${PH.n===n}">${n} 路</button>`).join('')}</div>
@@ -2365,7 +2393,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.24.0',APP_DATE='2026-12-21';
+const APP_VER='1.25.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -2443,7 +2471,7 @@ body{background:var(--bg)}
 .rows a:active{background:var(--ink)}
 .rows .k{color:var(--soft)}
 .rows .go{display:none}
-.lsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:0 0 10px}.lsg .btn{flex-direction:column;gap:2px;min-height:50px;padding:4px 8px}.lsg .btn b{font-size:16px}.lsg .btn small{font-size:13px;opacity:.85}.rows{counter-reset:ls}.rows li{counter-increment:ls}#lessonList li.rv{counter-increment:none}#lessonList li.rv .k::before{content:'復'}#lessonList li.rv a{background:var(--tint,#fdf3e3)}
+.lsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px;margin:0 0 10px}.lsg .btn{flex-direction:column;gap:2px;min-height:50px;padding:4px 4px;white-space:nowrap}.lsg .btn b{font-size:clamp(14px,3.8vw,16px)}.lsg .btn small{font-size:13px;opacity:.85}.rows{counter-reset:ls}.rows li{counter-increment:ls}#lessonList li.rv{counter-increment:none}#lessonList li.rv .k::before{content:'復'}#lessonList li.rv a{background:var(--tint,#fdf3e3)}
 /* 每一格前面一顆「棋譜數字子」：黑子裡寫第幾課，像棋譜上的手數 */
 .rows .k::before{content:counter(ls);display:inline-grid;place-items:center;width:1.85em;height:1.85em;border-radius:50%;background:var(--ink);color:#fff;margin-right:.45em;font:900 .95em/1 var(--display);vertical-align:.05em;letter-spacing:0}
 @media (min-aspect-ratio:5/4) and (min-width:900px){
