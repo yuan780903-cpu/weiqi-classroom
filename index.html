@@ -1010,7 +1010,7 @@ const LESSONS=[
 {t:'收官',d:'最後把邊界補好',steps:[
  {say:'快下完的時候，雙方會把地盤的邊界補好，這叫「收官」。A 地方下了多 3 目、B 地方多 1 目，先下哪裡？',board:['.....','.....','.....','.....','.....'],task:{type:'choice',opts:['A（3 目）','B（1 目）'],ans:0},ok:'先下大的！收官就是從大的地方開始下。',no:'目數大的先下。'},
  {say:'黑棋的牆有一個缺口，白棋下一手就會闖進黑地。把缺口補起來。',board:['...XO..','...XO..','...XO..','...XO..','..X.O..','...XO..','...XO..'],task:{type:'point',pts:[[3,4]]},ok:'補好了！牆圍起來，地盤就安全了。',no:'找黑色牆壁上的缺口。'},
- {say:'兩邊的地都圍好了，中間剩一個誰也不是的空點。這個點下了會多一目嗎？',board:['...XO..','...XO..','...XO..','..X.O..','...XO..','...XO..','...XO..'],mark:[[3,3]],task:{type:'choice',opts:['會','不會'],ans:1},ok:'不會。這種點叫「單官」，下不下都一樣，最後補一下就好。',no:'左右都已經是別人的牆，誰下都不會多地。'}]},
+ {say:'兩邊的地都圍好了，中間剩一個誰也不是的空點。這個點下了，會多圍到地嗎？',board:['...XO..','...XO..','...XO..','..X.O..','...XO..','...XO..','...XO..'],mark:[[3,3]],task:{type:'choice',opts:['會','不會'],ans:1},ok:'不會。這種點叫「單官」，圍不到地。不過我們對戰是「數子」，棋子本身也算 1 點，所以結束前把單官下掉，可以多 1 點。',no:'左右都已經是別人的牆，誰下都圍不到地。'}]},
 {t:'第一盤 9 路棋',d:'黑貓老師陪你一步一步下',steps:[
  {say:'第一手先佔角。請下在右上角的星位。',board:['.........','.........','.........','.........','.........','.........','.........','.........','.........'],mark:[[6,2]],task:{type:'point',pts:[[6,2]]},ok:'下得好！',no:'下在三角形的地方。'},
  {say:'白棋佔了左下角。黑棋再佔一個角：右下角星位。',board:['.........','.........','......X..','.........','.........','.........','..O......','.........','.........'],mark:[[6,6]],task:{type:'point',pts:[[6,6]]},ok:'下得好！',no:'下在三角形的地方。'},
@@ -1413,16 +1413,32 @@ try{const r=JSON.parse(localStorage.getItem(KEY2)||'null');if(r&&r.profiles)SAVE
   else{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.L&&o.P)SAVE.profiles[SAVE.cur]=Object.assign(fresh(),o)}}catch(e){}
 if(!SAVE.profiles[SAVE.cur])SAVE.profiles[SAVE.cur]=fresh();
 let store=SAVE.profiles[SAVE.cur];
-function save(){try{localStorage.setItem(KEY2,JSON.stringify(SAVE))}catch(e){}cloudPush()}
+// 存檔：空間滿了先把舊棋譜縮減再試一次，還是存不進去就提醒一次（不默默丟進度）
+let SAVE_WARN=0;
+function save(){const put=()=>localStorage.setItem(KEY2,JSON.stringify(SAVE));try{put()}catch(e){
+  try{for(const p of Object.values(SAVE.profiles||{})){if(Array.isArray(p.sgf)&&p.sgf.length>2)p.sgf=p.sgf.slice(-2);if(Array.isArray(p.log))p.log=p.log.slice(-40)}put()}catch(e2){
+    if(!SAVE_WARN){SAVE_WARN=1;setTimeout(()=>alert('這台裝置的存檔空間滿了，已經先清掉一些舊棋譜，但最新進度還是可能沒存到。請家長清出手機或瀏覽器的空間，再重新打開。'),50)}}}cloudPush()}
 // 雲端存檔：開啟的人有登入 Claude、而且有權限時，才會同步；否則只存在這台裝置
 const CLOUD={ref:null,ready:false,busy:false,dirty:false,last:'',state:'local'};
 const CLOUDTXT={local:'存在這台裝置',wait:'正在讀取雲端存檔…',ok:'雲端存檔已同步',fail:'雲端存不進去，先存在這台裝置',offline:'讀不到雲端，先存在這台裝置'};
 function cloudLabel(s){CLOUD.state=s;const e=document.getElementById('cloud');if(e)e.textContent=CLOUDTXT[s]}
 function mergeSave(b){for(const n of Object.keys(b.profiles||{})){const p=b.profiles[n],q=SAVE.profiles[n];if(!p||typeof p!=='object')continue;
-  if(!q){SAVE.profiles[n]=Object.assign(fresh(),{L:p.L||{},P:p.P||{},lv:+p.lv||0,all:!!p.all,mute:!!p.mute,bgm:p.bgm,daily:p.daily,pl:+p.pl||1,hc:p.hc||{},log:Array.isArray(p.log)?p.log.slice(-100):[]});continue}
+  if(!q){const z=Object.assign(fresh(),{L:p.L||{},P:p.P||{},lv:+p.lv||0,all:!!p.all,mute:!!p.mute,bgm:p.bgm,daily:p.daily,pl:+p.pl||1,hc:p.hc||{},log:Array.isArray(p.log)?p.log.slice(-100):[]});mergeRest(z,p);SAVE.profiles[n]=z;continue}
   Object.assign(q.L,p.L||{});Object.assign(q.P,p.P||{});q.lv=Math.max(q.lv||0,+p.lv||0);q.all=q.all||!!p.all;q.pl=Math.max(q.pl||1,+p.pl||1);
   if(p.daily&&(!q.daily||String(p.daily.d)>String(q.daily.d)))q.daily=p.daily;
-  if(Array.isArray(p.log)){const seen=new Set((q.log||[]).map(e=>e.t));q.log=(q.log||[]).concat(p.log.filter(e=>e&&!seen.has(e.t))).sort((x,y)=>x.t-y.t).slice(-100)}}}
+  if(Array.isArray(p.log)){const seen=new Set((q.log||[]).map(e=>e.t));q.log=(q.log||[]).concat(p.log.filter(e=>e&&!seen.has(e.t))).sort((x,y)=>x.t-y.t).slice(-100)}
+  mergeRest(q,p)}}
+// 其他進度（練習本、錯題本、必殺技、徽章、週任務、棋譜、比賽…）也合併，免得新裝置的空白資料蓋掉雲端
+// 設定類保留這台的；數字取大；清單合併去重（有 id 的照 id），長度不超過兩邊較長的那份；物件逐項合併
+const MG_KEEP=new Set(['L','P','lv','all','pl','daily','log','mute','bgm','rd','nv','xp','coord','CK','hc']);
+function mgKey(e){return e&&typeof e==='object'?(e.id!=null?'i'+e.id:e.t!=null?'t'+e.t:JSON.stringify(e)):JSON.stringify(e)}
+function mgVal(a,b){if(a===undefined)return b;if(b===undefined||b===null)return a;
+  if(Array.isArray(a)&&Array.isArray(b)){const seen=new Set(a.map(mgKey)),out=a.concat(b.filter(e=>!seen.has(mgKey(e))));return out.slice(-Math.max(a.length,b.length))}
+  if(a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){for(const k of Object.keys(b))a[k]=mgVal(a[k],b[k]);return a}
+  if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);if(typeof a==='boolean'&&typeof b==='boolean')return a||b;return a}
+function mergeRest(q,p){for(const k of Object.keys(p)){if(MG_KEEP.has(k)){if(q[k]===undefined)q[k]=p[k];continue}
+  if(k==='qt'){if(p.qt&&(!q.qt||String(p.qt.w)>String(q.qt.w)))q.qt=p.qt;continue}
+  q[k]=mgVal(q[k],p[k])}}
 function cloudPush(){if(!CLOUD.ready)return;if(CLOUD.busy){CLOUD.dirty=true;return}
   const json=JSON.stringify({profiles:SAVE.profiles});if(json===CLOUD.last)return;CLOUD.busy=true;
   CLOUD.ref.set({json,at:Date.now()}).then(()=>{CLOUD.last=json;cloudLabel('ok')},()=>cloudLabel('fail')).then(()=>{CLOUD.busy=false;if(CLOUD.dirty){CLOUD.dirty=false;cloudPush()}})}
@@ -2545,7 +2561,7 @@ function route(){stopPL();stopTimed();if(location.hash!=='#clock')ckPause();PL=n
   const show=()=>{home.hidden=true;app.hidden=false};let tab=m?m[1]+'s':h;
   if(m&&m[1]==='lesson'&&LESSONS[k-1]){show();openDeck('lesson',k-1)}
   else if(m&&m[1]==='video'&&VIDEOS[k-1]){show();openVideo(k-1)}
-  else if(m&&m[1]==='level'&&k>=1&&k<=100){show();openDeck('level',k)}
+  else if(m&&m[1]==='level'&&k>=1&&k<=100){if(k>(store.lv||0)+1&&!store.all){location.replace('#level-'+Math.min(100,(store.lv||0)+1));return}show();openDeck('level',k)}  // 還沒解鎖的關卡不能用網址直接跳
   else if(h==='practice'){show();renderBank()}
   else if(h==='book'){show();renderBooks();tab='practice'}
   else if(/^book-[1-3]$/.test(h)){show();renderBookUnits(+h[5]);tab='practice'}
@@ -2647,7 +2663,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.30.0',APP_DATE='2026-12-21';
+const APP_VER='1.31.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -2685,6 +2701,16 @@ homeInst();
 addEventListener('hashchange',route);
 route();
 cloudInit();
+// 新版提示：App 開著好幾天也不會錯過更新。回到畫面時（最多 10 分鐘查一次）抓首頁比版本號，較新就在上方出現一條提示，按了才重新載入（不打斷正在下的棋）
+const UPD={at:0,v:'',no:''};
+function verNum(v){return v.split('.').map(x=>+x||0).reduce((a,b)=>a*1000+b,0)}
+function updCheck(force){if(hasClaude()||!/^https?:$/.test(location.protocol)||document.hidden)return;const now=Date.now();if(!force&&now-UPD.at<6e5)return;UPD.at=now;
+  fetch('./?ver='+now,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/APP_VER='([\d.]+)'/.exec(t||'');if(m&&verNum(m[1])>verNum(APP_VER)&&m[1]!==UPD.no){UPD.v=m[1];updShow()}}).catch(()=>{})}
+function updShow(){let el=document.getElementById('upd');if(!el){el=document.createElement('div');el.id='upd';el.setAttribute('role','status');document.body.appendChild(el)}
+  el.innerHTML=`<span>有新版本 ${esc(UPD.v)}</span><button class="btn pri" data-upd="go">更新</button><button class="btn" data-upd="no">等一下</button>`;el.hidden=false}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-upd]');if(!b)return;const el=document.getElementById('upd');if(b.dataset.upd==='go'){try{save()}catch(_){}location.reload()}else{UPD.no=UPD.v;el.hidden=true}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});
+setInterval(()=>updCheck(),18e5);setTimeout(()=>updCheck(true),15000);
 // 離線 App：只在一般網站（https 或本機）註冊；Claude artifact 裡不註冊
 if('serviceWorker' in navigator&&!hasClaude()&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>{
@@ -3042,6 +3068,8 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
 .thbtn{min-height:40px;padding:4px 12px;font-size:15px}
 @media (max-aspect-ratio:5/4){.thg{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.thg{gap:8px}.thc{padding:6px;gap:3px}.thp{padding:6px;gap:4px;min-height:0}.th1{font-size:14px}.thb,.thb2{font-size:12px;padding:2px 6px}.thn{font-size:11px}.th3 .ths{display:none}.th4{display:none}.thn2 b{font-size:19px}.thn2 em{font-size:12px;padding:1px 5px}.thc small{font-size:12px;line-height:1.3}.thnote{font-size:12px;margin-top:6px}}
+#upd{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:60;display:flex;gap:8px;align-items:center;padding:6px 8px 6px 14px;background:var(--card);border:2px solid var(--ink);border-radius:6px;font:700 15px var(--body);color:var(--ink);box-shadow:0 2px 0 var(--ink);width:max-content;max-width:calc(100vw - 16px);white-space:nowrap}
+#upd .btn{min-height:44px;padding:4px 14px;font-size:15px}#upd[hidden]{display:none}
 </style>
 
 </body>

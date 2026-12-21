@@ -296,3 +296,11 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 第 7 課第 3 步 pts 改成 (2,4)(3,4)(4,4) 都算對（lifeKill 驗過都活）；第 11 課第 5 步盤面改成左下角有真眼、上面是假眼（lifeKill 驗過殺得死）。
 - 技巧題庫（>24 題）題號一次列 20 個，`.dg` 按鈕換組。
 - 矮手機（max-width 600、max-height 780 直向）整頁 zoom 排除 .cmp/.cmpd/.myc/.cks/.ck，改用樣式最後的緊湊規則；對手格子級位字 11.5／13px。
+
+## v1.31.0 輕微建議（2026-12-21）
+- manifest orientation any、theme/background #f4efe2；sw.js V 換 weiqi-v2（讓已安裝 App 拿新 manifest），`?ver=` 請求不進快取。
+- 新版提示：`updCheck()` 在回到畫面（最多 10 分鐘一次）、每 30 分鐘、開啟 15 秒後抓 `./?ver=時間` 比 APP_VER（`verNum`），較新顯示 `#upd`；「更新」=save+reload，「等一下」該版不再提示。artifact 裡不跑。
+- `mergeSave` 其餘欄位交給 `mergeRest`：設定類（MG_KEEP）保留本機；qt 取較新週；其他 `mgVal` 數字取大、布林 or、陣列去重（有 id/t 照它）且不超過較長那份、物件逐項合併。
+- route：`#level-N` 超過 store.lv+1（且非全開）就換成目前能玩的關。
+- `save()`：寫不進去先把每位玩家 sgf 縮到 2 份、log 40 筆再試，再失敗 alert 一次（SAVE_WARN）。
+- 第 28 課第 3 步改問「會多圍到地嗎」，並說明數子法下補單官多 1 點。
