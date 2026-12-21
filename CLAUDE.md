@@ -343,3 +343,8 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 拿到的階數 `store.HN[k]=[階,時間]` 只升不降；`store.HNnew` 未看新徽章數（進榮譽榜歸零）。
 - 對局次數另記 `store.HC`（gm 下完、aw 贏電腦、bg 13/19 路贏電腦、ol 線上），取它和 store.log 重算的較大值，舊存檔也算得到。
 - `hnCheck()` 在 save() 一開始跑（try 包住）；gOver／olOver 把回傳句子接在結束訊息後。路由 `#honor`，委派 `hn-`。
+
+## v1.36.1 總檢查修正（2026-12-21）
+- 新 class 名稱前先 grep 有沒有被用過（`.hon` 是講義頁的按鈕列，榮譽榜改 `.hnr`）。
+- 橫向對戰設定 `.sgL .pick.opp` 要用 `minmax(0,1fr)`，不然角色卡內容把格子撐寬、蓋到右欄。
+- 檢查整站一頁一畫面：在瀏覽器跑全路由，找 doc 高度＞視窗、或 overflow 容器 scrollHeight＞clientHeight（375×636、936×600、1280×800）。

@@ -342,10 +342,11 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   #app[data-view="install"] .ih{margin-top:0;border-top:0;padding-top:0;break-before:column}
   #app .sg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr);gap:26px;flex:1;min-height:0;margin-top:6px}
   #app .sgL{display:grid;grid-template-rows:auto 1fr auto 2fr;min-height:0}
-  .sgL .pick.opp:last-child{grid-template-columns:repeat(11,1fr)}
+  .sgL .pick.opp:last-child{grid-template-columns:repeat(11,minmax(0,1fr))}
   #app .sgR{display:flex;flex-direction:column;min-height:0;overflow:auto}
   .sgL .grp{margin:4px 0 4px}
-  .sgL .pick.opp{grid-template-columns:repeat(10,1fr);grid-auto-rows:1fr;gap:6px;margin:0;min-height:0}
+  .sgL .pick.opp{grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-rows:1fr;gap:6px;margin:0;min-height:0}
+  .sgL .pick.opp button{min-width:0;overflow:hidden}
   .sgL .pick.opp button{grid-template-columns:1fr;grid-template-rows:1fr auto auto;justify-items:center;align-items:center;text-align:center;padding:4px 2px;min-height:0;gap:0}
   .sgL .pick.opp button svg{grid-row:auto;width:100%;max-width:86px;height:auto}
   .sgL .pick.opp b{font-size:clamp(13px,1.15vw,16px);align-self:center}
@@ -2701,7 +2702,7 @@ function renderHonor(){VIEW='honor';hnCheck();store.HNnew=0;save();const N=store
     for(let j=gs.length;j<4;j++)html+='<span></span>'}
   const s=HONOR.find(h=>h.k===HNS);let det='點一個徽章，看怎麼拿。';
   if(s){const t=(N[s.k]||[0])[0],v=s.v();det=`<b>${s.n}</b>：${s.how}，${s.a.join('／')} ${s.u}各升一階。你現在 ${v} ${s.u}`+(t<3?`，再 ${s.a[t]-v} ${s.u}就是${HN_T[t+1]}。`:'，三階全拿到了！')}
-  $('app').innerHTML=bar('紀錄','榮譽榜',`<span class="hnsum">${got}／${tot} 階</span>`,'<a href="#records">← 紀錄</a>')+`<section class="hon"><div class="hngrid">${html}</div><p class="hnd" aria-live="polite">${det}</p></section>`}
+  $('app').innerHTML=bar('紀錄','榮譽榜',`<span class="hnsum">${got}／${tot} 階</span>`,'<a href="#records">← 紀錄</a>')+`<section class="hnr"><div class="hngrid">${html}</div><p class="hnd" aria-live="polite">${det}</p></section>`}
 function hnAct(a,b){if(a==='hn-s'){HNS=HNS===b.dataset.k?'':b.dataset.k;renderHonor()}}
 function ckTick(){if(!CK||!CK.run)return;const now=performance.now(),dt=now-CK.last,c=CK.c,who=CK.turn,S=CK.s[who];CK.last=now;
   if(!S.byo){S.t-=dt;if(S.t<=0){if(c.k==='byo'&&c.p>0){S.byo=true;S.pt=c.b*1000+S.t;S.t=0;CK.said=-1;ckSay('讀秒開始');ckBeep(true)}else return ckOver(who)}}
@@ -3037,7 +3038,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.36.0',APP_DATE='2026-12-21';
+const APP_VER='1.36.1',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3318,7 +3319,7 @@ body{background:var(--bg)}
 /* 矮的手機直向（LINE／Safari 內建瀏覽器扣掉網址列、工具列約 375×560～740）：底部選單壓扁，沒有棋盤的頁面整頁等比例縮小，一頁放得下 */
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
   .tabs a{min-height:44px;font-size:15px}.tabs button{min-height:32px;font-size:14px}
-  #v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hon)){zoom:.9}}
+  #v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)){zoom:.9}}
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
   #app:has(>.bw)>.bar{padding-bottom:4px;margin-bottom:4px;min-height:0}#app:has(>.bw)>.bar button{min-height:40px;font-size:15px;padding:2px 10px}
   #app:has(>.bw)>.bar h2{font-size:19px}#app:has(>.bw)>.bar .k{font-size:12px}#app:has(>.bw)>.bar .pg{font-size:20px}
@@ -3328,9 +3329,9 @@ body{background:var(--bg)}
   #app[data-view=count]>.say{grid-template-columns:1fr!important}#app[data-view=count]>.phs{line-height:1.25;font-size:14px}#app[data-view=count]>.phs b{font-size:16px!important}#app[data-view=count]>.phs select{min-height:32px}#app[data-view=count]>.phmo .btn{min-height:40px}
   #app:has(>.bw)>.ctl{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}#app:has(>.bw)>.ctl>.l{display:contents}
   #app:has(>.bw)>.ctl .btn{flex:1 1 44px;min-width:0;min-height:42px;padding:2px 3px;font-size:14px;white-space:nowrap}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:720px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hon)){zoom:.84}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:660px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hon)){zoom:.8}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hon)){zoom:.72}#app[data-view=count]>.say{display:none}#app[data-view=count]>.phs p{margin:0}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:720px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)){zoom:.84}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:660px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)){zoom:.8}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)){zoom:.72}#app[data-view=count]>.say{display:none}#app[data-view=count]>.phs p{margin:0}}
 /* 首頁按鈕多了練習本：矮的橫向螢幕把按鈕排緊一點 */
 @media (min-aspect-ratio:5/4) and (max-height:900px){#v-home .cta{gap:6px}#v-home .cta .btn{min-height:42px;padding:4px 10px;font-size:16px}}
 /* 練習本 */
@@ -3528,12 +3529,12 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
 .olst{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid var(--ink);margin-right:4px;vertical-align:-1px}.olst.b{background:var(--ink)}.olst.w{background:#fff}
 @media (max-width:600px){.mtk:has(.olst) .mkme{display:none}.mtk:has(.olst) .mtc{padding:2px 6px}}
 #app:has(>.bw)>.ctl>.l.olsays{display:flex;flex:1 1 100%;gap:4px}
-.go:has(.olgo){grid-template-columns:auto 1fr auto}.go .olgo{display:grid;place-items:center;text-align:center;line-height:1.15;padding:2px 10px}
+.go:has(.olgo){grid-template-columns:auto 1fr auto}.go:has(.olgo) .btn{white-space:nowrap}.sgR .go:has(.olgo){grid-template-columns:1fr 1.25fr 1fr;gap:6px}.sgR .go:has(.olgo) .btn{padding-left:4px;padding-right:4px}.sgR .go:has(.olgo) .btn.pri{font-size:20px}.go .olgo{display:grid;place-items:center;text-align:center;line-height:1.15;padding:2px 10px}
 @media (max-width:420px){.go:has(.olgo){gap:6px}.go:has(.olgo) .btn{font-size:17px;padding:2px 8px}.go:has(.olgo) .btn.pri{font-size:20px}}
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:700px){.olcode b{width:54px;height:64px;font-size:38px}.olpad .btn{min-height:46px}}
 
 /* 榮譽榜：三階用框線區分（單框／雙框／黑底），字也寫「第幾階」 */
-.hon{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;max-width:760px;width:100%;margin:6px auto 0}
+.hnr{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;max-width:760px;width:100%;margin:6px auto 0}
 .hngrid{display:grid;grid-template-columns:1.7em repeat(4,minmax(0,1fr));gap:3px 4px;align-content:start}
 .hng{margin:0;writing-mode:vertical-rl;justify-self:center;align-self:stretch;text-align:center;font:900 15px var(--display);letter-spacing:.3em;color:var(--kaki);border-right:2px solid var(--rule);padding-right:4px}
 .hn{display:flex;flex-direction:column;align-items:center;gap:0;padding:2px;min-height:44px;border:2px solid transparent;border-radius:6px;background:transparent;font:inherit;color:var(--ink);cursor:pointer}
