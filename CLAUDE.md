@@ -269,3 +269,9 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 加題流程：`SEED=新數字 OUT=pool_a.json node tools/gen_book.js`、`SEED=… OUT=pool_b.json node tools/gen_book2.js`、`OUT=pool_c.json node tools/gen_book3.js 種子 60000` → `node tools/append_pool.js pool_a.json pool_b.json pool_c.json`（配額改 QUOTA）→ 刪掉 pool_*.json。
 - append_pool.js 只往 POOL 最後面加（store.P／錯題本用 POOL 題號），會排除和 POOL、WBQ 重複（含翻轉）的題。
 - 注意：闖關 `lvPuzzle` 與每日三題用 `POOL.length` 取餘數，加題後各關對到的題會換，這是預期的。
+
+## 比賽棋鐘（v1.27.0）
+- 路由 `#clock`，`renderClock()`／`ckAct()`；狀態 `CK`（設定存 store.CK，下完一盤 store.CKn+1，之後賽前準備清單要用）。
+- 時間用 performance.now 實算，100ms tick 只更新數字（ckPaint），換邊才整頁重畫。route() 離開 #clock 會 ckPause()。
+- 跑的時候 html 加 `.ckRun` 藏分頁列，並用 Wake Lock 讓螢幕不暗。
+- 比賽功能後續（樣稿在 設計樣稿/比賽功能/）：模擬比賽、我的比賽＋倒數清單、比賽紀錄、建議組別、找比賽（使用者要求直接帶入資料，不要只開別的網站 → 需 Worker／排程抓公開公告，不抄棋時整理的資料）。

@@ -227,7 +227,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   <div class="slots" id="slots"></div>
   <form id="newP"><input id="pname" maxlength="8" autocomplete="off" placeholder="輸入名字：登入、新增或改名" aria-label="玩家名字"><button class="btn" type="submit">登入</button><button class="btn" type="button" id="renameP">改名</button></form>
 </section>
-<div class="cta"><a class="btn pri" id="goOn" href="#lessons">開始上課</a><a class="btn" id="goDaily" href="#daily" data-sub="每天三題，連續做">今日三題</a><a class="btn" id="goAdapt" href="#adapt" data-sub="題目跟著程度變">程度挑戰</a><a class="btn" href="#timed" data-sub="一分鐘答越多越好">限時挑戰</a><a class="btn" href="#book" data-sub="初階、中階、高階">練習本</a><a class="btn" id="goQuest" href="#week" data-sub="完成拿徽章">本週任務</a><a class="btn" id="goWrong" href="#wrong" data-sub="做錯的題再練" hidden>錯題本</a><a class="btn" href="#records" data-sub="看自己下過的棋">對戰紀錄</a><a class="btn sm" id="goInst" href="#install">安裝成 App</a><a class="btn sm" id="goApk" href="https://yuan780903-cpu.github.io/weiqi-classroom/weiqi-classroom.apk" download>下載安卓安裝檔</a></div>
+<div class="cta"><a class="btn pri" id="goOn" href="#lessons">開始上課</a><a class="btn" id="goDaily" href="#daily" data-sub="每天三題，連續做">今日三題</a><a class="btn" id="goAdapt" href="#adapt" data-sub="題目跟著程度變">程度挑戰</a><a class="btn" href="#timed" data-sub="一分鐘答越多越好">限時挑戰</a><a class="btn" href="#book" data-sub="初階、中階、高階">練習本</a><a class="btn" id="goQuest" href="#week" data-sub="完成拿徽章">本週任務</a><a class="btn" id="goWrong" href="#wrong" data-sub="做錯的題再練" hidden>錯題本</a><a class="btn" href="#clock" data-sub="和同學下棋時計時">比賽棋鐘</a><a class="btn" href="#records" data-sub="看自己下過的棋">對戰紀錄</a><a class="btn sm" id="goInst" href="#install">安裝成 App</a><a class="btn sm" id="goApk" href="https://yuan780903-cpu.github.io/weiqi-classroom/weiqi-classroom.apk" download>下載安卓安裝檔</a></div>
 <ul class="cast" id="cast" aria-label="教室裡的朋友"></ul>
 <details class="note">
   <summary>給爸媽的說明<small class="ver" id="ver"></small></summary>
@@ -2192,6 +2192,61 @@ function renderTimed(){const R=store.TT||{},b=k=>R[k]?`最好 ${R[k]} 題`:'還�
   $('app').innerHTML=bar('限時挑戰','答越多題越好')+`<section class="tms"><p class="tmi">時間內盡量多答。答對會自動換下一題；答錯可以再試，或按「跳過」。答錯的題目會放進錯題本。</p>
   <div class="tmc"><button class="btn pri" data-act="tm-go" data-s="60"><b>1 分鐘</b><small>${b('60')}</small></button><button class="btn" data-act="tm-go" data-s="180"><b>3 分鐘</b><small>${b('180')}</small></button></div>
   <p class="tmi">${R.runs?`已經挑戰 ${R.runs} 次。`:'第一次挑戰，先選 1 分鐘試試看。'}不想看時間的話，可以改做「程度挑戰」。</p></section>`}
+// ───────── 比賽棋鐘：讀秒（日本式）／包干／加秒；手機平放棋盤旁，上半部倒過來給對面看 ─────────
+// 時間用 performance.now 實算（切到背景也照走，跟真的棋鐘一樣）；離開這頁只會暫停，不會清掉。
+let CK=null,CKI=0,CKW=null,CKEND=0;
+const CK_DEF={k:'byo',m:10,b:30,p:3,i:10};
+const CK_PRE=[{l:'練習',k:'byo',m:10,b:30,p:3},{l:'快棋',k:'byo',m:5,b:20,p:3},{l:'長考',k:'byo',m:20,b:30,p:3},{l:'只有讀秒',k:'byo',m:0,b:30,p:3}];
+const CK_NAME={byo:'讀秒',abs:'包干',fis:'加秒'};
+function ckCfg(){return Object.assign({},CK_DEF,store.CK||{})}
+function ckSide(c){return{t:c.m*60000,byo:c.k==='byo'&&c.m===0,p:c.p,pt:c.b*1000}}
+function ckNew(){const c=ckCfg();CK={c,s:{1:ckSide(c),2:ckSide(c)},turn:1,run:false,started:false,over:0,last:0,n:{1:0,2:0},said:-1}}
+function ckDesc(c){return c.k==='byo'?(c.m?`${c.m} 分＋讀秒 ${c.b} 秒 ${c.p} 次`:`讀秒 ${c.b} 秒 ${c.p} 次`):c.k==='abs'?`包干 ${c.m} 分`:`${c.m} 分＋每手加 ${c.i} 秒`}
+function ckFmt(ms){const t=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(t/60);return String(m).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+function ckRem(S){return S.byo?S.pt:S.t}
+function ckSay(t){if(store.mute)return;try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=1.15;speechSynthesis.speak(u)}catch(e){}}
+function ckBeep(hi){if(store.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();tone(hi?1046:784,AC.currentTime+.01,hi?.35:.09,'sine',.25)}catch(e){}}
+async function ckWake(on){try{if(on&&!CKW&&navigator.wakeLock)CKW=await navigator.wakeLock.request('screen');else if(!on&&CKW){CKW.release();CKW=null}}catch(e){CKW=null}}
+function ckRunning(on){if(CK)CK.run=on;document.documentElement.classList.toggle('ckRun',!!on);if(on){CK.last=performance.now();if(!CKI)CKI=setInterval(ckTick,100);ckWake(true)}else{if(CKI){clearInterval(CKI);CKI=0}ckWake(false)}}
+function ckPause(){if(CK&&CK.run)ckRunning(false);else document.documentElement.classList.remove('ckRun')}
+function ckTick(){if(!CK||!CK.run)return;const now=performance.now(),dt=now-CK.last,c=CK.c,who=CK.turn,S=CK.s[who];CK.last=now;
+  if(!S.byo){S.t-=dt;if(S.t<=0){if(c.k==='byo'&&c.p>0){S.byo=true;S.pt=c.b*1000+S.t;S.t=0;CK.said=-1;ckSay('讀秒開始');ckBeep(true)}else return ckOver(who)}}
+  else{S.pt-=dt;if(S.pt<=0){S.p--;if(S.p<=0)return ckOver(who);S.pt+=c.b*1000;CK.said=-1;ckSay(S.p===1?'最後一次讀秒':`還有 ${S.p} 次`);ckBeep(true)}}
+  const sec=Math.ceil(ckRem(S)/1000);if(sec>=1&&sec<=10&&sec!==CK.said){CK.said=sec;ckBeep(false);if(sec<=5||sec===10)ckSay(String(sec))}
+  ckPaint()}
+function ckOver(who){CK.over=who;CK.s[who].t=0;CK.s[who].pt=0;ckRunning(false);if(CK.n[1]+CK.n[2]>1){store.CKn=(store.CKn||0)+1;save()}ckSay((who===1?'黑棋':'白棋')+'時間到');ckBeep(true);renderClock()}
+function ckTap(side){if(!CK||!CK.started||CK.over||!CK.run||side!==CK.turn)return;const S=CK.s[side],c=CK.c;
+  CK.n[side]++;if(S.byo)S.pt=c.b*1000;if(c.k==='fis')S.t+=c.i*1000;CK.turn=3-side;CK.said=-1;CK.last=performance.now();
+  try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}sfx('put');renderClock()}
+function ckSideInfo(k){const S=CK.s[k],c=CK.c,on=CK.turn===k&&CK.started&&!CK.over,low=Math.ceil(ckRem(S)/1000)<=10;
+  const by=CK.over===k?'時間到':S.byo?`讀秒 ${c.b} 秒・還有 <em>${S.p} 次</em>`:c.k==='fis'?`每手加 ${c.i} 秒`:c.k==='abs'?'包干：用完就輸':'基本時間';
+  const hint=CK.over?(CK.over===k?'這一方超時了':'這一方獲勝（對方超時）'):!CK.started?'':!CK.run?'暫停中':on?(low?'剩 10 秒內！下完快按這裡':'下完一手，按這一半'):'等對方下';
+  return{on,low,by,hint}}
+function ckSideHTML(k){const x=ckSideInfo(k),S=CK.s[k];return`<div class="ckside${k===2?' top':''}${x.on?' on':''}${x.low&&x.on?' low':''}${CK.over===k?' out':''}" data-act="ck-tap" data-s="${k}" role="button" aria-label="${k===1?'黑棋':'白棋'}的時鐘">
+  <div class="who"><span class="st${k===1?' b':''}"></span>${k===1?'黑棋':'白棋'}${x.on?'・輪到你':''}</div><div class="tm" id="ck${k}t">${ckFmt(ckRem(S))}</div><div class="by" id="ck${k}b">${x.by}</div><div class="hint" id="ck${k}h">${x.hint}</div><div class="mv">已下 ${CK.n[k]} 手</div></div>`}
+function ckPaint(){for(const k of [1,2]){const e=$('ck'+k+'t');if(!e)return;const x=ckSideInfo(k);e.textContent=ckFmt(ckRem(CK.s[k]));$('ck'+k+'b').innerHTML=x.by;$('ck'+k+'h').textContent=x.hint;e.parentNode.classList.toggle('low',x.low&&x.on)}}
+function renderClock(){VIEW='clock';if(!CK)ckNew();
+  if(!CK.started){const c=CK.c,st=(f,v,u,lab)=>`<div class="ckr"><span>${lab}</span><button class="btn" data-act="ck-set" data-f="${f}" data-d="-1" aria-label="${lab}減少">－</button><b>${v}${u}</b><button class="btn" data-act="ck-set" data-f="${f}" data-d="1" aria-label="${lab}增加">＋</button></div>`;
+    $('app').innerHTML=bar('比賽棋鐘','和同學下棋時計時')+`<section class="cks">
+    <div class="ckm" role="radiogroup" aria-label="計時方式">${['byo','abs','fis'].map(k=>`<button class="btn${c.k===k?' on':''}" role="radio" aria-checked="${c.k===k}" data-act="ck-mode" data-k="${k}">${CK_NAME[k]}</button>`).join('')}</div>
+    <p class="ckx">${c.k==='byo'?'基本時間用完後，每一手要在讀秒時間內下完；超過一次就用掉一次，次數用完就輸。比賽最常用。':c.k==='abs'?'只有基本時間，用完就輸。':'每下一手，自己的時間就加幾秒。'}</p>
+    <div class="ckp">${CK_PRE.map((q,j)=>`<button class="btn sm" data-act="ck-pre" data-j="${j}">${q.l}<small>${ckDesc(Object.assign({},CK_DEF,q))}</small></button>`).join('')}</div>
+    ${st('m',c.m,' 分','基本時間')}${c.k==='byo'?st('b',c.b,' 秒','讀秒每次')+st('p',c.p,' 次','讀秒次數'):''}${c.k==='fis'?st('i',c.i,' 秒','每手加'):''}
+    <button class="btn pri ckgo" data-act="ck-go">開始・黑棋先下</button>
+    <p class="ckx">手機平放在棋盤旁邊：黑棋坐下面、白棋坐上面。下完一手，按自己那一半。剩 10 秒會嗶聲和唸秒。</p></section>`;return}
+  $('app').innerHTML=`<section class="ck">${ckSideHTML(2)}<div class="ckmid">${CK.over?`<button class="btn pri" data-act="ck-again">再下一盤</button><button class="btn" data-act="ck-reset">改設定</button>`:`<button class="btn" data-act="ck-pause">${CK.run?'暫停':'繼續'}</button><span class="ckd">${ckDesc(CK.c)}</span><button class="btn" data-act="ck-end">${CKEND&&Date.now()-CKEND<3000?'再按一次結束':'結束'}</button>`}</div>${ckSideHTML(1)}</section>`}
+function ckAct(a,b){const c=CK&&CK.c;
+  if(a==='ck-mode'){store.CK=Object.assign(ckCfg(),{k:b.dataset.k});if(store.CK.k!=='byo'&&!store.CK.m)store.CK.m=10;save();ckNew();renderClock()}
+  else if(a==='ck-pre'){const q=CK_PRE[+b.dataset.j];store.CK=Object.assign(ckCfg(),q);delete store.CK.l;save();ckNew();renderClock()}
+  else if(a==='ck-set'){const f=b.dataset.f,d=+b.dataset.d,o=ckCfg(),v=o[f];
+    const nx={m:x=>d>0?(x<5?x+1:x+5):(x>5?x-5:x-1),b:x=>{const L=[10,15,20,30,40,60];const i=L.indexOf(x);return L[Math.max(0,Math.min(L.length-1,(i<0?3:i)+d))]},p:x=>x+d,i:x=>{const L=[3,5,10,15,20,30];const i=L.indexOf(x);return L[Math.max(0,Math.min(L.length-1,(i<0?2:i)+d))]}}[f](v);
+    const lim={m:[o.k==='byo'?0:1,120],b:[10,60],p:[1,10],i:[3,30]}[f];o[f]=Math.max(lim[0],Math.min(lim[1],nx));store.CK=o;save();ckNew();renderClock()}
+  else if(a==='ck-go'){ckNew();CK.started=true;ckRunning(true);ckSay('開始，黑棋先下');renderClock()}
+  else if(a==='ck-tap')ckTap(+b.dataset.s);
+  else if(a==='ck-pause'){ckRunning(!CK.run);renderClock()}
+  else if(a==='ck-end'){if(CKEND&&Date.now()-CKEND<3000){CKEND=0;ckRunning(false);ckNew();renderClock()}else{CKEND=Date.now();renderClock();setTimeout(()=>{if(VIEW==='clock'&&CK&&CK.started)renderClock()},3100)}}
+  else if(a==='ck-again'){ckNew();CK.started=true;ckRunning(true);ckSay('開始，黑棋先下');renderClock()}
+  else if(a==='ck-reset'){ckNew();renderClock()}}
 // ───────── 實戰錯題：從對 AI 的對局（小朋友執黑）找出漏吃、沒逃、漏掉雙叫吃 ─────────
 // 只看黑棋的手。每盤最多 3 題、同一個機會連續錯過只算一次。做對的記在 store.GM['對局時間:手數']=1。
 const MIST_C={};
@@ -2379,7 +2434,7 @@ function tapTry(i){const T=PL&&PL.tr;if(!T||T.busy||i<0)return;const c=T.c,t=mov
     T.msg=m+` 對方回在這裡${tt.captured.length?`，吃掉你 ${tt.captured.length} 顆`:''}。${inAtari(tt,c)?'小心，你有棋子被叫吃了！':'再下下看。'}`;renderPL()},450)}
 
 // ───────── 路由與事件 ─────────
-function route(){stopPL();stopTimed();PL=null;GT++;const h=location.hash.replace('#','')||'home',pr=$('prt');if(pr&&!h.startsWith('handout'))pr.remove();const m=/^(lesson|video|level)-(\d+)$/.exec(h),home=$('v-home'),app=$('v-app'),k=m?+m[2]:0;
+function route(){stopPL();stopTimed();if(location.hash!=='#clock')ckPause();PL=null;GT++;const h=location.hash.replace('#','')||'home',pr=$('prt');if(pr&&!h.startsWith('handout'))pr.remove();const m=/^(lesson|video|level)-(\d+)$/.exec(h),home=$('v-home'),app=$('v-app'),k=m?+m[2]:0;
   const show=()=>{home.hidden=true;app.hidden=false};let tab=m?m[1]+'s':h;
   if(m&&m[1]==='lesson'&&LESSONS[k-1]){show();openDeck('lesson',k-1)}
   else if(m&&m[1]==='video'&&VIDEOS[k-1]){show();openVideo(k-1)}
@@ -2396,6 +2451,7 @@ function route(){stopPL();stopTimed();PL=null;GT++;const h=location.hash.replace
   else if(h==='sgf'){show();renderSgf();tab='home'}
   else if(h==='mist'){show();openMist();tab='home'}
   else if(h==='timed'){show();renderTimed();tab='home'}
+  else if(h==='clock'){show();renderClock();tab='home'}
   else if(h==='skill'){show();SKV=null;renderSkill();tab='home'}
   else if(h==='theme'){show();renderTheme();tab='home'}
   else if(h==='handout'||h==='handout-wrong'){show();if(h==='handout-wrong')HO.src='wrong';if(HO.src==='wrong'&&!Object.keys(store.W||{}).length)HO.src='all';HO.pages=null;renderHandout();tab='home'}
@@ -2442,6 +2498,7 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
     else if(a==='sk-test'){SKV=null;const g=meSig();sigPlay(g.s);sayMove(`${g.m}！雙叫吃！`)}
     save();renderSkill()}
   else if(a==='bk-again'){openDeck('practice',deck.tier)}
+  else if(a.startsWith('ck-'))ckAct(a,b);
   else if(a==='tm-go'){if(location.hash!=='#timed')history.replaceState(null,'','#timed');openTimed(+b.dataset.s)}
   else if(a==='tm-menu'){stopTimed();renderTimed()}
   else if(a==='tm-skip'){if(deck&&deck.kind==='timed'&&!cur.done){deck.T.skip++;tmNext()}}
@@ -2478,7 +2535,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.26.0',APP_DATE='2026-12-21';
+const APP_VER='1.27.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -2644,6 +2701,27 @@ body{background:var(--bg)}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.mrow span{display:none}}
 /* 限時挑戰 */
 .tmr{font:900 22px var(--display);white-space:nowrap;padding:2px 10px;border:2.5px solid var(--ink);border-radius:4px}.tmr.low{background:var(--ink);color:var(--card)}
+/* 比賽棋鐘 */
+.cks{display:flex;flex-direction:column;gap:12px;max-width:640px;margin:10px auto 0}
+.ckm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ckm .btn{font-size:20px}.ckm .btn.on{background:var(--kaki);border-color:var(--kaki);color:#fff}
+.ckx{margin:0;font-size:16px;line-height:1.55;color:var(--soft)}
+.ckp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.ckp .btn{flex-direction:column;gap:0;min-height:52px;padding:4px 8px;font-size:17px}.ckp small{font-size:12.5px;font-weight:500;opacity:.8}
+.ckr{display:grid;grid-template-columns:1fr 56px 7em 56px;align-items:center;gap:8px;font-size:18px;font-weight:700}.ckr b{font:900 24px var(--display);text-align:center}.ckr .btn{padding:0;min-height:48px;font-size:24px}
+.ckgo{min-height:64px;font-size:22px}
+#app .ck{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
+.ckside{border:3px solid var(--ink);border-radius:18px;background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer;min-height:0;overflow:hidden;padding:6px}
+.ckside.top{transform:rotate(180deg)}
+.ckside.on{background:var(--ink);color:var(--card)}
+.ckside.low .tm{text-decoration:underline;text-decoration-thickness:6px;text-underline-offset:10px}
+.ckside.out{background:repeating-linear-gradient(45deg,var(--card) 0 14px,var(--bg) 14px 28px)}
+.ckside .who{font:800 clamp(16px,2.6vh,22px) var(--display);display:flex;align-items:center;gap:8px}
+.ckside .st{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;background:#fff}.ckside .st.b{background:#111}.ckside.on .st.b{border-color:#fff}
+.ckside .tm{font:900 clamp(52px,12vh,150px)/1.05 ui-monospace,'SF Mono',Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ckside .by{font-weight:800;font-size:clamp(15px,2.3vh,20px)}.ckside .by em{font-style:normal;background:var(--sun);color:#1c1b19;padding:0 8px;border-radius:8px}
+.ckside .hint{font-size:clamp(13px,2vh,17px);opacity:.88;min-height:1.3em}.ckside .mv{font-size:13px;opacity:.7}
+.ckmid{display:flex;gap:8px;align-items:center}.ckmid .btn{flex:1;min-height:48px;padding:4px 8px}.ckd{flex:1.6;text-align:center;font-weight:700;font-size:14px}
+.ckRun .tabs{display:none!important}
+@media (min-aspect-ratio:5/4){#app .ck{grid-template-rows:none;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr)}.ckside.top{transform:none}.ckmid{flex-direction:column;justify-content:center}.ckmid .btn{flex:none;width:100%}.ckd{flex:none}}
 .tms{display:flex;flex-direction:column;gap:18px;max-width:720px;margin:18px auto 0}.tmi{font-size:17px;line-height:1.6;margin:0}
 .tmc{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tmc .btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 10px;min-height:120px}.tmc b{font:900 30px var(--display)}.tmc small{font-size:16px}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.tmr{font-size:17px;padding:2px 6px}.tmc .btn{min-height:96px;padding:14px 6px}.tmc b{font-size:24px}.tmi{font-size:15px}}
