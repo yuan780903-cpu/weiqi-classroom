@@ -418,3 +418,8 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 每次改版的流程要加：node tools/set_icon.mjs（在 npm test 前後皆可），並 git add icon-*.png sw.js。
 - GitHub 每日 06:00「更新比賽資料」排程也會跑 set_icon.mjs，有變才提交。
 - 限制：安卓 APK 的桌面圖示是打包在 APK 裡的，不會跟著換；iPhone 加到主畫面後圖示不會更新（新加的才是新款）；安卓 Chrome 安裝的網頁 App 會在一兩天內自動換。
+
+## v1.45.1 找比賽補讀 PlayGo 首頁（2026-12-21）
+- PlayGo 依發證單位的分類列表（SearchResult?CertfiType=）不會列出全部賽事，中國圍棋會、台灣圍棋協會的比賽常漏；fetch_competitions.mjs 現在也讀 PlayGo 首頁 /TPEGo/ 的 ResultDetail 連結，日期、名稱從詳情頁補。
+- 名稱含「班…循環賽」或「校內」的是學校圍棋班內部比賽，不列入。報名截止日先讀「網路報名截止日」，沒有再讀「報名截止日」。
+- 評估過但沒加的來源（2026-12-21）：台灣圍棋協會（沒有自己的公告網站，比賽都在 PlayGo）；海峰棋院（業餘賽頁面由網頁程式載入，抓不到；多為長青、大專、職業賽）；臺南市體育局（最近 200 則只有 1 則圍棋，且是中華棋協的比賽）；學校轉貼的教育局公文（分散各校，沒有固定來源）。

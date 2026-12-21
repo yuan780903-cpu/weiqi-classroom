@@ -43,15 +43,29 @@ async function playgo() {
       seen.set(id.toLowerCase(), { pg: id.toLowerCase(), name, d1: ds[0], d2: ds[1] || ds[0], org, cert: CERT[c] });
     }
   }
+  // 分類列表不一定列出全部（例：東鋼盃、大森盃、黑嘉嘉棋道養成盃只在首頁），首頁的賽事也一起讀
+  const home = await get(`${PG}/TPEGo/`);
+  for (const [, id, nm] of home.matchAll(/ResultDetail\?pmACMID=([0-9a-f-]{36})"[^>]*>([^<]*)</gi)) {
+    const k = id.toLowerCase(), n = ent(nm.trim());
+    if (!seen.has(k)) seen.set(k, { pg: k, name: n, d1: '', d2: '', org: '', cert: '' });
+    else if (n && !seen.get(k).name) seen.get(k).name = n;
+  }
   const out = [];
   for (const e of seen.values()) {
-    if (!e.d1 || e.d2 < today) continue;
+    if (e.d1 && e.d2 < today) continue;
     const url = `${PG}/TPEGo/Active/ResultDetail?pmACMID=${e.pg}`;
     const L = txt(await get(url));
     const val = k => { const i = L.findIndex(l => l === k || new RegExp('^' + k + '\\s*[:：]').test(l)); if (i < 0) return ''; const v = L[i].slice(k.length).replace(/^\s*[:：]\s*/, ''); return v || (/^[:：]$/.test(L[i + 1]) ? L[i + 2] : L[i + 1]) || ''; };
+    if (!e.d1) { // 只在首頁出現的：日期、名稱從詳情頁補
+      const ds = val('日期').split('~').map(iso);
+      e.d1 = ds[0]; e.d2 = ds[1] || ds[0];
+      if (!e.name) e.name = L[L.findIndex(l => /^主辦單位\s*[:：]/.test(l)) - 1] || '';
+      if (!e.d1 || e.d2 < today) continue;
+    }
+    if (/班.*循環賽|校內/.test(e.name)) continue; // 學校圍棋班內部循環賽，不是公開比賽
     const place = val('比賽地點');
     const m = /^(.*?)[(（〈](.*)[)）〉]\s*$/.exec(place);
-    out.push({ ...e, place: m ? m[1].trim() : place, addr: m ? m[2].replace(/^地址[:：]\s*/, '').trim() : '', dl: iso(val('網路報名截止日')), fee: val('報名費'), cap: val('人數限制'),
+    out.push({ ...e, place: m ? m[1].trim() : place, addr: m ? m[2].replace(/^地址[:：]\s*/, '').trim() : '', dl: iso(val('網路報名截止日') || val('報名截止日')), fee: val('報名費'), cap: val('人數限制'),
       cert: val('發行證書指導單位') || e.cert, org: val('主辦單位') || e.org, full: /額滿|截止報名/.test(L.join(' ')) && !/即將額滿/.test(L.join(' ')) ? 1 : 0, apply: url });
   }
   return out;
