@@ -368,3 +368,10 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - hnNext()：只挑 HN_GO 有連結的徽章（不含週任務本身、線上、正式比賽），算「還差多少÷這一階的距離」最小的一個。新增徽章要能自己做的話，記得加進 HN_GO。
 - 週任務頁 .qhn 一列：徽章章、說明、去做、榮譽榜（有新徽章時 .due）。
 - qtEv 拿到週任務徽章時接 hnCheck() 的訊息。首頁 goQuest 在 store.HNnew>0 時加 .due 並改 data-sub。
+
+## v1.39.0 視覺整理（2026-12-21）
+- 首頁選單按鈕文字一律用 ctaT(el,主名,次要)：產生 .c1 包住「主名・次要」；手機三欄（直向寬≤600、高≤780）時藏「・」、用 br.cb 換行置中。別再直接設 textContent。
+- 橫向（≥900 寬）首頁 .cta 改三欄 grid、撐滿左欄（grid-template-rows 第 4 列 1fr）；高≤900 時藏 .cast。
+- 沒有錯題本時「對戰紀錄」佔兩格補滿最後一排（手機兩欄時相反）。
+- 首頁 .btn.sm（安裝）全部藏起，改由說明裡的 .hoapp 提供。
+- 闖關頁解鎖改 .unl/.unlk 小字連結（id 仍是 unlock）。

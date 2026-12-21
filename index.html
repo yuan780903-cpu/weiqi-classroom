@@ -225,7 +225,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   <div class="sv1"><b id="who"></b><span id="cloud">存在這台裝置</span><a class="btn thbtn" href="#theme">換模板</a></div>
   <p class="prog" id="homeProg"></p>
   <div class="slots" id="slots"></div>
-  <form id="newP"><input id="pname" maxlength="8" autocomplete="off" placeholder="輸入名字：登入、新增或改名" aria-label="玩家名字"><button class="btn" type="submit">登入</button><button class="btn" type="button" id="renameP">改名</button></form>
+  <form id="newP"><input id="pname" maxlength="8" autocomplete="off" placeholder="輸入名字" aria-label="玩家名字：輸入後按登入，或按改名"><button class="btn" type="submit">登入</button><button class="btn" type="button" id="renameP">改名</button></form>
 </section>
 <div class="cta"><a class="btn pri" id="goOn" href="#lessons">開始上課</a><a class="btn" id="goDaily" href="#daily" data-sub="每天三題，連續做">今日三題</a><a class="btn" id="goAdapt" href="#adapt" data-sub="題目跟著程度變">程度挑戰</a><a class="btn" href="#timed" data-sub="一分鐘答越多越好">限時挑戰</a><a class="btn" href="#book" data-sub="初階、中階、高階">練習本</a><a class="btn" id="goQuest" href="#week" data-sub="完成拿徽章">本週任務</a><a class="btn" id="goWrong" href="#wrong" data-sub="做錯的題再練" hidden>錯題本</a><a class="btn" id="goCmp" href="#cmp" data-sub="全台比賽每天更新">找比賽</a><a class="btn" href="#clock" data-sub="和同學下棋時計時">比賽棋鐘</a><a class="btn" href="#records" data-sub="看自己下過的棋">對戰紀錄</a><a class="btn sm" id="goInst" href="#install">安裝成 App</a><a class="btn sm" id="goApk" href="https://yuan780903-cpu.github.io/weiqi-classroom/weiqi-classroom.apk" download>下載安卓安裝檔</a></div>
 <ul class="cast" id="cast" aria-label="教室裡的朋友"></ul>
@@ -268,7 +268,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 <header class="sec"><h2>闖關一百關</h2><p id="lvProg">每一關：先答一題技巧題，再和動物棋友對戰</p></header>
 <div class="pick" id="tierPick" role="group" aria-label="選擇守關的動物"></div>
 <div id="tiers"></div>
-<div class="cta"><button class="btn" id="unlock" type="button">家長：全部解鎖</button></div>
+<p class="unl"><button class="unlk" id="unlock" type="button">家長：全部解鎖</button></p>
 </div>
 </main>
 
@@ -1729,14 +1729,16 @@ function renderHome(){
   $('tierPick').innerHTML=LV_OPP.map((o,T)=>{const c=OPP[o];return`<button type="button" data-tier="${T}" class="${T===curTier?'on':''}" aria-pressed="${T===curTier}" aria-label="${c.n}，教室 ${c.rank}，第 ${T*5+1} 到 ${T*5+5} 關">${ANI(c.a)}<small>${c.rank}</small></button>`}).join('');
   {const T=curTier,c=OPP[LV_OPP[T]];let b='';for(let k=1;k<=5;k++){const L=T*5+k;b+=L<=lv?`<a class="ok" href="#level-${L}" aria-label="第 ${L} 關，已通過">${L}</a>`:(L===lv+1||store.all)?`<a class="${L===lv+1?'now':''}" href="#level-${L}" aria-label="第 ${L} 關">${L}</a>`:`<span class="no" aria-label="第 ${L} 關，還沒解鎖">${L}</span>`}
     $('tiers').innerHTML=`<section class="tier">${ANI(c.a)}<div><b>${c.n}</b><small>教室 ${c.rank}｜${lvDesc(T)}${T>=10?'｜神經網路':''}</small><p style="margin:4px 0 0;font-size:19px">${c.hi}</p></div><div class="lv">${b}</div></section>`}
-  {const D=store.daily||{},dn=D.d===today();$('goDaily').textContent=dn?`今日三題・連 ${D.streak||1} 天`:'今日三題';$('goDaily').dataset.sub=dn?'今天做完了，明天再來':'每天三題，連續做';$('goAdapt').textContent=`程度挑戰・等級${Math.round(store.pl||1)}`;{const nx=cmpNext(),g=$('goCmp'),n=nx&&cmpDays(nx.d1);g.textContent=nx?(n===0?'今天比賽':`比賽倒數・${n} 天`):'找比賽';g.href=nx?'#mycmp':'#cmp';g.dataset.sub=nx?nx.name.replace(/^\d{2,4}\s*(年|學年度)?/,''):'全台比賽每天更新'}requestAnimationFrame(fitCta)}
+  {const D=store.daily||{},dn=D.d===today();ctaT($('goDaily'),'今日三題',dn?`連 ${D.streak||1} 天`:'');$('goDaily').dataset.sub=dn?'今天做完了，明天再來':'每天三題，連續做';ctaT($('goAdapt'),'程度挑戰',`等級 ${Math.round(store.pl||1)}`);{const nx=cmpNext(),g=$('goCmp'),n=nx&&cmpDays(nx.d1);nx?(n===0?ctaT(g,'今天比賽'):ctaT(g,'比賽倒數',`${n} 天`)):ctaT(g,'找比賽');g.href=nx?'#mycmp':'#cmp';g.dataset.sub=nx?nx.name.replace(/^\d{2,4}\s*(年|學年度)?/,''):'全台比賽每天更新'}requestAnimationFrame(fitCta)}
   $('homeProg').textContent=`上課 ${dl}／${LESSONS.length}　技巧題 ${dp}／${POOL.length}　闖關 ${lv}／100`;
-  {const n=Object.keys(store.W||{}).length,du=wkDue().length,g=$('goWrong');g.hidden=!n;g.textContent=du?`錯題本・${du} 題`:`錯題本（${n}）`;g.dataset.sub=du?'今天該複習的題目':'做錯的題再練';g.classList.toggle('due',du>0)}
-  {const q=qtCur(),nd=q.t.filter(k=>qtDone(q,k)).length,g=$('goQuest');g.textContent=q.ok?'本週任務完成':`本週任務 ${nd}／3`;const nw=store.HNnew||0;g.classList.toggle('due',nw>0);g.dataset.sub=nw?`榮譽榜有 ${nw} 枚新徽章`:'完成拿徽章'}
+  {const n=Object.keys(store.W||{}).length,du=wkDue().length,g=$('goWrong');g.hidden=!n;du?ctaT(g,'錯題本',`${du} 題`):ctaT(g,`錯題本（${n}）`);g.dataset.sub=du?'今天該複習的題目':'做錯的題再練';g.classList.toggle('due',du>0)}
+  {const q=qtCur(),nd=q.t.filter(k=>qtDone(q,k)).length,g=$('goQuest');q.ok?ctaT(g,'本週任務','完成'):ctaT(g,'本週任務',`${nd}／3`);const nw=store.HNnew||0;g.classList.toggle('due',nw>0);g.dataset.sub=nw?`榮譽榜有 ${nw} 枚新徽章`:'完成拿徽章'}
   $('who').textContent='玩家：'+SAVE.cur;cloudLabel(CLOUD.state);
   $('slots').innerHTML=Object.keys(SAVE.profiles).map(n=>`<button type="button" data-p="${esc(n)}" class="${n===SAVE.cur?'on':''}" aria-pressed="${n===SAVE.cur}">${esc(n)}・${SAVE.profiles[n].lv||0} 關</button>`).join('');
   {const g=$('goOn');if(dl<LESSONS.length){const nx=LESSONS.findIndex((_,i)=>!store.L[i]);g.href='#lesson-'+(nx+1);g.textContent=dl?'繼續上課':'開始上課';g.dataset.sub=`${lessonLabel(nx)}・${LESSONS[nx].t}`}else{g.href='#levels';g.textContent=lv>=100?'再闖一次':`挑戰第 ${lv+1} 關`;g.dataset.sub=`${LESSONS.length} 堂課都上完了！`}}
   $('unlock').textContent=store.all?'家長：恢復依序解鎖':'家長：全部解鎖'}
+// 首頁按鈕：「主名・次要」；手機三欄時次要那段換到第二行
+function ctaT(el,a,b){el.innerHTML=`<span class="c1">${esc(a)}${b?`<span class="cs">・</span><br class="cb"><span class="c2">${esc(b)}</span>`:''}</span>`}
 let curTier=-1;
 $('unlock').addEventListener('click',()=>{store.all=!store.all;save();renderHome()});
 $('videoStages').addEventListener('click',ev=>{const b=ev.target.closest('[data-vstage]');if(b){vStage=+b.dataset.vstage;renderHome()}});
@@ -3066,7 +3068,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.38.0',APP_DATE='2026-12-21';
+const APP_VER='1.39.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3592,6 +3594,35 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
 .qhn .btn{flex:none;white-space:nowrap}
 @media (max-width:600px){.qhn{flex-wrap:wrap;gap:6px 8px;font-size:15px}.qhn>span{flex:1 1 60%}.qhn .btn{flex:1 1 40%}}
 @media (min-aspect-ratio:5/4) and (max-height:700px){.quest .qrows li{padding-top:8px;padding-bottom:8px}.quest .qh{margin-top:10px}}
+
+/* ── v1.39 視覺整理 ── */
+/* 安裝按鈕統一放在「給爸媽的說明」裡，首頁選單只留孩子常用的 */
+#v-home .cta .btn.sm{display:none}
+.hoin.hoapp{display:flex}
+/* 首頁按鈕第二段（等級、天數）：一般是同一行「・」接著；手機三欄時換行、置中 */
+@media not all and (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){#v-home .cta br.cb{display:none}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
+  #v-home .cta .cs{display:none}
+  #v-home .cta .btn:not(#goOn){align-items:center;text-align:center;justify-content:center;line-height:1.25;padding:4px 6px}
+  #v-home .cta .c2{font-size:.88em;font-weight:600}
+}
+/* 橫向首頁：選單改成三欄大按鈕（有小字說明），撐滿左欄 */
+@media (min-aspect-ratio:5/4) and (min-width:900px){
+  #v-home>.tab[data-tab="home"]:not([hidden]){grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
+  #v-home .cta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(46px,1fr);gap:10px;align-content:stretch;min-height:0}
+  #v-home .cta .btn{min-height:46px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:6px 14px;gap:2px;font-size:clamp(16px,2.3cqh,21px);font-weight:800;border-radius:14px;white-space:normal}
+  #v-home .cta .btn[data-sub]::after{content:attr(data-sub);font-size:clamp(14px,1.7cqh,16px);font-weight:500;opacity:.78;line-height:1.3}
+  #v-home .cta #goOn{grid-column:span 3;font-size:clamp(20px,3cqh,28px)}
+  #v-home .note{margin-top:10px}
+}
+@media (min-aspect-ratio:5/4) and (min-width:900px) and (max-height:900px){#v-home .cast{display:none}}
+@media (min-aspect-ratio:5/4) and (min-width:900px) and (max-height:660px){#v-home .cta .btn{min-height:52px}#v-home .cta{grid-auto-rows:minmax(52px,1fr)}}
+/* 選單最後一排補滿：三欄時沒有錯題本就讓「對戰紀錄」佔兩格；手機兩欄時反過來 */
+#v-home .cta:has(#goWrong[hidden]) a[href="#records"]{grid-column:span 2}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (min-height:781px){#v-home .cta:has(#goWrong[hidden]) a[href="#records"]{grid-column:auto}#v-home .cta:has(#goWrong:not([hidden])) a[href="#records"]{grid-column:span 2}}
+/* 闖關頁「家長：全部解鎖」：不顯眼的小字，放右下角 */
+.unl{margin:auto 0 0;display:flex;justify-content:flex-end}
+.unlk{background:none;border:0;padding:0 4px;min-height:44px;font:500 14px var(--body,inherit);color:inherit;opacity:.6;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 </style>
 
 </body>
