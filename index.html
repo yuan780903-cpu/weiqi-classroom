@@ -2278,10 +2278,11 @@ const todayS=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMont
 const cmpDays=s=>s?dnum(s)-dnum(todayS()):null;
 const md=s=>{const[,m,d]=s.split('-').map(Number);return m+'／'+d};
 const mdw=s=>md(s)+'（'+WK[new Date(dnum(s)*864e5).getUTCDay()]+'）';
-function cmpLoad(){if(CMP.busy)return;CMP.busy=1;
+function cmpLoad(manual){if(CMP.busy)return;CMP.busy=1;const old=CMP.d&&CMP.d.updated;
   if(!CMP.d){try{CMP.d=JSON.parse(localStorage.getItem('weiqi-cmp')||'null')}catch(e){}}
-  fetch('competitions.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(!d||!Array.isArray(d.items))throw 0;CMP.d=d;CMP.err=0;try{localStorage.setItem('weiqi-cmp',JSON.stringify(d))}catch(e){}})
-  .catch(()=>{CMP.err=1}).finally(()=>{CMP.busy=0;CMP.at=Date.now();if(VIEW==='cmp')renderCmp();else if(VIEW==='cmpd')renderCmpD(CMP.id);if(!$('v-home').hidden)renderHome()})}
+  fetch('competitions.json'+(manual?'?t='+Date.now():''),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(!d||!Array.isArray(d.items))throw 0;CMP.d=d;CMP.err=0;try{localStorage.setItem('weiqi-cmp',JSON.stringify(d))}catch(e){}
+    if(manual)CMP.msg=d.updated!==old?'已更新':'已是最新';CMP.fk=''})
+  .catch(()=>{CMP.err=1;if(manual)CMP.msg='連不上網路，沒辦法更新'}).finally(()=>{CMP.busy=0;CMP.at=Date.now();if(VIEW==='cmp')renderCmp();else if(VIEW==='cmpd')renderCmpD(CMP.id);if(!$('v-home').hidden)renderHome()})}
 const cmpMine=()=>store.MC||(store.MC=[]);
 const cmpHas=id=>cmpMine().some(c=>c.id===id);
 function cmpNext(){const t=todayS();return cmpMine().filter(c=>(c.d2||c.d1)>=t).sort((a,b)=>a.d1.localeCompare(b.d1))[0]}
@@ -2301,7 +2302,7 @@ function renderCmp(){VIEW='cmp';if(!CMP.d&&!CMP.busy)cmpLoad();else if(!CMP.busy
   <div class="flt" role="group" aria-label="篩選">${CMP_W.map(([k,l])=>`<button class="chip${CMP.w===k?' on':''}" aria-pressed="${CMP.w===k}" data-act="cmp-w" data-v="${k}">${l}</button>`).join('')}</div>
   <div class="cl">${!CMP.d?`<p class="cmpe">${CMP.busy?'正在讀比賽資料…':'讀不到比賽資料，請連上網路再試一次。'}</p>`:sh.length?sh.map(cmpCard).join(''):`<p class="cmpe">${CMP.w==='mine'?'還沒有加入比賽。點一場比賽，再按「加入我的比賽」。':'這個條件下沒有比賽，換個地區或月份看看。'}</p>`}</div>
   <div class="cpg"><button class="btn sm" data-act="cmp-pg" data-d="-1"${CMP.pg?'':' disabled'}>‹ 上一頁</button><b>${L.length?`第 ${CMP.pg+1}／${pages} 頁・共 ${L.length} 場`:'共 0 場'}</b><button class="btn sm" data-act="cmp-pg" data-d="1"${CMP.pg<pages-1?'':' disabled'}>下一頁 ›</button></div>
-  <p class="src">${CMP.err&&CMP.d?'目前離線，顯示上次的資料・':upT?upT+'・':''}來源：中華民國圍棋協會、PlayGo 公開公告・以主辦單位為準</p></section>`;
+  <div class="cupd"><p class="src">${CMP.msg&&Date.now()-CMP.mt<6e4?`<b role="status">${CMP.msg}</b>・`:''}${CMP.err&&CMP.d?'目前離線，顯示上次的資料':upT}<span class="srcx">・來源：中華民國圍棋協會、PlayGo 公開公告・以主辦單位為準</span></p><button class="btn sm" data-act="cmp-up"${CMP.busy?' disabled':''}>${CMP.busy?'更新中…':'更新比賽資料'}</button></div></section>`;
   requestAnimationFrame(cmpFit)}
 // 分頁：卡片高低不一，所以先把全部卡片排進去量高度，再照列表區的高度一頁一頁切開（不用捲動）
 function cmpFit(){const l=document.querySelector('#app .cl');if(!l||VIEW!=='cmp')return;
@@ -2334,6 +2335,7 @@ function cmpIcs(c){const d=s=>s.replace(/-/g,''),end=new Date(dnum(c.d2||c.d1)*8
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download=c.name.slice(0,30)+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 function cmpAct(a,b){const id=b.dataset.id,c=id&&((CMP.d&&CMP.d.items||[]).find(x=>x.id===id)||cmpMine().find(x=>x.id===id));
   if(a==='cmp-a'){CMP.a=b.dataset.v;CMP.pg=0;CMP.st=[0];renderCmp()}else if(a==='cmp-w'){CMP.w=b.dataset.v;CMP.pg=0;CMP.st=[0];renderCmp()}
+  else if(a==='cmp-up'){CMP.msg='';CMP.mt=Date.now();cmpLoad(1);renderCmp()}
   else if(a==='cmp-pg'){CMP.pg+= +b.dataset.d;CMP.first=CMP.st[CMP.pg]||0;renderCmp()}
   else if(a==='cmp-add'&&c){const m=cmpMine(),i=m.findIndex(x=>x.id===id);if(i>=0)m.splice(i,1);else{m.push({id:c.id,name:c.name,d1:c.d1,d2:c.d2,place:c.place,addr:c.addr,city:c.city,dl:c.dl,src:c.src,at:Date.now(),ck0:store.CKn||0,ok:{}});MCI=c.id;sfx&&sfx('put')}save();renderCmpD(id)}
   else if(a==='cmp-ics'&&c)cmpIcs(c)}
@@ -3074,7 +3076,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.43.1',APP_DATE='2026-12-21';
+const APP_VER='1.44.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3693,6 +3695,9 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
   #tabs>.more{border-bottom:0}#tabs .moreBtn{border-bottom:0;height:100%}
   #tabs .morePop{left:100%;right:auto;bottom:0;border-bottom:2px solid var(--ink);border-left:0;box-shadow:4px 0 0 rgba(0,0,0,.08)}
 }
+/* 找比賽：一鍵更新比賽資料（來源說明旁邊） */
+.cupd{display:flex;align-items:center;gap:10px}.cupd .src{flex:1;text-align:left!important}.cupd .src b{color:var(--ink)}.cupd .btn{flex:none;min-height:44px;white-space:nowrap}
+@media (max-width:600px){.cupd .srcx{display:none}}
 </style>
 
 </body>

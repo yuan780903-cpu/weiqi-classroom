@@ -405,3 +405,9 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 
 ## v1.43.1 注音已取消（2026-12-21）
 - v1.43.0 曾做全站注音開關，使用者決定整個拿掉；程式已還原到 v1.42.0，tools/build_zhuyin.py 已刪。要再做請先問使用者（開注音時也必須一屏放得下、不能捲）。
+
+## v1.44.0 找比賽一鍵更新（2026-12-21）
+- 找比賽頁尾 .cupd：來源文字＋按鈕 data-act="cmp-up" → cmpLoad(1)：competitions.json?t=時間戳＋no-store（sw.js 本來就不快取這個檔）。
+- CMP.msg（已更新／已是最新／連不上網路）只顯示一分鐘（CMP.mt）；更新後 CMP.fk='' 讓分頁重新量。
+- 按鈕只能重抓網站上的 competitions.json，抓不到主辦單位的新公告；新公告靠 GitHub 排程每天 06:00 整理。
+- 手機（≤600 寬）.srcx 來源說明隱藏，只留更新時間。375×560 一頁只放得下 1 場是舊有情形。
