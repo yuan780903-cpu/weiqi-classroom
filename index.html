@@ -182,10 +182,10 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   .sgL .grp{font-size:14px;margin:4px 0 2px}
   .sgL .pick.opp{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
   .sgL .pick.opp:first-of-type{grid-template-columns:repeat(10,minmax(0,1fr))}
-  .sgL .pick.opp:first-of-type .rk{font-size:9px;padding:1px 2px;letter-spacing:-.02em}.sgL .pick.opp button{min-width:0;overflow:hidden}
+  .sgL .pick.opp:first-of-type .rk{font-size:11.5px;padding:1px 1px;letter-spacing:-.04em;border-width:1px}.sgL .pick.opp button{min-width:0;overflow:hidden}
   .sgL .pick.opp button{grid-template-columns:1fr;justify-items:center;padding:2px 1px;min-height:0;gap:0}
   .sgL .pick.opp button svg{grid-row:auto;width:100%;max-width:38px}
-  .sgL .pick.opp b{display:none}.sgL .pick.opp .rk{font-size:10px;padding:1px 3px;border-width:1.5px}
+  .sgL .pick.opp b{display:none}.sgL .pick.opp .rk{font-size:13px;padding:1px 3px;border-width:1.5px}
   .sgR .set{grid-template-columns:1fr 1fr;gap:6px}.sgR .set label{font-size:14px;gap:2px}.sgR .set select{min-height:44px;font-size:16px}.sgR .set .btn{min-height:44px}
   .sgR .go{margin-top:8px}.sgR .go .btn{min-height:52px}.sgR .go .btn.pri{font-size:22px}
   .sgR .score{display:none}
@@ -387,6 +387,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .dots button{flex:none;width:44px;height:44px;border:2.5px solid var(--ink);border-radius:10px;background:var(--card);font:900 18px var(--display);padding:0}
 .dots button.s{background:var(--pine);color:#fff}
 .dots button.c{outline:4px solid var(--kaki);outline-offset:3px}
+.dots button.dg{background:var(--sun)}
 .fs #v-app{max-width:none;padding:8px 10px}
 .fs .bar{padding-bottom:6px;border-bottom-width:4px;gap:10px}
 .fs .bar h2{font-size:19px}
@@ -904,7 +905,7 @@ const LESSONS=[
 {t:'兩隻眼',d:'有兩隻眼的棋吃不掉',steps:[
  {say:'黑棋在下面圍出兩個小空點，叫做「眼」。白棋下進任何一隻眼都沒有氣。白棋吃得掉這塊黑棋嗎？',board:['.....','.....','OOOOO','XXXXX','.X.XX'],task:{type:'choice',opts:['吃得掉','吃不掉'],ans:1},ok:'吃不掉。有兩隻眼的棋是「活棋」，永遠不會被吃。',no:'兩隻眼都是白棋的禁著點，白棋下不進去。'},
  {say:'這塊黑棋只有一隻眼。現在你來當白棋，下進眼裡，把黑棋全部吃掉！',board:['.....','.....','OOOOO','XXXXX','.XXXX'],task:{type:'capture',color:W},ok:'全部吃掉了。只有一隻眼不夠，要兩隻眼才能活。'},
- {say:'黑棋左邊已經有一隻眼，右邊還有三個空點連成一排。請下一手，再做出眼來。',board:['.....','.....','OOOOO','XXXXX','.X...'],task:{type:'point',pts:[[3,4]]},ok:'下在三個空點的正中間，又多兩隻眼，這塊棋活得很漂亮。',no:'三個空點，要點在正中間才能分成兩隻眼。'},
+ {say:'黑棋左邊已經有一隻眼，右邊還有三個空點連成一排。請下一手，再做出眼來。',board:['.....','.....','OOOOO','XXXXX','.X...'],task:{type:'point',pts:[[2,4],[3,4],[4,4]]},ok:'做出第二隻眼，活了！下在正中間最漂亮，會分成兩隻小眼；下在旁邊也可以，剩下的兩格算一隻眼。',no:'不要填自己的眼。在右邊那三個空點裡下一手。'},
  {say:'黑棋裡面有三個空點連成一排。請下一顆黑子，把它變成兩隻眼。',board:['.......','.......','.......','OOOOOOO','OXXXXXO','OX...XO','OXXXXXO'],task:{type:'point',pts:[[3,5]]},ok:'下在正中間，一隻大眼變成兩隻眼，活了！',no:'這樣白棋下在正中間，你就只剩一隻眼了。試試正中間。'}]},
 {t:'誰贏了',d:'地盤大的人獲勝',steps:[
  {say:'圍棋比的是誰圍的地盤大。被自己棋子圍起來的空點，就是你的地盤。數數看，黑棋圍了幾個空點？',board:['..XO.','..XO.','..XO.','..XO.','..XO.'],task:{type:'count',color:B,opts:[8,10,12]},ok:'黑棋圍了 10 個空點，圍棋叫做 10 目。',no:'一格一格數左邊的空點，再試一次。'},
@@ -931,7 +932,7 @@ const LESSONS=[
  {say:'這個眼在邊上。斜角那一點被白子佔了，右邊那顆黑子和左邊的黑棋沒有連在一起。這是真眼還是假眼？',board:['X.XO.','XXOO.','.....','.....','.....'],mark:[[1,0]],task:{type:'choice',opts:['真眼','假眼'],ans:1},ok:'假眼。右邊那顆黑子只剩一口氣，白棋吃掉它，眼就破了。',no:'看看右邊那顆黑子，它還有幾口氣？'},
  {say:'白棋還沒佔斜角。黑棋下哪裡，讓三角形的眼變成真眼？',board:['X.XO.','XX.O.','.....','.....','.....'],mark:[[1,0]],task:{type:'point',pts:[[2,1]]},ok:'接上了！斜角守住，眼就是真的。',no:'把右邊那顆黑子和左邊的黑棋連起來。'},
  {say:'換你當白棋：下在眼的斜角，把黑棋的眼變成假眼。',board:['X.XO.','XX.O.','.....','.....','.....'],mark:[[1,0]],task:{type:'point',pts:[[2,1]],color:W},ok:'破眼成功！斜角被佔，這隻眼就是假眼。',no:'找眼的斜角，那一點最重要。'},
- {say:'一塊棋有一隻真眼和一隻假眼，算是活棋嗎？',board:['X.XO.','XXOO.','XX.X.','XXXX.','.....'],task:{type:'choice',opts:['活棋','不是活棋'],ans:1},ok:'不是。假眼不算數，要兩隻真眼才能活。',no:'假眼會被破掉，所以只算一隻眼。'},
+ {say:'這塊黑棋左下角有一隻真眼，上面三角形那隻是假眼。這樣算是活棋嗎？',board:['X.XO.','XXOO.','XXXO.','.XXO.','XXOO.'],mark:[[1,0]],task:{type:'choice',opts:['活棋','不是活棋'],ans:1},ok:'不是。假眼不算數，要兩隻真眼才能活。',no:'假眼會被破掉，所以只算一隻眼。'},
  {drill:'假眼',k:3}]},
 {t:'打劫',d:'剛被提的子不能馬上提回來',steps:[
  {say:'白子只剩一口氣。黑棋下進去可以把它提掉，但是黑子自己也只剩一口氣。請提掉白子。',board:['.....','..XO.','.XO.O','..XO.','.....'],task:{type:'capture'},ok:'提掉了！你看，黑子現在也只剩一口氣，這種形狀叫「劫」。'},
@@ -1786,7 +1787,9 @@ function renderDeck(){const d=deck,app=$('app'),st=d.steps[d.si];
   const t=st.task,board=boardSVG(cur.s,{libs:[...cur.marks],hint:cur.hint,wrong:cur.wrong,ghosts:cur.ghosts,tri:(st.mark||[]).map(p=>ix(cur.s,p)),esc:!cur.done&&cur.rf>=0&&xpOn()?cur.rf:-1,escT:cur.rfT,escC:3-(t.color||B),last:cur.done&&t.type!=='libs'&&t.type!=='place',trap:cur.stamp?cur.stamp.at:[],skp:cur.stamp&&cur.stamp.p});
   const opts=(t.type==='choice'||t.type==='count')?`<div class="opts">${t.opts.map((o,k)=>`<button class="btn${cur.xo.has(k)?' x':''}${cur.done&&ansOf(t)===k?' on':''}" data-act="pick" data-k="${k}">${esc(o)}${t.type==='count'?' 個':''}</button>`).join('')}</div>`:'';
   const fb=cur.msg?`<div class="fb${cur.done?' ok':''}" role="status"><span class="m">${cur.done?'○':'！'}</span><span>${esc(cur.msg).replace(/\n/g,'<br>')}</span></div>`:`<div class="fb empty" role="status">${t.type==='choice'||t.type==='count'?'選一個答案。':'用手指點棋盤。'}</div>`;
-  const dots=d.kind==='practice'||d.kind==='book'?`<div class="dots" aria-label="題號">${d.steps.map((q,k)=>`<button class="${(d.kind==='book'?bkDone(q._b):store.P[q._pi])?'s':''}${k===d.si?' c':''}" data-act="goto" data-k="${k}" aria-label="第 ${k+1} 題">${k+1}</button>`).join('')}</div>`:'';
+  // 題號：題目多（技巧題庫 120 題）時一次只列 20 題，用 ‹ › 換一組，免得題號把棋盤擠出畫面
+  const DG=20,dg0=d.steps.length>24?Math.floor(d.si/DG)*DG:0,dgN=d.steps.length>24?DG:d.steps.length;
+  const dots=d.kind==='practice'||d.kind==='book'?`<div class="dots" aria-label="題號">${dg0?`<button class="dg" data-act="goto" data-k="${dg0-DG}" aria-label="前 ${DG} 題">‹</button>`:''}${d.steps.slice(dg0,dg0+dgN).map((q,k0)=>{const k=k0+dg0;return `<button class="${(d.kind==='book'?bkDone(q._b):store.P[q._pi])?'s':''}${k===d.si?' c':''}" data-act="goto" data-k="${k}" aria-label="第 ${k+1} 題">${k+1}</button>`}).join('')}${dg0+dgN<d.steps.length?`<button class="dg" data-act="goto" data-k="${dg0+DG}" aria-label="後面的題目">›</button>`:''}</div>`:'';
   const nx=d.kind==='level'?'開始對戰':d.kind==='adapt'||(d.kind==='review'&&d.si<d.steps.length-1)?'下一題':d.si<d.steps.length-1?'下一步':'完成';
   if(d.kind==='timed'){app.innerHTML=head+sayBox('cat',st.say)+`<div class="bw">${board}${cur.stamp?stampHTML(cur.stamp,cur.s.n):''}${cheerHTML()}</div>${opts}${fb}<div class="ctl"><div class="l"><button class="btn" data-act="redo"${cur.done?' disabled':''}>重來</button></div><button class="btn pri" data-act="tm-skip"${cur.done?' disabled':''}>跳過</button></div>`;return}
   app.innerHTML=head+sayBox('cat',st.say)+`<div class="bw">${board}${cur.stamp?stampHTML(cur.stamp,cur.s.n):''}${cheerHTML()}</div>${opts}${fb}<div class="ctl"><div class="l"><button class="btn" data-act="hint"${cur.done?' disabled':''}>提示</button><button class="btn" data-act="redo">重來</button><button class="btn sw" data-act="xp" aria-pressed="${xpOn()}">講解${xpOn()?'開':'關'}</button><button class="btn sw" data-act="rd" aria-pressed="${!!store.rd}">朗讀${store.rd?'開':'關'}</button></div><button class="btn pri" data-act="next"${cur.done?'':' disabled'}>${nx}</button></div>${dots}`}
@@ -1804,10 +1807,22 @@ function gOver(win,text){if(G.free&&G.ai&&!G.goal&&F.hcAuto&&win){const H=store.
 function checkCap(){if(!G.goal)return false;
   if(G.s.caps[B]>=G.goal){gOver(B,G.ai?`你贏了！你先吃到 ${G.goal} 顆。`:'黑棋贏了！');return true}
   if(G.s.caps[W]>=G.goal){gOver(W,G.ai?`${oppName()}贏了這一盤。再挑戰一次吧。`:'白棋贏了！');return true}return false}
-function finish(){const e=G.ai&&G.ai.nn&&NN.ready?nnScore(nnEval(G.s,G.turn,G.recs),G.s,G.turn):estimate(G.s,G.turn,G.n>13?80:160);G.own=e.own;G.form=e;
-  gOver(e.b>e.w?B:e.w>e.b?W:0,`黑棋 ${e.b} 點、白棋 ${e.w} 點。`+(e.b>e.w?(G.ai?'你贏了！':'黑棋贏了！'):e.w>e.b?(G.ai?oppName()+'贏了這一盤。再挑戰一次吧。':'白棋贏了！'):'平手！'))}
-function put(c,i,t){G.recs.push({c,i,before:G.s,after:t||G.s});if(t){G.s=t;G.passes=0}else G.passes++}
-function tapGame(i){if(!G||G.over||G.busy||G.coach||i<0)return;if(G.ai&&G.turn!==B)return;const c=G.turn,before=G.s,t=move(G.s,i,c);
+// 終局：先用估算標出死子（打叉），讓小朋友確認或點棋子修改，再照數子法算輸贏（估算只用來提議死子，輸贏不靠隨機）
+function finish(){const e=G.ai&&G.ai.nn&&NN.ready?nnScore(nnEval(G.s,G.turn,G.recs),G.s,G.turn):estimate(G.s,G.turn,G.n>13?80:160);
+  const dead=new Set(),seen=new Set();for(let i=0;i<G.s.g.length;i++){const c=G.s.g[i];if(!c||seen.has(i))continue;const gr=group(G.s,i);gr.stones.forEach(p=>seen.add(p));
+    if(gr.stones.filter(p=>e.own[p]===3-c).length*2>gr.stones.length)gr.stones.forEach(p=>dead.add(p))}
+  G.cnt={dead,est:e.own};G.own=null;G.form=null;G.msg='';cntPreview()}
+function cntScore(){const sc=phScore(G.s,[...G.cnt.dead],0),own=sc.own.slice();let b=sc.b,w=sc.w;
+  for(let i=0;i<own.length;i++){if(sc.t.g[i]!==E)continue;if(!own[i]&&G.cnt.est[i]&&!G.cnt.dead.has(i))own[i]=G.cnt.est[i];if(own[i]===B)b++;else if(own[i]===W)w++}
+  for(const i of G.cnt.dead)own[i]=3-G.s.g[i];return{b,w,own}}
+function cntPreview(){const e=cntScore();G.own=e.own;G.form={b:e.b,w:e.w,own:e.own}}
+function cntTap(i){if(!G.cnt||!G.s.g[i])return;const gr=group(G.s,i),on=!G.cnt.dead.has(i);gr.stones.forEach(p=>on?G.cnt.dead.add(p):G.cnt.dead.delete(p));sfx('tap');cntPreview();renderGame()}
+function cntOk(){const e=cntScore();G.cnt=null;G.own=e.own;G.form=e;
+  gOver(e.b>e.w?B:e.w>e.b?W:0,`黑棋 ${e.b} 點、白棋 ${e.w} 點。`+(e.b>e.w?(G.ai?'你贏了！':'黑棋贏了！'):e.w>e.b?(G.ai?oppName()+'贏了這一盤。再挑戰一次吧。':'白棋贏了！'):'平手！'));renderGame()}
+function cntBack(){G.cnt=null;G.own=null;G.form=null;G.passes=0;const nx=G.recs.length?3-G.recs[G.recs.length-1].c:B;G.turn=nx;G.msg=`繼續下，換${G.ai?(nx===B?'你':oppName()):nx===B?'黑棋':'白棋'}。兩邊都虛手，就會再數一次。`;if(G.ai&&nx===W)aiTurn(false);else renderGame()}
+// 虛手（pass）後劫的禁著解除：對方虛手一次，就可以粘劫或提回劫
+function put(c,i,t){const ps=t?null:Object.assign({},G.s,{ko:-1});G.recs.push({c,i,before:G.s,after:t||ps});if(t){G.s=t;G.passes=0}else{G.s=ps;G.passes++}}
+function tapGame(i){if(G&&G.cnt&&!G.over){if(i>=0)cntTap(i);return}if(!G||G.over||G.busy||G.coach||i<0)return;if(G.ai&&G.turn!==B)return;const c=G.turn,before=G.s,t=move(G.s,i,c);
   if(typeof t==='string'){G.msg=WHY[t];sfx('no');return renderGame()}
   const hist=G.recs.slice();put(c,i,t);G.ghosts=t.captured.slice();G.stamp=null;G.coach=null;G.hintAt=-1;
   if(!stampMove(before,t,i,c))sfx(t.captured.length?'cap':c===B?'put':'put2');G.own=null;G.msg='';
@@ -1896,17 +1911,17 @@ function renderSetup(){const sel=(id,lab,list,v,dis)=>`<label for="${id}">${lab}
 function nnLoad(){if(!NN.loading)NN.loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='kata.js';s.onload=()=>nnInit(window.KATA).then(res,rej);s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)}).catch(e=>{NN.loading=null;throw e});return NN.loading}
 function renderLoading(c){$('app').innerHTML=bar('自由對戰','準備中')+sayBox(c.a,`${c.n}正在暖身…第一次要下載棋力引擎（約 8 MB），請等一下。`)+'<div class="fb" role="status"><span class="m">…</span><span>正在載入神經網路棋力引擎</span></div>'}
 const startFree=()=>launch(freeCfg());
-function renderGame(){const who=G.ai?['你（黑棋）',oppName()]:['黑棋','白棋'];
+function renderGame(){const C=G.cnt&&!G.over,who=G.ai?['你（黑棋）',oppName()]:['黑棋','白棋'];
   const head=G.level?bar(`第 ${G.level} 關`,`對戰・${oppName()}（教室 ${OPP[G.opp].rank}）`,'2／2'):bar('自由對戰',(G.ai?`對戰・${oppName()}（教室 ${OPP[G.opp].rank}）`:'兩人對下'),G.n+' 路','<button data-act="setup">← 重選</button>');
   const myTurn=!G.over&&!G.busy&&(!G.ai||G.turn===B),tip=F.teach&&myTurn&&!G.coach?coachTip():null,K=G.coach;
-  const say=F.teach?`<div class="say tip${K?' coach':''}">${ANI('cat')}<p>${esc(K?'△ '+K.why:G.over?'這盤下完了。按「看講解」，我陪你一手一手再看一次。':G.busy?'換對手想了，你也猜猜看它會下哪裡。':tip?tip.msg:'這一手沒有馬上能用的技巧。找寬一點的地方下，下之前先數數自己的氣。')}</p></div>`:'';
+  const say=F.teach?`<div class="say tip${K?' coach':''}">${ANI('cat')}<p>${esc(C?'下完了！先看看哪些棋子已經死了，確認好再數子。':K?'△ '+K.why:G.over?'這盤下完了。按「看講解」，我陪你一手一手再看一次。':G.busy?'換對手想了，你也猜猜看它會下哪裡。':tip?tip.msg:'這一手沒有馬上能用的技巧。找寬一點的地方下，下之前先數數自己的氣。')}</p></div>`:'';
   const rule=G.goal?`先吃到 ${G.goal} 顆的人贏。`:'比誰的棋子加地盤多。下完了就按「虛手」。';
-  const fb=K?`<div class="fb" role="status"><span class="m">△</span><span>${K.at>=0?'按「退回重下」，改下三角形試試看；':''}按「繼續下」就照原本的下法。</span></div>`:G.over?`<div class="fb ok" role="status"><span class="m">○</span><span>${esc(G.over)}</span></div>`:G.msg?`<div class="fb" role="status"><span class="m">${G.busy?'…':'！'}</span><span>${esc(G.msg)}</span></div>`:`<div class="fb empty" role="status">${G.ai&&!G.recs.length?esc(OPP[G.opp].hi)+' ':''}${G.hc>=2?'':'黑棋先下。'}${rule}</div>`;
+  const fb=C?`<div class="fb" role="status"><span class="m">✕</span><span>打叉的是死子（會被拿走）。不對就點那塊棋改掉，對了按「確定，算輸贏」。</span></div>`:K?`<div class="fb" role="status"><span class="m">△</span><span>${K.at>=0?'按「退回重下」，改下三角形試試看；':''}按「繼續下」就照原本的下法。</span></div>`:G.over?`<div class="fb ok" role="status"><span class="m">○</span><span>${esc(G.over)}</span></div>`:G.msg?`<div class="fb" role="status"><span class="m">${G.busy?'…':'！'}</span><span>${esc(G.msg)}</span></div>`:`<div class="fb empty" role="status">${G.ai&&!G.recs.length?esc(OPP[G.opp].hi)+' ':''}${G.hc>=2?'':'黑棋先下。'}${rule}</div>`;
   const end=G.over?`<button class="btn" data-act="review">看講解</button><button class="btn" data-act="export">匯出</button>${G.mk?'<a class="btn" href="#mist">練錯題</a>':''}${G.level&&G.win===B&&G.level<100?`<a class="btn pri" href="#level-${G.level+1}">下一關</a>`:`<button class="btn pri" data-act="again">再一盤</button>`}`:`<button class="btn" data-act="again">重來</button>`;
   $('app').innerHTML=head+say+
   `<p class="score">${G.ai?`<span class="face">${ANI(OPP[G.opp].a)}</span>`:''}<span>● ${G.ai?'你':'黑'}吃 ${G.s.caps[B]}</span><span>○ ${G.ai?oppName():'白'}吃 ${G.s.caps[W]}</span>${G.goal?`<span>目標 ${G.goal} 顆</span>`:`<span>圍地棋${G.hc>=2?`・讓 ${G.hc} 子`:''}</span>`}</p>
-  <div class="bw">${boardSVG(G.s,{...markOpt(G.recs,G.s),last:true,ghosts:G.ghosts,own:G.own,hint:tip&&tip.at>=0?[tip.at]:G.hintAt>=0&&!G.s.g[G.hintAt]&&myTurn?[G.hintAt]:[],tri:K?(K.at>=0?[K.at]:[]):tip&&tip.tri||[],wrong:K?K.x:-1,trap:G.stamp?G.stamp.at:[],skp:G.stamp&&G.stamp.p})}${G.stamp?stampHTML(G.stamp,G.n):''}</div>${fb}${G.own&&G.form&&!G.goal?formHTML(G.form,G.ai?oppName():''):''}
-  <div class="ctl">${K?`<div class="l">${K.at>=0?'<button class="btn pri" data-act="coach-undo">退回重下</button>':''}<button class="btn" data-act="coach-go">繼續下</button></div><div class="l"></div>`:''}<div class="l"${K?' hidden':''}><button class="btn" data-act="undo"${G.recs.some(r=>!G.ai||r.c===B)&&!G.busy?'':' disabled'}>悔棋</button>${G.goal?'':`<button class="btn" data-act="pass"${G.over||G.busy?' disabled':''}>虛手</button><button class="btn${G.own&&!G.over?' on':''}" data-act="count"${G.busy||G.over?' disabled':''} aria-pressed="${!!(G.own&&!G.over)}">形勢</button>`}<button class="btn${F.teach?' on':''}" data-act="teach" aria-pressed="${F.teach}">教學${F.teach?'開':'關'}</button>${markBtns()}</div><div class="l"${K?' hidden':''}>${end}</div></div>`}
+  <div class="bw">${boardSVG(G.s,{...markOpt(G.recs,G.s),last:true,ghosts:G.ghosts,own:G.own,dead:G.cnt&&!G.over?[...G.cnt.dead]:[],hint:tip&&tip.at>=0?[tip.at]:G.hintAt>=0&&!G.s.g[G.hintAt]&&myTurn?[G.hintAt]:[],tri:K?(K.at>=0?[K.at]:[]):tip&&tip.tri||[],wrong:K?K.x:-1,trap:G.stamp?G.stamp.at:[],skp:G.stamp&&G.stamp.p})}${G.stamp?stampHTML(G.stamp,G.n):''}</div>${fb}${G.own&&G.form&&!G.goal?formHTML(G.form,G.ai?oppName():''):''}
+  <div class="ctl">${C?`<div class="l"><button class="btn pri" data-act="cnt-ok">確定，算輸贏</button><button class="btn" data-act="cnt-back">還沒下完，繼續下</button></div><div class="l"></div>`:''}${C?'':K?`<div class="l">${K.at>=0?'<button class="btn pri" data-act="coach-undo">退回重下</button>':''}<button class="btn" data-act="coach-go">繼續下</button></div><div class="l"></div>`:''}<div class="l"${K||C?' hidden':''}><button class="btn" data-act="undo"${G.recs.some(r=>!G.ai||r.c===B)&&!G.busy?'':' disabled'}>悔棋</button>${G.goal?'':`<button class="btn" data-act="pass"${G.over||G.busy?' disabled':''}>虛手</button><button class="btn${G.own&&!G.over?' on':''}" data-act="count"${G.busy||G.over?' disabled':''} aria-pressed="${!!(G.own&&!G.over)}">形勢</button>`}<button class="btn${F.teach?' on':''}" data-act="teach" aria-pressed="${F.teach}">教學${F.teach?'開':'關'}</button>${markBtns()}</div><div class="l"${K||C?' hidden':''}>${end}</div></div>`}
 
 // ───────── 播放器：影片教學與講解共用 ─────────
 let PL=null;
@@ -2238,13 +2253,13 @@ function cmpGrp(){const pl=Math.round(store.pl||1),b=BANK.find(x=>pl>=x.lo&&pl<=
 function renderCmpD(id){VIEW='cmpd';CMP.id=id;if(!CMP.d&&!CMP.busy)cmpLoad();const c=(CMP.d&&CMP.d.items||[]).find(x=>x.id===id)||cmpMine().find(x=>x.id===id);
   if(!c){$('app').innerHTML=bar('找比賽','找不到這場比賽','',`<a href="#cmp">← 列表</a>`)+`<p class="cmpe">${CMP.busy?'正在讀比賽資料…':'這場比賽已經結束，或主辦單位取消了公告。'}</p>`;return}
   const n=cmpDays(c.d1),dn=cmpDays(c.dl),mine=cmpHas(c.id),g=cmpGrp(),go=c.apply||c.wqUrl,ext=u=>`href="${esc(u)}" target="_blank" rel="noopener"`;
-  const row=(k,v)=>v?`<span>${k}</span><b>${v}</b>`:'';
+  const row=(k,v,o)=>v?`<span${o?' class="op"':''}>${k}</span><b${o?' class="op"':''}>${v}</b>`:'';
   $('app').innerHTML=bar(`${mdw(c.d1)}・${n===0?'就是今天':'還有 '+n+' 天'}`,esc(c.name),'',`<a href="#cmp">← 列表</a>`)+`<section class="cmpd">
   <div class="kv">${row('比賽日期',c.d1.slice(0,4)+'／'+mdw(c.d1)+(c.d2&&c.d2!==c.d1?' 到 '+mdw(c.d2):'')+(c.tbd?'・日期暫定':''))}
   ${row('地點',c.place?esc(c.place)+(c.addr?`<small>${esc(c.addr)}</small>`:''):'看簡章')}
   ${row('報名截止',c.dl?mdw(c.dl)+'・'+(dn<0?'已截止':dn===0?'今天截止':'還有 '+dn+' 天'):'看簡章')}
-  ${row('報名費',c.fee?esc(c.fee.replace(/,/g,'／')):'看簡章')}${row('人數',c.cap?esc(/^\d+$/.test(c.cap)?'限 '+c.cap+' 人':c.cap):'')}
-  ${row('主辦',esc(c.org||''))}${row('發證單位',esc(c.cert||''))}${row('組別','看簡章（依段級位分組）')}</div>
+  ${row('報名費',c.fee?esc(c.fee.replace(/,/g,'／')):'看簡章')}${row('人數',c.cap?esc(/^\d+$/.test(c.cap)?'限 '+c.cap+' 人':c.cap):'',1)}
+  ${row('主辦',esc(c.org||''))}${row('發證單位',esc(c.cert||''),1)}${row('組別','看簡章（依段級位分組）',1)}</div>
   <div class="cgr"><span class="lvl">等級<br>${g.pl}</span><span><b class="k">報名時找哪一組</b><span>「程度挑戰」等級 ${g.pl}，教室級位大約在「${g.b.r}」。簡章裡找級數相近的組，拿不定就問老師。</span><small>教室級位是估計的，不是正式棋力認證。</small></span></div>
   <div class="acts"><button class="btn${mine?'':' pri'}" data-act="cmp-add" data-id="${c.id}">${mine?'已加入・按一下移除':'加入我的比賽'}<small>${mine?'首頁會倒數這場比賽':'首頁倒數＋準備清單'}</small></button>
   ${c.doc?`<a class="btn" ${ext(c.doc)}>看簡章<small>組別、規則都在這裡</small></a>`:`<span class="btn dis" aria-disabled="true">看簡章<small>還沒公告簡章</small></span>`}
@@ -2386,7 +2401,7 @@ function sgfSrc(text){const N=sgfParse(text);if(!N.length)throw new Error('棋�
   let s=setup(empty(n),R);const init=s,recs=[],notes=[(R.C||[]).join(' ')];let stop='';
   for(let k=0;k<N.length;k++){const p=N[k];if(k)s=setup(s,p);const c=p.B?B:p.W?W:0;if(!c){if(k&&p.C)notes[recs.length]=((notes[recs.length]||'')+' '+p.C.join(' ')).trim();continue}
     const v=(p.B||p.W)[0]||'',i=v===''||(v==='tt'&&n<=19)?-1:pt(v);if(i===-2){stop=`第 ${recs.length+1} 手的位置超出棋盤`;break}
-    const t=i<0?s:move(s,i,c);if(typeof t==='string'){stop=`第 ${recs.length+1} 手不合這裡的規則（${WHY[t]||t}）`;break}
+    const t=i<0?Object.assign({},s,{ko:-1}):move(s,i,c);if(typeof t==='string'){stop=`第 ${recs.length+1} 手不合這裡的規則（${WHY[t]||t}）`;break}
     recs.push({c,i,before:s,after:t});s=t;if(p.C)notes[recs.length]=p.C.join(' ')}
   const pb=g1('PB')||'黑棋',pw=g1('PW')||'白棋',gn=g1('GN')||g1('EV');
   return{n,init,recs,ai:false,goal:0,pb,pw,result:g1('RE'),title:gn||(g1('PB')||g1('PW')?`${pb} 對 ${pw}`:'匯入的棋譜'),log:null,imp:true,notes,stop,dt:g1('DT'),km:g1('KM')}}
@@ -2568,7 +2583,7 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
   else if(a==='ph-mode'){PH.mode=b.dataset.k;renderCount()}else if(a==='ph-view'){PH.view=PH.view==='photo'?'board':'photo';renderCount()}
   else if(a==='ph-dead'){phAutoDead();renderCount()}else if(a==='ph-clear'){PH.dead=new Set();renderCount()}
   else if(a==='wk-all')openWrong(true);else if(a==='wk-go')openWrong(false);
-  else if(a==='coach-undo')coachUndo();else if(a==='coach-go')coachGo();else if(a==='undo')undoGame();else if(a==='pass')passGame();else if(a==='again'){if(G.free)startFree();else launch(lvCfg(G.level),G.level)}
+  else if(a==='coach-undo')coachUndo();else if(a==='coach-go')coachGo();else if(a==='undo')undoGame();else if(a==='pass')passGame();else if(a==='cnt-ok')cntOk();else if(a==='cnt-back')cntBack();else if(a==='again'){if(G.free)startFree();else launch(lvCfg(G.level),G.level)}
   else if(a==='count')countGame();
   else if(a==='export'){if(VIEW==='pl'){const my=PL;stopPL();openExport(my.src,()=>{PL=my;renderPL()})}else openExport(srcOfGame(),()=>renderGame())}
   else if(a.slice(0,2)==='x-'){if(a==='x-back'){if(!XBUSY&&XBACK)XBACK()}else exportAct(a)}
@@ -2632,7 +2647,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.29.0',APP_DATE='2026-12-21';
+const APP_VER='1.30.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -2831,6 +2846,7 @@ body{background:var(--bg)}
 .bar .pg .btn{min-height:40px;padding:2px 12px;font-size:15px}
 @media (max-height:600px){.mch{padding:6px 12px}.mch .cd b{font-size:32px}.mcl li{padding:4px 8px}.mcl .tx small{display:none}.mcl .st{width:34px;height:34px}}
 /* 比賽棋鐘 */
+
 .cks{display:flex;flex-direction:column;gap:12px;max-width:640px;margin:10px auto 0}
 .ckm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ckm .btn{font-size:20px}.ckm .btn.on{background:var(--kaki);border-color:var(--kaki);color:#fff}
 .ckx{margin:0;font-size:16px;line-height:1.55;color:var(--soft)}
@@ -2902,7 +2918,7 @@ body{background:var(--bg)}
 /* 矮的手機直向（LINE／Safari 內建瀏覽器扣掉網址列、工具列約 375×560～740）：底部選單壓扁，沒有棋盤的頁面整頁等比例縮小，一頁放得下 */
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
   .tabs a{min-height:44px;font-size:15px}.tabs button{min-height:32px;font-size:14px}
-  #v-home,#v-app:not(:has(.bw)){zoom:.9}}
+  #v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck)){zoom:.9}}
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
   #app:has(>.bw)>.bar{padding-bottom:4px;margin-bottom:4px;min-height:0}#app:has(>.bw)>.bar button{min-height:40px;font-size:15px;padding:2px 10px}
   #app:has(>.bw)>.bar h2{font-size:19px}#app:has(>.bw)>.bar .k{font-size:12px}#app:has(>.bw)>.bar .pg{font-size:20px}
@@ -2912,9 +2928,9 @@ body{background:var(--bg)}
   #app[data-view=count]>.say{grid-template-columns:1fr!important}#app[data-view=count]>.phs{line-height:1.25;font-size:14px}#app[data-view=count]>.phs b{font-size:16px!important}#app[data-view=count]>.phs select{min-height:32px}#app[data-view=count]>.phmo .btn{min-height:40px}
   #app:has(>.bw)>.ctl{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}#app:has(>.bw)>.ctl>.l{display:contents}
   #app:has(>.bw)>.ctl .btn{flex:1 1 44px;min-width:0;min-height:42px;padding:2px 3px;font-size:14px;white-space:nowrap}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:720px){#v-home,#v-app:not(:has(.bw)){zoom:.84}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:660px){#v-home,#v-app:not(:has(.bw)){zoom:.8}}
-@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){#v-home,#v-app:not(:has(.bw)){zoom:.72}#app[data-view=count]>.say{display:none}#app[data-view=count]>.phs p{margin:0}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:720px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck)){zoom:.84}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:660px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck)){zoom:.8}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:600px){#v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck)){zoom:.72}#app[data-view=count]>.say{display:none}#app[data-view=count]>.phs p{margin:0}}
 /* 首頁按鈕多了練習本：矮的橫向螢幕把按鈕排緊一點 */
 @media (min-aspect-ratio:5/4) and (max-height:900px){#v-home .cta{gap:6px}#v-home .cta .btn{min-height:42px;padding:4px 10px;font-size:16px}}
 /* 練習本 */
@@ -2961,6 +2977,16 @@ html[data-theme] .wbc.now{outline-color:var(--pri)}
 .tabs button{background:var(--bg);font-weight:700}
 .tabs a.on{background:var(--ink)}
 @media (min-aspect-ratio:5/4) and (min-width:900px){.tabs,.fs .tabs{border-top:0;border-right:3px solid var(--ink)}}
+/* 矮的手機直向：比賽頁不整頁縮小（字和按鈕保持原尺寸），改成收起次要內容、排緊一點 */
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
+  .cmpd .kv{font-size:15px;gap:2px 8px;padding:7px 12px}.cmpd .kv .op{display:none}.cmpd .kv b small{font-size:13px}
+  .cgr{padding:6px 10px;gap:8px;font-size:14px;line-height:1.4}.cgr .lvl{width:46px;height:46px;font-size:13px}.cgr small{font-size:13px}
+  .cmpd .acts{gap:6px}.cmpd .acts .btn{min-height:48px;font-size:16px}.cmpd .acts .btn small{display:none}
+  #app .cmpd,#app .cmp,#app .myc{gap:6px;margin-top:6px}
+  .cks{gap:8px;margin-top:6px}.cks .ckx:last-child{display:none}.ckx{font-size:14px;line-height:1.45}
+  .ckm .btn{min-height:46px;font-size:18px}.ckp .btn{min-height:46px;font-size:16px}.ckr{font-size:16px}.ckr .btn{min-height:44px}.ckr b{font-size:21px}.ckgo{min-height:52px;font-size:20px}}
+@media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:640px){
+  .cmpd .kv b small{display:none}.ckp .btn small{display:none}.cmpd .src{display:none}}
 </style>
 <style id="theme">
 /* ===網頁模板（v1.19.0）=== html 的 data-theme＝A～E 時套用；沒有 data-theme＝經典（只用上面的 kogi）。

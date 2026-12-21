@@ -287,3 +287,12 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - `renderMyCmp`／`mcItems`／`mcAct`，路由 `#mycmp`；store.MC 每場多存 at（加入時間）、ck0（加入時 store.CKn）、ok（手動勾）。
 - 自動項目：store.log 中 t>=at 且 o>=0 的對局數；store.CKn-ck0；store.DD（今日三題完成日期，dailyDone 會記，最多 120 筆）中 >= 加入日的天數。
 - 比賽功能剩：模擬比賽、比賽紀錄（比完後記名次／感想）。
+
+## v1.30.0 健檢修正（2026-12-21）
+- 打劫：`put()` 虛手時把 `G.s` 換成 ko=-1 的複本（after 也存這份，悔棋一致）；SGF 匯入的虛手同樣清 ko。`move()` 本身沒改。
+- 終局：`finish()` 不再直接用估算定輸贏。估算（nnScore 或 estimate）只拿來提議死子：一塊棋過半的點被估成對方的，就整塊標死子 → `G.cnt={dead,est}`。
+  畫面顯示打叉（boardSVG 的 `dead`），點棋子 `cntTap` 整塊切換，`cntOk` 用 `phScore` 數子（貼目 0，雙方都沒圍住的空點用估算歸屬補）後才 `gOver`；`cntBack` 回到對局（passes=0，輪到最後一手的對方）。
+  `tapGame` 在 G.cnt 時改成切換死子。
+- 第 7 課第 3 步 pts 改成 (2,4)(3,4)(4,4) 都算對（lifeKill 驗過都活）；第 11 課第 5 步盤面改成左下角有真眼、上面是假眼（lifeKill 驗過殺得死）。
+- 技巧題庫（>24 題）題號一次列 20 個，`.dg` 按鈕換組。
+- 矮手機（max-width 600、max-height 780 直向）整頁 zoom 排除 .cmp/.cmpd/.myc/.cks/.ck，改用樣式最後的緊湊規則；對手格子級位字 11.5／13px。
