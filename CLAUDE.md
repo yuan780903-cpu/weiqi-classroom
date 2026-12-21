@@ -282,3 +282,8 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - App：`renderCmp`（列表）、`renderCmpD`（詳情）、`cmpAct`；sw.js 不快取 competitions.json，App 存一份在 localStorage `weiqi-cmp` 供離線看。
 - 分頁 `cmpFit`：先把全部卡片排進去量 offsetHeight（不要用 getBoundingClientRect，頁面有縮放時會量錯），再照列表高度切頁。
 - 我的比賽存在 store.MC；首頁 goCmp 會變成「比賽倒數・N 天」。之後做「我的比賽＋賽前準備清單」可接著用。
+
+## 我的比賽（v1.29.0）
+- `renderMyCmp`／`mcItems`／`mcAct`，路由 `#mycmp`；store.MC 每場多存 at（加入時間）、ck0（加入時 store.CKn）、ok（手動勾）。
+- 自動項目：store.log 中 t>=at 且 o>=0 的對局數；store.CKn-ck0；store.DD（今日三題完成日期，dailyDone 會記，最多 120 筆）中 >= 加入日的天數。
+- 比賽功能剩：模擬比賽、比賽紀錄（比完後記名次／感想）。
