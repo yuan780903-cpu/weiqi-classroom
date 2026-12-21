@@ -5,7 +5,7 @@ let bad=0;const P=(s,i)=>'('+i%s.n+','+((i/s.n)|0)+')';
 function chk(name,st){const s=parse(st.board),t=st.task;let info='';
  if(t.type==='libs')info='libs='+group(s,ix(s,t.at)).libs.length;
  else if(t.type==='count'){const c=count(s,t.color);info='count='+c;if(!t.opts.includes(c))bad++}
- else if(['capture','escape','atari','point','kill','double','connect'].includes(t.type)){const t0=Date.now();const so=solutions(t,s);info=t.type+' sol='+so.map(i=>P(s,i)).join('')+' '+(Date.now()-t0)+'ms';if(!so.length)bad++;
+ else if(['capture','escape','atari','point','kill','double','connect','cut','vital','live'].includes(t.type)){const t0=Date.now();const so=solutions(t,s);info=t.type+' sol='+so.map(i=>P(s,i)).join('')+' '+(Date.now()-t0)+'ms';if(!so.length)bad++;
    for(const k of [1,2,3,4,5,6,7]){const q=tfPuzzle(st,k),n2=solutions(q.task,parse(q.board)).length;if(n2!==so.length){bad++;info+=' SYM'+k+'!='+n2}}}
  else info=t.type;
  // 盤面合法：每塊棋都有氣

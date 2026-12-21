@@ -4,13 +4,13 @@ import json,os,re
 R=os.path.join(os.path.dirname(__file__),'..')
 p=os.path.join(R,'index.html');s=open(p,encoding='utf-8').read()
 m=re.search(r'const WBQ=(\[.*?\]);\n',s,re.S);old=json.loads(m.group(1))
-BOOK={'切斷':0,'打劫':1,'枷吃':1,'假眼':2}
+BOOK={'切斷':0,'打劫':1,'枷吃':1,'假眼':2,'接不歸':2,'點眼':2,'做活':2}
 have={(q[2],json.dumps(q[3],sort_keys=True)) for q in old}
 import sys
 D=json.load(open(os.path.join(R,'tools',sys.argv[1] if len(sys.argv)>1 else 'book_data2.json'),encoding='utf-8'))
 stones=lambda q:sum(r.count('X')+r.count('O') for r in q['board'])
 add=[]
-for tag in ['切斷','打劫','枷吃','假眼']:
+for tag in ['切斷','打劫','枷吃','假眼','接不歸','點眼','做活']:
   for q in sorted([q for q in D if q['tag']==tag],key=lambda q:(q['lv'],stones(q))):
     k=('/'.join(q['board']),json.dumps(q['task'],sort_keys=True))
     if k in have:continue

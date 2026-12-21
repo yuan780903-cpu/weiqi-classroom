@@ -254,3 +254,8 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 新題型 `cut`（切斷）：attempt 判斷下完兩顆白子不能被連回、自己不被吃。
 - 課程分頁：`LSTAGE`（規則／吃子技巧／死活對殺／下一盤棋，a＝起始課索引），課程頁標題一律用 `lessonLabel()`。
 - 鼓勵卡：`cheer(ok)` 在 win() 與答錯處觸發，`cheerHTML()` 畫金章卡（CHSTYLE='b'），0.75 秒消失；`cheerSnd` 號角＋掌聲＋人聲，跟著 store.mute。上課（lesson）不跳。
+
+## 第三階段（v1.24.0）
+- 死活讀棋 `lifeKill(s,a,c,tm,d,memo,reg)`（CORE）：a 那塊被 c 包住、在封閉眼位（`lifeReg`，空點 ≤10）裡完整搜尋，防守方可停一手。memo 的 key 要含劫 `s.ko`（漏掉會讓翻轉後答案數不同）。
+- 題型 `vital`（點眼，黑先殺）、`live`（做活，黑先活），attempt 用下子前的 `lifeReg` 當區域。
+- 出題：`tools/gen_book3.js`（接不歸、點眼、做活）→ book_data4.json → append_book.py。core.test 會檢查翻轉 8 種方向答案數一致。
