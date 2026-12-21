@@ -248,3 +248,9 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - `LESSONS` 只能往後加，不能插隊：完成紀錄 `store.L` 用索引存。復習課加 `rv:1`，標籤由 `lessonLabel(i)` 算（第N課／復習N），列表卡片 `li.rv` 顯示「復」。
 - 步驟可放 `{drill:'吃子',k:4}` 或 `{drill:['吃子','逃跑'],k:[3,3]}`：`lessonSteps()` 開課時從練習本 `WBQ` 隨機抽同技巧題。core.test 會檢查 drill 的技巧名在 WBQ 存在。
 - 做錯講解：`explainWrong(st,s,i)`（依題型算出白話原因＋`XP_TIP[技巧]`；kill 題找白棋逃跑點 `rf`，棋盤用 `esc` 畫虛線「逃」）。開關 `store.xp`（預設開）、朗讀 `store.rd`（預設關，`speakTxt`）。
+
+## 第二階段（v1.23.0）
+- 練習本只能「往後加題」：`tools/gen_book2.js`（切斷、打劫、枷吃）、`tools/gen_false.js`（假眼，結構式出題）→ `python3 tools/append_book.py book_data2.json|book_data3.json` 接到 WBQ 最後；同盤面會略過。不要再跑 build_book.py 重排（會打亂舊題號＝存檔編號）。
+- 新題型 `cut`（切斷）：attempt 判斷下完兩顆白子不能被連回、自己不被吃。
+- 課程分頁：`LSTAGE`（規則／吃子技巧／死活對殺／下一盤棋，a＝起始課索引），課程頁標題一律用 `lessonLabel()`。
+- 鼓勵卡：`cheer(ok)` 在 win() 與答錯處觸發，`cheerHTML()` 畫金章卡（CHSTYLE='b'），0.75 秒消失；`cheerSnd` 號角＋掌聲＋人聲，跟著 store.mute。上課（lesson）不跳。
