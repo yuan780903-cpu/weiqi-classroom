@@ -500,7 +500,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 <div id="app"></div>
 </main>
 </div>
-<nav class="tabs" id="tabs" aria-label="模式切換"><a href="#home" data-t="home">首頁</a><a href="#lessons" data-t="lessons">上課</a><a href="#practice" data-t="practice">技巧</a><a href="#book" data-t="book">練習本</a><a href="#videos" data-t="videos">影片</a><a href="#levels" data-t="levels">闖關</a><a href="#play" data-t="play">對戰</a><a href="#cmp" data-t="cmp">比賽</a><a href="#honor" data-t="honor">榮譽榜</a><div class="more" id="more"><button type="button" class="moreBtn" id="moreBtn" aria-expanded="false" aria-controls="morePop">設定</button><div class="morePop" id="morePop" role="group" aria-label="設定"><button type="button" id="bgm" aria-pressed="true">音樂開</button><button type="button" id="snd" aria-pressed="true">音效開</button><button type="button" id="fs" aria-pressed="false">全螢幕</button></div></div></nav>
+<nav class="tabs" id="tabs" aria-label="模式切換"><a href="#home" data-t="home">首頁</a><a href="#lessons" data-t="lessons">上課</a><a href="#practice" data-t="practice">技巧</a><a href="#book" data-t="book">練習本</a><a href="#videos" data-t="videos">影片</a><a href="#levels" data-t="levels">闖關</a><a href="#play" data-t="play">對戰</a><a href="#cmp" data-t="cmp">比賽</a><a href="#honor" data-t="honor">榮譽榜</a><div class="more" id="more"><button type="button" class="moreBtn" id="moreBtn" aria-expanded="false" aria-controls="morePop">設定</button><div class="morePop" id="morePop" role="group" aria-label="設定"><button type="button" id="bgm" aria-pressed="true">音樂開</button><button type="button" id="snd" aria-pressed="true">音效開</button><button type="button" id="fs" aria-pressed="false">全螢幕</button><button type="button" id="navHide">收起選單</button></div></div></nav><button type="button" id="navOn" aria-label="顯示下方選單">選單</button>
 
 <script>
 // ===CORE-START===
@@ -1563,7 +1563,16 @@ function sigPlay(sg){if(store.mute)return;try{AC=AC||new(window.AudioContext||wi
   x.n.forEach((f,k)=>tone(f,t+(x.hit?.08:0)+k*x.d,x.d*1.9,x.w,.21,x.sl?f*x.sl:0));
   if(x.bell)[0,1].forEach(k=>{const f0=x.bell;tone(f0,t+.05+k*.35,1.2,'sine',.16);tone(f0*2.76,t+.05+k*.35,.8,'sine',.06)})}catch(e){}}
 // 喊出招式名（瀏覽器內建語音；靜音或關掉「喊招式名」就不念）
-function sayMove(text){if(store.mute||store.nv)return;try{if(!window.speechSynthesis)return;speechSynthesis.cancel();setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.rate=1.05;u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}},1100)}catch(e){}}
+// v1.47.0 台灣人聲：挑裝置裡的台灣中文語音（Google 國語（臺灣）、Microsoft HsiaoChen／HsiaoYu／YunJhe、Apple 美佳等），沒有就交給系統的 zh-TW
+let TWV=null;
+function twPick(){try{const vs=speechSynthesis.getVoices()||[];const tw=vs.filter(v=>/zh[-_]TW|zh[-_]Hant|cmn[-_]Hant/i.test(v.lang)||/臺灣|台灣|Taiwan|Mei-?Jia|美佳|Hsiao|YunJhe/i.test(v.name));TWV=tw.find(v=>/Google|Natural|Online|HsiaoChen|Mei-?Jia|美佳/i.test(v.name))||tw[0]||null}catch(e){}return TWV}
+try{if(window.speechSynthesis){twPick();speechSynthesis.addEventListener('voiceschanged',twPick)}}catch(e){}
+function twV(u){u.lang='zh-TW';const v=TWV||twPick();if(v)u.voice=v;return u}
+// 選到角色：先叫一聲，再說自己的必殺技（音效關掉時不說）
+const OPP_CALL={chick:'啾啾',rabbit:'噗噗',squirrel:'吱吱',frog:'呱呱',penguin:'嘎嘎',fox:'嗷嗚',panda:'呼嚕呼嚕',tiger:'吼',owl:'咕咕',dragon:'吼嗚',p5:'嗶嗶',p9:'嗶嗶',p19:'嗶嗶'};
+const OPP_VOX={p10:[.9,.75],p11:[1,1],p12:[.85,.7],p16:[1,.9],p17:[1,1.1],p18:[.85,.7],p20:[.85,.65],p21:[.95,.85],p22:[.9,.7],p5:[1.1,.6],p9:[1.1,.6],p19:[1,.5]};
+function oppSay(i){if(store.mute)return;const o=OPP[i],g=SIG[i];if(!o||!g)return;try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const c=OPP_CALL[o.a];const u=twV(new SpeechSynthesisUtterance(`${c?c+'！':''}我是${o.n}，我的必殺技是「${g.m}」！`));const vx=OPP_VOX[o.a]||(i<ANIMALS?[1.1,1.6]:[1.05,1.35]);u.rate=vx[0];u.pitch=vx[1];speechSynthesis.speak(u)}catch(e){}}
+function sayMove(text){if(store.mute||store.nv)return;try{if(!window.speechSynthesis)return;speechSynthesis.cancel();setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(text);twV(u);u.rate=1.05;u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}},1100)}catch(e){}}
 // 印章外框（寬 400、高 180 的座標）
 const FR=(()=>{const K='#1d1d24',pts=(N,f)=>{let d='';for(let k=0;k<N;k++){const a=k/N*Math.PI*2,[x,y]=f(a,k);d+=(k?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d+'Z'},
   body=`<rect x="34" y="34" width="332" height="112" rx="18" fill="#fff" stroke="${K}" stroke-width="7"/>`,
@@ -1657,7 +1666,7 @@ function cheerSnd(ok,txt){if(store.mute)return;try{AC=AC||new(window.AudioContex
     if(ok){[523,659,784,1047].forEach((f,k)=>tone(f,t+k*.07,k===3?.42:.12,'triangle',.16));tone(1568,t+.28,.3,'sine',.06);
       for(let k=0;k<26;k++){const d=.12+Math.random()*1.05;noise(t+d,.05+Math.random()*.04,.22*(1-d/1.4),900+Math.random()*1600)}}
     else{tone(523,t,.16,'sine',.12);tone(440,t+.17,.3,'sine',.1)}}catch(e){}
-  try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt.replace(/[！!]/g,'！'));u.lang='zh-TW';u.rate=ok?1.12:1;u.pitch=ok?1.45:1.15;u.volume=1;CHSAY=Date.now();setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){}},ok?140:60)}catch(e){}}
+  try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt.replace(/[！!]/g,'！'));twV(u);u.rate=ok?1.12:1;u.pitch=ok?1.45:1.15;u.volume=1;CHSAY=Date.now();setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){}},ok?140:60)}catch(e){}}
 function cheer(ok){if(deck&&deck.kind==='lesson')return;if(ok){CHSTK++}else CHSTK=0;
   const pool=ok?CH_OK:CH_NO,txt=ok&&CH_STK[CHSTK]?CH_STK[CHSTK]:pool[(Math.random()*pool.length)|0];
   CHEER={ok,txt,id:++CHID,t0:Date.now(),stk:ok&&CHSTK>=3?CHSTK:0};cheerSnd(ok,txt);const id=CHID;setTimeout(()=>{const e=document.querySelector(`.cheer[data-ch="${id}"]`);if(e)e.remove();if(CHEER&&CHEER.id===id)CHEER=null},750)}
@@ -1816,7 +1825,7 @@ function explainWrong(st,s,i){const t=st.task,c=t.color||B,me=c===B?'黑':'白',
   else why=st.no||defNo(t);
   return{msg:why+(tip?'\n'+tip:'')}}
 function speakTxt0(text){CHSAY=0;speakTxt(text)}
-function speakTxt(text){if(!store.rd)return;try{if(!window.speechSynthesis)return;if(Date.now()-CHSAY>400)speechSynthesis.cancel();else{const t2=text;setTimeout(()=>speakTxt0(t2),900);return}const u=new SpeechSynthesisUtterance(String(text).replace(/\n/g,'。'));u.lang='zh-TW';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function speakTxt(text){if(!store.rd)return;try{if(!window.speechSynthesis)return;if(Date.now()-CHSAY>400)speechSynthesis.cancel();else{const t2=text;setTimeout(()=>speakTxt0(t2),900);return}const u=new SpeechSynthesisUtterance(String(text).replace(/\n/g,'。'));twV(u);u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 function pickDeck(k){const st=deck.steps[deck.si];if(cur.done)return;if(k===ansOf(st.task)){win(st);sfx('ok')}else{cur.xo.add(k);cheer(false);cur.msg=st.no||'再想想看。';sfx('no');missed();speakTxt(cur.msg)}renderDeck()}
 function hintDeck(){const st=deck.steps[deck.si],t=st.task;if(cur.done)return;missed();
   if(t.type==='libs'){cur.hint=group(cur.s,ix(cur.s,t.at)).libs.filter(i=>!cur.marks.has(i));cur.msg='虛線圈起來的地方都是氣，點點看。'}
@@ -1991,7 +2000,7 @@ function openVideo(k){const v=VIDEOS[k];if(!(store.Vw||(store.Vw={}))[k]){store.
 function openReview(src,back){src=src||srcOfGame();qtEv('rv',1);PL={kind:'review',k:'講解',title:src.title,src,back:back||null,frames:commentary(src.recs,src.ai?'你':'黑棋',src.ai?src.pw:'白棋'),fi:0,timer:0,speak:false,a:'cat'};
   if(src.notes)PL.frames.forEach((f,k)=>{const c=(src.notes[k]||'').replace(/\s+/g,' ').trim();if(c)f.cap+=` 棋譜註解：${c.length>160?c.slice(0,160)+'…':c}`});
   if(src.stop&&PL.frames.length){const w=`（${src.stop}，後面讀不到，只看到第 ${src.recs.length} 手。）`;PL.frames[0].cap+=' '+w;if(PL.frames.length>1)PL.frames[PL.frames.length-1].cap+=' '+w}renderPL()}
-function sayPL(){if(!PL.speak)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(PL.frames[PL.fi].cap);u.lang='zh-TW';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function sayPL(){if(!PL.speak)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(PL.frames[PL.fi].cap);twV(u);u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 function stepPL(d){const n=PL.frames.length;PL.fi=Math.max(0,Math.min(n-1,PL.fi+d));if(PL.fi===n-1&&PL.timer){clearInterval(PL.timer);PL.timer=0}renderPL();sayPL()}
 function playPL(){if(PL.timer){clearInterval(PL.timer);PL.timer=0}else{if(PL.fi===PL.frames.length-1)PL.fi=0;PL.timer=setInterval(()=>stepPL(1),PL.kind==='video'?3400:2600);sayPL()}renderPL()}
 function plForm(){const f=PL.frames[PL.fi];if(!PL.form||!f||!PL.src||PL.src.goal)return null;PL.fc=PL.fc||{};
@@ -2375,7 +2384,7 @@ function ckNew(){const c=ckCfg();CK={c,s:{1:ckSide(c),2:ckSide(c)},turn:1,run:fa
 function ckDesc(c){return c.k==='byo'?(c.m?`${c.m} 分＋讀秒 ${c.b} 秒 ${c.p} 次`:`讀秒 ${c.b} 秒 ${c.p} 次`):c.k==='abs'?`包干 ${c.m} 分`:`${c.m} 分＋每手加 ${c.i} 秒`}
 function ckFmt(ms){const t=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(t/60);return String(m).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
 function ckRem(S){return S.byo?S.pt:S.t}
-function ckSay(t){if(store.mute)return;try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=1.15;speechSynthesis.speak(u)}catch(e){}}
+function ckSay(t){if(store.mute)return;try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);twV(u);u.rate=1.15;speechSynthesis.speak(u)}catch(e){}}
 function ckBeep(hi){if(store.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();tone(hi?1046:784,AC.currentTime+.01,hi?.35:.09,'sine',.25)}catch(e){}}
 async function ckWake(on){try{if(on&&!CKW&&navigator.wakeLock)CKW=await navigator.wakeLock.request('screen');else if(!on&&CKW){CKW.release();CKW=null}}catch(e){CKW=null}}
 function ckRunning(on){if(CK)CK.run=on;document.documentElement.classList.toggle('ckRun',!!on);if(on){CK.last=performance.now();if(!CKI)CKI=setInterval(ckTick,100);ckWake(true)}else{if(CKI){clearInterval(CKI);CKI=0}ckWake(false)}}
@@ -3010,7 +3019,7 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
   else if(a.slice(0,2)==='x-'){if(a==='x-back'){if(!XBUSY&&XBACK)XBACK()}else exportAct(a)}
   else if(a==='inst-tab'){INST.tab=b.dataset.k;renderInstall()}else if(a==='inst-go')installNow();else if(a==='deep')deepReview();else if(a==='try')tryStart();else if(a==='try-end')tryEnd();else if(a==='try-undo')tryUndo();else if(a==='pl-go'){stopPL();PL.fi=+b.dataset.k;renderPL();sayPL()}
   else if(a==='rcpg'){RCP+=+b.dataset.k;renderRecords()}else if(a==='rec'){const e=(store.log||[])[+b.dataset.k];if(e)openReview(srcOfLog(e),()=>renderRecords())}
-  else if(a==='opp'){F.opp=+b.dataset.k;renderSetup()}
+  else if(a==='opp'){F.opp=+b.dataset.k;renderSetup();oppSay(F.opp)}
   else if(a==='teach'){F.teach=!F.teach;if(VIEW==='setup')renderSetup();else renderGame()}
   else if(a==='start')startFree();
   else if(a==='setup'){GT++;renderSetup()}
@@ -3061,6 +3070,22 @@ function sndLabel(){const b=$('snd');b.textContent=store.mute?'音效關':'音�
 $('snd').addEventListener('click',()=>{store.mute=!store.mute;save();sndLabel();sfx('ok')});sndLabel();
 $('tabs').addEventListener('click',ev=>{if(ev.target.closest('a'))sfx('tap')});
 /* 設定鍵：滑鼠移上去就跳出；手機、電子紙按一下打開，按別處收起 */
+// v1.47.0 一屏放得下：內容只多一點就整頁微縮（最多九折），不讓東西躲到選單後面；「給爸媽的說明」打開時改成分頁
+function pageFit(){const p=document.querySelector('.page');if(!p)return;p.style.zoom='';if(document.querySelector('.noteon'))return;const H=p.clientHeight,S=p.scrollHeight;if(S>H+2&&H>0)p.style.zoom=Math.max(.9,Math.floor(H/S*100)/100)}
+let NPS=[0],NP_END=0;
+function noteFit(){const d=document.querySelector('#v-home details.note');if(!d)return;const tab=d.parentElement,it=[...d.querySelectorAll(':scope>p.hoin,:scope>ul>li')];let pg=d.querySelector('.npg');
+  tab.classList.toggle('noteon',d.open&&!$('v-home').hidden);if(!d.open||$('v-home').hidden){it.forEach(e=>e.hidden=false);if(pg)pg.hidden=true;return}
+  if(!pg){pg=document.createElement('div');pg.className='npg';pg.innerHTML='<button type="button" class="btn" data-np="-1">上一頁</button><span></span><button type="button" class="btn" data-np="1">下一頁</button>';d.appendChild(pg);
+    pg.addEventListener('click',e=>{const b=e.target.closest('[data-np]');if(!b)return;if(b.dataset.np==='1'&&NP_END<it.length)NPS.push(NP_END);else if(b.dataset.np==='-1'&&NPS.length>1)NPS.pop();noteFit()})}
+  pg.hidden=false;const p=document.querySelector('.page');p.style.zoom='';const s0=NPS[NPS.length-1];it.forEach(e=>e.hidden=true);let i=s0;
+  for(;i<it.length;i++){it[i].hidden=false;if(i>s0&&(p.scrollHeight>p.clientHeight+1||d.scrollHeight>d.clientHeight+1)){it[i].hidden=true;break}}NP_END=i;
+  pg.querySelector('span').textContent=`第 ${NPS.length} 頁`;pg.children[0].disabled=NPS.length<2;pg.children[2].disabled=NP_END>=it.length}
+(()=>{const d=document.querySelector('#v-home details.note');if(d)d.addEventListener('toggle',()=>{NPS=[0];noteFit();pageFit()});
+  let PF=0;const go=()=>{clearTimeout(PF);PF=setTimeout(()=>{noteFit();pageFit()},90)};const pg=document.querySelector('.page');
+  if(pg&&window.MutationObserver)new MutationObserver(go).observe(pg,{childList:true,subtree:true});addEventListener('resize',go);addEventListener('hashchange',go)})();
+function navOff(v){document.documentElement.classList.toggle('navoff',v);try{localStorage.setItem('weiqi-navoff',v?'1':'')}catch(e){}setTimeout(()=>{noteFit();pageFit()},40)}
+try{if(localStorage.getItem('weiqi-navoff'))document.documentElement.classList.add('navoff')}catch(e){}
+$('navHide').addEventListener('click',()=>{moreSet(false);navOff(true)});$('navOn').addEventListener('click',()=>navOff(false));
 function moreSet(o){$('more').classList.toggle('open',o);$('moreBtn').setAttribute('aria-expanded',o?'true':'false')}
 $('moreBtn').addEventListener('click',()=>moreSet(!$('more').classList.contains('open')));
 document.addEventListener('click',ev=>{if(!ev.target.closest('#more'))moreSet(false)});
@@ -3076,7 +3101,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.46.0',APP_DATE='2026-12-21';
+const APP_VER='1.47.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3788,6 +3813,27 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
 #splash p{margin:0;display:flex;align-items:center;gap:12px;font-size:17px;letter-spacing:.3em;color:var(--soft);visibility:hidden}
 #splash p::before,#splash p::after{content:"";width:34px;height:1px;background:#a89c86}
 #splash[data-f="6"] p{visibility:visible}
+/* v1.47.0 Boox 平板：小字放大、選單可收起、說明分頁 */
+@media (min-width:560px){
+  .bar .k,#cloud,.ver{font-size:15px}
+  #app small,#app .src,#app .bdg,#app .thn,#app .lock{font-size:max(14px,1em)}
+  #app .sgL .pick.opp .rk{font-size:14px}
+  #app .btn.sm small{font-size:12.5px}
+  #app .sgL .pick.opp:first-of-type .rk{font-size:13.5px;letter-spacing:-.06em}
+}
+@media (min-width:560px) and (max-width:900px) and (max-aspect-ratio:5/4) and (max-height:880px){
+  #app .sgR .cc-hi,#app .sgR .score{display:none}
+}
+#navOn{display:none;position:fixed;right:10px;bottom:10px;z-index:40;min-width:64px;min-height:48px;padding:0 14px;border:2.5px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);font:900 18px var(--display);box-shadow:0 2px 0 var(--ink)}
+html.navoff #tabs{display:none}
+html.navoff #navOn{display:block}
+.noteon>:not(.note){display:none!important}
+.noteon>.note{margin-top:0}
+details.note [hidden]{display:none!important}
+details.note .npg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+details.note .npg .btn{min-height:44px;min-width:96px}
+details.note .npg .btn:disabled{opacity:.35}
+details.note .npg span{font-size:16px}
 </style>
 
 </body>

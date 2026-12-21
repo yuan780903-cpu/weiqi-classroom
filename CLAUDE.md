@@ -434,3 +434,11 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 只在 sessionStorage 沒有 weiqi-splash 時播（同一分頁只播一次）；#online-join 邀請連結、jsdom 測試不播。
 - 圖層：icons/splash-under.svg（當月底色＋四角裝飾）、splash-over.svg（當月帽子＋道具），由 tools/gen_icons.py 產生 splash-mNN-*、tools/set_icon.mjs 依日期複製；棋盤、棋子（含表情）由網頁 SVG 自己畫。兩個圖層加進 sw.js CORE，V 升成 weiqi-v3-mNN（set_icon.mjs 保留 v 數字、只換月份）。
 - 經典用詞：上方 .tw 每一拍換（對弈／黑先／白應／手談），兩側直書 .vw「落子」「無悔」。樣稿：設計樣稿/開場動畫/。
+
+## v1.47.0 Boox 平板一屏＋台灣人聲＋角色自介
+- 檢查方法改：`.page` 本身會捲動，要量 `.page.scrollHeight-clientHeight`，不能只看整頁捲動。Boox Go 10.3 約 630×793 CSS px。
+- pageFit()：內容超出一點就把 `.page` 設 zoom（最低 0.9）；MutationObserver＋resize＋hashchange 觸發。
+- noteFit()：給爸媽的說明打開時 `.noteon` 只留說明，依螢幕自動分頁（上一頁／下一頁）。
+- 選單收起：html.navoff，存 localStorage `weiqi-navoff`；#navHide 在設定裡、#navOn 浮在右下。
+- 語音一律經 twV(u)：挑 zh-TW／台灣語音（美佳、Google 國語（臺灣）、Microsoft Hsiao*）。
+- oppSay(i)：選角色時說「叫聲！我是X，我的必殺技是「Y」！」，OPP_CALL 叫聲、OPP_VOX 語速音高；音效關掉不說。
