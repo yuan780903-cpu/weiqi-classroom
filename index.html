@@ -2199,7 +2199,7 @@ function renderBookUnits(b){const B=WBK[b-1],us=bookUnits(b),ids=bookIds(b),d=id
     return`<a class="wbc${dn===u.length?' ok':''}${k===nx?' now':''}" href="#book-${b}-${k}"><b>第 ${k+1} 單元</b><span>${tags.join('・')}</span><em>${dn===u.length?'完成':`${dn}／${u.length}`}</em></a>`}).join('')}</div>
   <p class="bkn">${nx>=0?`<a class="btn pri" href="#book-${b}-${nx}">繼續做第 ${nx+1} 單元</a>`:b<3?`<a class="btn pri" href="#book-${b+1}">翻開${WBK[b].n}</a>`:''}<span>每個單元 ${UNIT} 題。答錯或看提示的題目會收進錯題本。</span></p>`}
 // ───────── 拍照算輸贏：拍真的棋盤 → 點四角 → 認黑白子 → 改錯、標死子 → 數子（中國規則）─────────
-const PH={n:19,step:'pick',cv:null,img:null,W:0,H:0,pts:[],s:null,dead:new Set(),mode:'fix',komi:null,view:'board',msg:''},PH_KOMI={7:0,9:5.5,11:5.5,13:6.5,15:6.5,19:7.5},PH_NS=[7,9,11,13,15,19],PH_C=['左上','右上','右下','左下'];
+const PH={n:19,step:'pick',cv:null,img:null,W:0,H:0,pts:[],s:null,dead:new Set(),mode:'fix',komi:null,view:'board',msg:''},PH_KOMI={9:5.5,13:6.5,19:7.5},PH_NS=[9,13,19],PH_C=['左上','右上','右下','左下'];
 function phLoad(file){if(!file)return;const url=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),W=Math.round(im.naturalWidth*k),H=Math.round(im.naturalHeight*k),cv=document.createElement('canvas');cv.width=W;cv.height=H;
     const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);URL.revokeObjectURL(url);
@@ -3068,7 +3068,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.40.1',APP_DATE='2026-12-21';
+const APP_VER='1.40.2',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3386,7 +3386,7 @@ html[data-theme] .wbc.now{outline-color:var(--pri)}
 .ichain li:not(:last-child)::after{content:'→';margin-left:4px;font-weight:800;opacity:.6}
 .ichain .ic{width:20px;height:20px;vertical-align:middle}#app[data-view="install"] .icard .ih{margin:0;padding-top:0;border-top:0}#app[data-view="install"] .icard .ibig{min-height:48px;font-size:18px}#app[data-view="install"] .ibody{padding:0;background:none;border:0}.icard .ibig{min-height:48px;font-size:17px;width:100%}.ifoot{font-size:14px;opacity:.85}
 .phgo1{min-height:40px;padding:2px 12px;font-size:15px}
-.phpk{display:grid;gap:10px;align-content:start;max-width:720px}.phn{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.phn .btn{min-height:56px;font-size:20px}
+.phpk{display:grid;gap:10px;align-content:start;max-width:720px}.phn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.phn .btn{min-height:56px;font-size:20px}
 .phn .btn.on{outline:3px solid var(--ink);outline-offset:2px;font-weight:900}.phgo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}.phgo .btn{min-height:64px;font-size:22px;justify-content:center;cursor:pointer}
 @media (min-aspect-ratio:5/4) and (min-width:900px){#app:has(>.phw){grid-template-columns:minmax(0,calc((100dvh - 20px)*1.33)) minmax(300px,360px)}}
 .phw{background:#555}.phw canvas{position:absolute;touch-action:manipulation;cursor:crosshair}

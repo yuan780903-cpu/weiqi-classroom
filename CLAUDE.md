@@ -384,3 +384,7 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 
 ## v1.40.1 安裝頁、拍照頁按鈕補高（2026-12-21）
 - 四個直向縮放 media 各加一條：#app[data-view="install"] .itabs .btn、#app .icard .ibig、#app .phgo .btn 補到 49/53/55/62px。.phgo .btn 舊規則有 !important，所以這裡也用 !important。
+
+## v1.40.2 棋盤大小統一（2026-12-21）
+- 全站可選棋盤只有 9／13／19 路：對戰、線上下棋、拍照算輸贏（PH_NS=[9,13,19]）。教學用的 5、7 路小棋盤（技巧題、練習本、上課、影片）照舊，使用者決定保留。
+- photo_end.test 仍測 7／11／15 路辨識（辨識程式本身支援），不影響畫面。
