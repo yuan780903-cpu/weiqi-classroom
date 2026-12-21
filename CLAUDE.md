@@ -458,3 +458,9 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - AI 看盤：store.aiv；aivGame()/aivPL() 用 nnEval 算黑棋勝率＋前三推薦（boardSVG 新選項 sug，數字 1–3）；吃子棋與段位賽不顯示；引擎沒載入時 aivLoad() 載完用 GT 檢查才重畫。按鈕放在分數列（對局）與播放列（講解），不要放進下方按鈕列，否則換行棋盤變小。
 - 陪下語音：put() 後呼叫 aiTalk()；store.tk===false 關（設定選單 #tkBtn）；正在說話或必殺技時不說，兩句隔 2.5 秒。
 - 學習報告 #report：rpData() 用 POOL tag＋store.P／store.W（鍵 '題號:轉向'）＋store.log；rpAnalyze() 用 srcOfLog 重播最近三盤 13 路以下圍地棋，每手黑棋算勝率掉幅 >0.15 為大失誤，結果存 store.RPA。
+
+## v1.50.1 Boox 檢查
+- 側邊選單門檻由 min-width:900px 改為 760px（Boox 橫向 793×630 才會用側邊選單）；760–899 寬另有一段樣式把 #v-home/#v-app zoom 設回 1。
+- pageFit() 先估算再每次減 0.02 縮到放得下，下限 0.88。
+- 對手名稱四個字時插入 <br class="n4">，只在 Boox 直向顯示。
+- 檢查方式：在 630×793、793×630、375×560、375×740、812×375、1024×768、1280×800 掃 43 個頁面的超出、小字、切字；六個模板都掃過。
