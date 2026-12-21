@@ -259,6 +259,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 
 <div class="tab" data-tab="videos" hidden>
 <header class="sec"><h2>影片教學</h2><p>棋盤自己一步一步下給你看，可以暫停、倒退、朗讀</p></header>
+<div class="lsg" id="videoStages" role="tablist"></div>
 <ol class="rows two" id="videoList"></ol>
 </div>
 
@@ -1150,7 +1151,22 @@ const VIDEOS=[
  {t:'征子',d:'像爬樓梯一樣追到邊上',board:['.........','.........','...X.....','..XO.....','..X......','.........','.........','.........','.........'],intro:'白子只有兩口氣。黑棋要從對的方向叫吃。',steps:[[B,4,3,'叫吃！'],[W,3,4,'白棋逃，可是逃完還是只有兩口氣。'],[B,3,5,'再叫吃。'],[W,4,4,'再逃。'],[B,5,4,'叫吃。'],[W,4,5,'逃。棋子排成樓梯的樣子。'],[B,4,6,'叫吃。'],[W,5,5,'逃。'],[B,6,5,'叫吃。'],[W,5,6,'逃。快到邊上了。'],[B,5,7,'叫吃。'],[W,6,6,'逃。'],[B,7,6,'叫吃。'],[W,6,7,'逃。'],[B,6,8,'叫吃。'],[W,7,7,'逃。'],[B,8,7,'叫吃。'],[W,7,8,'已經到邊上，沒有路了。'],[B,8,8,'全部吃掉！這就是征子。']]},
  {t:'門吃',d:'先把門關上',board:['.......','.......','...XX..','..XO...','..X....','.....O.','.......'],intro:'這顆白子用征子吃不到，因為遠處有白子接應。',steps:[[B,4,4,'黑棋不叫吃，下在斜對角，把門關上。'],[W,4,3,'白棋想往旁邊逃。'],[B,5,3,'擋住，叫吃。'],[W,3,4,'往另一邊逃。'],[B,3,5,'還是被擋住，三顆一起吃掉！']]},
  {t:'撲',d:'送一顆，吃一串',board:['.......','.......','.......','.......','..XXXXX','.XOOOOX','.XO..OX'],intro:'白棋圍了兩個空點，外面的氣都被黑棋堵住了。',steps:[[B,3,6,'黑棋故意送一顆進去，這叫「撲」。'],[W,4,6,'白棋把它吃掉。'],[B,3,6,'可是白棋吃完只剩一口氣。黑棋再下一次，全部吃掉！']]},
- {t:'做眼活棋',d:'下在要點，做出兩隻眼',board:['.......','.......','.......','..OOO..','OOXXXOO','OXX.XXO','OX...XO'],intro:'黑棋被包圍了，裡面有四個空點排成丁字形。',steps:[[B,3,6,'黑棋下在丁字的中心。'],[W,3,2,'現在黑棋有三隻眼，白棋每一隻都下不進去，只好下別的地方。黑棋活了！']]}
+ {t:'做眼活棋',d:'下在要點，做出兩隻眼',board:['.......','.......','.......','..OOO..','OOXXXOO','OXX.XXO','OX...XO'],intro:'黑棋被包圍了，裡面有四個空點排成丁字形。',steps:[[B,3,6,'黑棋下在丁字的中心。'],[W,3,2,'現在黑棋有三隻眼，白棋每一隻都下不進去，只好下別的地方。黑棋活了！']]},
+ {t:'手牽手',d:'連在一起，氣變多',board:['.......','.......','..X....','...X...','.......','.......','.......'],intro:'兩顆黑子斜斜的靠在一起，中間有兩個空點。',
+  steps:[[W,3,2,'白棋下在兩顆黑子中間，想把它們切開。'],[B,2,3,'黑棋馬上接上，兩顆變三顆，手牽手連成一塊。'],[W,1,2,'白棋從左邊靠過來。'],[B,3,4,'黑棋往下長。連在一起的棋氣比較多，就不容易被吃。']]},
+ {t:'不能下的地方',d:'沒有氣的點，吃得到子才能下',board:['.......','...O...','..O.O..','...O...','.......','.......','.......'],intro:'中間的空點被四顆白子圍住。黑棋下進去會沒有氣，那是「不能下的地方」。',
+  steps:[[B,2,3,'黑棋先從外面堵下面那顆白子的氣。'],[W,6,0,'白棋下在別的地方。'],[B,4,3,'再堵一口。'],[W,0,6,'白棋又下在別處。'],[B,3,4,'下面那顆白子只剩中間一口氣了。'],[W,6,6,'白棋沒有注意。'],[B,3,2,'現在黑棋下進中間，可以把那顆白子吃掉，所以可以下！']]},
+ {t:'打劫',d:'被提一顆，不能馬上提回來',board:['.......','.......','..XO...','.X.XO..','..XO...','.......','.......'],intro:'黑白兩邊的子互相咬住，中間有個空點。',
+  steps:[[W,2,3,'白棋下進來，吃掉一顆黑子。'],[B,6,6,'黑棋不能馬上吃回來，這叫「打劫」。黑棋先在別的地方叫一手，叫「找劫材」。'],[W,5,6,'白棋去應那一手。'],[B,3,3,'現在黑棋可以把那顆白子吃回來了。'],[W,5,5,'換白棋不能馬上提回去，也要先去找劫材。']]},
+ {t:'抱吃',d:'選對邊叫吃，逃也逃不掉',board:['.......','.......','.......','.XX....','..O....','.XX....','.......'],intro:'白子左右各有一口氣。黑棋要從哪一邊叫吃？',
+  steps:[[B,3,4,'黑棋從右邊叫吃，把白子往自己的子那邊趕。'],[W,1,4,'白棋往左邊逃。'],[B,0,4,'逃過去還是只剩一口氣，黑棋把兩顆一起吃掉！']]},
+
+ {t:'對殺比氣',d:'氣多的一方先吃掉對方',board:['.......','.......','.......','XXXXX..','OOOOX..','XXXOX..','...O...'],intro:'下面黑白兩塊棋互相包圍，誰的氣多誰就贏。',
+  steps:[[B,4,6,'先數氣：裡面的黑棋有三口氣，白棋只有兩口。黑棋從外面緊白棋的氣。'],[W,2,6,'白棋也來緊黑棋的氣。'],[B,1,6,'黑棋的氣比較多，先把白棋整塊吃掉！']]},
+ {t:'點眼殺棋',d:'下在眼的中間',board:['.......','.......','.......','.......','.XXXXX.','XOOOOOX','XO...OX'],intro:'白棋在下面圍了一排三個空點，想做兩隻眼。',
+  steps:[[B,3,6,'黑棋點在三個空點的正中間！白棋就分不出兩隻眼了。'],[W,2,6,'白棋想吃黑子，往左邊填。'],[B,4,6,'白棋自己填掉一口氣，黑棋把整塊白棋吃掉！']]},
+ {t:'金角銀邊草肚皮',d:'角上最好圍地',board:['.........','.........','.........','.........','.........','.........','.........','.........','.........'],intro:'一樣圍出四個點，在角上、邊上、中間，要用的子差很多。',
+  steps:[[B,2,0,'先看角上：棋盤的兩條邊會幫忙擋。'],[B,2,1,''],[B,2,2,''],[B,1,2,''],[B,0,2,'角上用 5 顆子，就圍出 4 個點。'],[W,3,7,'再看邊上：只有一條邊幫忙。'],[W,3,8,''],[W,4,6,''],[W,5,6,''],[W,6,7,''],[W,6,8,'邊上要用 6 顆子，才圍出 4 個點。'],[B,5,2,'最後看中間：四面都要自己擋。'],[B,6,2,''],[B,7,3,''],[B,7,4,''],[B,6,5,''],[B,5,5,''],[B,4,4,''],[B,4,3,'中間要用 8 顆子！所以先下角，再下邊，最後才是中間。']]}
 ];
 // ───────── 拍照算輸贏：四角校正＋分辨黑白子（純計算，不碰畫面）─────────
 // img＝{data,width,height}（RGBA），corners＝照片上棋盤最外圈四角 [左上,右上,右下,左下]，n＝路數
@@ -1684,7 +1700,9 @@ function renderHome(){
    const a0=SG[lsStage].a;let num=0;for(let k=0;k<a0;k++)if(!LESSONS[k].rv)num++;$('lessonList').style.counterReset='ls '+num;
    window.__lsRange=[a0,end(lsStage)]}
   $('lessonList').innerHTML=LESSONS.map((L,i)=>i<window.__lsRange[0]||i>=window.__lsRange[1]?'':`<li${L.rv?' class="rv"':''}><a href="#lesson-${i+1}"><span><span class="k">${lessonLabel(i)}</span><span class="t" style="display:block">${L.t}</span><span class="d">${L.d}</span></span>${store.L[i]?'<span class="stamp">完成</span>':'<span class="go">→</span>'}</a></li>`).join('');
-  $('videoList').innerHTML=VIDEOS.map((v,i)=>`<li><a href="#video-${i+1}"><span><span class="t">${v.t}</span><span class="d">${v.d}</span></span><span class="go">▶</span></a></li>`).join('');
+  {const VW=store.Vw||{};if(vStage==null){const f=VSTAGE.findIndex(g=>g.v.some(i=>!VW[i]));vStage=f<0?0:f}
+   $('videoStages').innerHTML=VSTAGE.map((g,k)=>`<button type="button" class="btn${k===vStage?' on':''}" role="tab" aria-selected="${k===vStage}" data-vstage="${k}"><b>${g.n}</b><small>${g.v.filter(i=>VW[i]).length}／${g.v.length}</small></button>`).join('');
+   $('videoList').innerHTML=VSTAGE[vStage].v.map(i=>{const v=VIDEOS[i];return`<li style="counter-set:ls ${i+1}"><a href="#video-${i+1}" aria-label="影片 ${i+1}：${v.t}"><span><span class="k">影片</span><span class="t" style="display:block">${v.t}</span><span class="d">${v.d}</span></span>${VW[i]?'<span class="stamp">看過</span>':'<span class="go">▶</span>'}</a></li>`}).join('')}
   const dl=LESSONS.filter((_,i)=>store.L[i]).length,dp=POOL.filter((_,i)=>store.P[i]).length,lv=store.lv||0;
   $('lessonProg').textContent=dl?`已完成 ${dl}／${LESSONS.length} 課`:`${LESSONS.length} 堂課，每堂有練一練`;
   $('lvProg').textContent=(lv?`已經通過 ${lv} 關｜`:'')+'二十位守關者，每位五關：先答一題技巧題，再對戰';
@@ -1702,6 +1720,7 @@ function renderHome(){
   $('unlock').textContent=store.all?'家長：恢復依序解鎖':'家長：全部解鎖'}
 let curTier=-1;
 $('unlock').addEventListener('click',()=>{store.all=!store.all;save();renderHome()});
+$('videoStages').addEventListener('click',ev=>{const b=ev.target.closest('[data-vstage]');if(b){vStage=+b.dataset.vstage;renderHome()}});
 $('lessonStages').addEventListener('click',ev=>{const b=ev.target.closest('[data-stage]');if(b){lsStage=+b.dataset.stage;renderHome()}});
 $('tierPick').addEventListener('click',ev=>{const b=ev.target.closest('[data-tier]');if(b){curTier=+b.dataset.tier;renderHome()}});
 
@@ -1942,7 +1961,9 @@ function renderGame(){if(G.mt)return renderMatch();const C=G.cnt&&!G.over,who=G.
 // ───────── 播放器：影片教學與講解共用 ─────────
 let PL=null;
 function stopPL(){if(PL&&PL.timer){clearInterval(PL.timer);PL.timer=0}try{speechSynthesis.cancel()}catch(e){}}
-function openVideo(k){const v=VIDEOS[k];let s=parse(v.board);const fr=[{s,cap:v.intro}];let cap=v.intro;
+// 影片分組：VIDEOS 只能往後加，所以用編號列出每組（新影片記得放進一組）
+const VSTAGE=[{n:'吃子',v:[0,1,7,8,9]},{n:'吃子技巧',v:[2,3,4,10,5]},{n:'死活和圍地',v:[6,12,11,13]}];let vStage=null;
+function openVideo(k){const v=VIDEOS[k];if(!(store.Vw||(store.Vw={}))[k]){store.Vw[k]=1;save()}let s=parse(v.board);const fr=[{s,cap:v.intro}];let cap=v.intro;
   for(const[c,x,y,t]of v.steps){const r=move(s,x+y*s.n,c);if(typeof r==='string')break;s=r;cap=t||cap;fr.push({s,cap,ghosts:r.captured})}
   PL={kind:'video',k:`影片教學 ${k+1}`,title:v.t,frames:fr,fi:0,timer:0,speak:false,a:'cat'};renderPL()}
 function openReview(src,back){src=src||srcOfGame();qtEv('rv',1);PL={kind:'review',k:'講解',title:src.title,src,back:back||null,frames:commentary(src.recs,src.ai?'你':'黑棋',src.ai?src.pw:'白棋'),fi:0,timer:0,speak:false,a:'cat'};
@@ -2976,7 +2997,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.34.0',APP_DATE='2026-12-21';
+const APP_VER='1.35.0',APP_DATE='2026-12-21';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3058,7 +3079,7 @@ body{background:var(--bg)}
 .say p{border:0;border-left:5px solid var(--ink);border-radius:0;background:var(--card);padding:6px 14px}
 .say.coach p{border:0;border-left:7px double var(--ink);font-weight:700}
 /* 上課、影片清單：一張張浮起的卡片 → 一整張格子表（像棋譜用紙） */
-.rows{gap:0;border-top:2px solid var(--rule);border-left:2px solid var(--rule)}
+.rows,.rows.two{gap:0;border-top:2px solid var(--rule);border-left:2px solid var(--rule)}
 .rows li{display:flex;min-height:0}
 .rows a{flex:1;border:0;border-right:2px solid var(--rule);border-bottom:2px solid var(--rule);border-radius:0;background:var(--card)}
 .rows a:active{background:var(--ink)}

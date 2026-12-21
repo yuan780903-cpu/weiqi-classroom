@@ -330,3 +330,10 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 只在 VIEW==='online' 時動 G；在別頁收到事件只存 log，回到線上頁再重建。
 - 測試兩台：同一瀏覽器要用 localhost 和 127.0.0.1 兩個網址（localStorage 分開，olPid 才不同）。
 - Claude 分享頁可能擋外部連線，連不上會提示改用網站版。
+
+## v1.35.0 影片教學 14 支（2026-12-21）
+- VIDEOS 只能往後加（#video-N 用位置）。新影片要放進 `VSTAGE` 的某一組（用編號列），清單圓圈用 counter-set 顯示真正編號。
+- 看過：`store.Vw[k]=1`（openVideo 時記）。
+- 驗證：新影片先寫成帶檢查的版本（{cap}/{libs}/{no:[色,x,y,'ko'|'suicide']}），用引擎跑過才放進來；正式測試 core.test.js 會再檢查每一手合法。
+- 經典模板（style#kogi）格子表要 `.rows,.rows.two{gap:0}`，不然手機的 gap:8px 會讓格線斷掉。
+- 還沒做影片的課：真眼假眼、大眼小眼、雙活、收官、守角掛角拆邊、誰贏了（數地）、接不歸、枷吃。
