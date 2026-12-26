@@ -514,3 +514,7 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - #lead 形勢判斷、#life 死活判斷：JD／jdPlay／jdLead／jdLife／jdNew／renderJD，VIEW='jd'，成績 store.JDS。盤面由 KataGo 自己對下（9 路）。只出清楚的題：形勢差 ≥8 目或 ≤2 目；死活要黑先、白先兩種算出來都同一答案，且 estimate 隨機模擬也同意。改門檻後要重做「照 AI 下到底」的驗證（2026-12-26：活 7／7、死 7／7）。
 - tryDemo：試下時由 AI 往下示範六手，結果放 T.demo={s,nums}，不動 T.s；點棋盤或「收起示範」就回原盤面。吃子棋不顯示。
 - 瀏覽器測試的暫存變數不要用 CK、W、ST 等名字，會和網站的全域變數撞名，用 zz 開頭。
+
+## 真人語音來源調查（2026-12-26）
+- 首選：教育部《國語辭典簡編本》聲音檔。主任委員序（dict.concised.moe.edu.tw/page.jsp?ID=4）寫明委請教育廣播電臺播音人員錄製。授權 CC BY-ND 3.0 臺灣，可商用，不可改內容；要標示「中華民國教育部（Ministry of Education, R.O.C.）。《國語辭典簡編本》（版本編號：）網址」並附完整使用說明。單字聲音檔 zip 約 1.5 GB、詞目全文 5 個分割檔（每個約 3.1 GB）。只有單字和詞條，沒有整句；不可剪接成新句子。
+- 不可用：OGS 語音包（只有 zh-cn、zh-hk，授權寫明不要在 OGS 以外使用）、政大口語語料（禁止改作與商用）。維基共享沒有找到圍棋用語。Common Voice 臺灣是志工念一般句子，沒有圍棋用語。

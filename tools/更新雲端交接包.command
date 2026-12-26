@@ -70,10 +70,14 @@ with zipfile.ZipFile(zname, "w", zipfile.ZIP_DEFLATED) as z:
     if os.path.isfile(MEM):
         z.write(MEM, "claude記憶備份/" + os.path.basename(MEM)); n += 1
 
-shutil.copy2(zname, os.path.join(DDIR, f"{NAME}_交接包_最新版.zip"))
+# 雲端舊檔可能只在線上（dataless），直接覆寫會卡住：先寫暫存檔，再整個替換
+def put(src, dst):
+    tmp = dst + ".tmp"
+    shutil.copyfile(src, tmp); os.replace(tmp, dst)
+put(zname, os.path.join(DDIR, f"{NAME}_交接包_最新版.zip"))
 for doc in ("從零銜接說明.md", "CLAUDE.md", "版本紀錄.md"):
     p = os.path.join(SRC, doc)
-    if os.path.isfile(p): shutil.copy2(p, DDIR)
+    if os.path.isfile(p): put(p, os.path.join(DDIR, doc))
 
 # 歷史版本只留最近 KEEP 份（依檔案修改時間排序，不用字母排序）
 olds = sorted((os.path.join(HIST, f) for f in os.listdir(HIST) if f.endswith(".zip")), key=os.path.getmtime)
