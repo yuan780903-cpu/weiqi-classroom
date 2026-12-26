@@ -3577,7 +3577,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.58.0',APP_DATE='2026-12-26';
+const APP_VER='1.58.1',APP_DATE='2026-12-26';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3769,7 +3769,7 @@ body{background:var(--bg)}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.tier small{font-size:14px;margin-left:6px}.tier p{font-size:15.5px!important;line-height:1.45}.tier b{font-size:19px}}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.qrows li{grid-template-columns:30px 1fr auto;gap:8px;padding:7px 2px}.qn{font-size:20px}.qx b{font-size:17px}.qx small{font-size:13px}
   .qc{flex-direction:column;gap:4px}.qc b{font-size:16px}.qc .btn{min-height:44px;padding:4px 10px;font-size:15px}.qc .stamp{width:44px;height:44px;font-size:14px}
-  .qinfo{font-size:15px}.qh{font-size:18px;margin:10px 0 4px}.seals{grid-template-columns:repeat(6,1fr);gap:4px}.seal b{width:46px;height:46px;font-size:26px}.seal small{font-size:12px}}
+  .qinfo{font-size:15px}.qh{font-size:18px;margin:10px 0 4px}.seals{grid-template-columns:repeat(6,1fr);gap:4px}.seal b{width:46px;height:46px;font-size:26px}.seal small{font-size:14px}}
 /* 講義出圖：左邊設定、右邊兩頁預覽（依高度縮放）；列印時只印 #prt */
 #v-app:has(.ho){max-width:1500px}
 #app[data-view=handout]{display:flex;flex-direction:column;min-height:0;height:100%}
@@ -3803,7 +3803,7 @@ body{background:var(--bg)}
 .chip.on{background:var(--kaki);border-color:var(--kaki);color:#fff}
 #app .cl{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0;overflow:hidden}
 .cc{background:var(--card);border:2.5px solid var(--ink);border-radius:14px;padding:8px 12px;display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;text-decoration:none;color:var(--ink);flex:none}
-.cc .dt{border:2.5px solid var(--ink);border-radius:10px;text-align:center;line-height:1.1;background:#fff;overflow:hidden}.cc .dt small{display:block;font-size:12px;font-weight:700;background:var(--kaki);color:#fff;padding:2px 0}.cc .dt b{display:block;font:900 22px/1.3 var(--display)}
+.cc .dt{border:2.5px solid var(--ink);border-radius:10px;text-align:center;line-height:1.1;background:#fff;overflow:hidden}.cc .dt small{display:block;font-size:14px;font-weight:700;background:var(--kaki);color:#fff;padding:2px 0}.cc .dt b{display:block;font:900 22px/1.3 var(--display)}
 .cc .cb{display:flex;flex-direction:column;gap:2px;min-width:0}.cc .cb>*{flex:none}.cc .t{font-size:17px;line-height:1.3}.cc .meta{font-size:14px;line-height:1.45;color:var(--soft)}.cc .mk{color:var(--kaki)}
 .bdg{display:inline-block;font-size:13px;font-weight:800;border:1.5px solid var(--ink);border-radius:6px;padding:0 5px;margin-right:6px;color:var(--ink)}.bdg.hot{background:#f2c94c}.bdg.end{background:#e6e1d6;border-style:dashed}
 .cpg{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;text-align:center;font-size:15px}.cpg .btn{min-height:46px;padding:4px 14px}.cpg .btn[disabled]{opacity:.4;box-shadow:none}
@@ -3834,7 +3834,7 @@ body{background:var(--bg)}
 .cks{display:flex;flex-direction:column;gap:12px;max-width:640px;margin:10px auto 0}
 .ckm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ckm .btn{font-size:20px}.ckm .btn.on{background:var(--kaki);border-color:var(--kaki);color:#fff}
 .ckx{margin:0;font-size:16px;line-height:1.55;color:var(--soft)}
-.ckp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.ckp .btn{flex-direction:column;gap:0;min-height:52px;padding:4px 8px;font-size:17px}.ckp small{font-size:12.5px;font-weight:500;opacity:.8}
+.ckp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.ckp .btn{flex-direction:column;gap:0;min-height:52px;padding:4px 8px;font-size:17px}.ckp small{font-size:14px;font-weight:500;opacity:.8}
 .ckr{display:grid;grid-template-columns:1fr 56px 7em 56px;align-items:center;gap:8px;font-size:18px;font-weight:700}.ckr b{font:900 24px var(--display);text-align:center}.ckr .btn{padding:0;min-height:48px;font-size:24px}
 .ckgo{min-height:64px;font-size:22px}
 #app .ck{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
@@ -3893,7 +3893,7 @@ body{background:var(--bg)}
 @media (max-aspect-ratio:5/4){.skg{gap:14px}.skfr{grid-template-columns:repeat(5,1fr)}.skcol{grid-template-columns:repeat(4,1fr)}}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.skg{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:10px}}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.skrow .xl{display:none}#meN{font-size:16px}.skcol{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.skcol .btn{font-size:13px;padding:2px 4px;min-height:40px}
-  .skfr{gap:4px}.skfr svg{height:22px}.skfr .lock{font-size:10px}.skn{font-size:12px}.skc .skl{display:none}.skc>.qh:first-child{display:none}.sks{grid-template-columns:repeat(11,1fr);gap:2px}.sks button,.sks span{min-height:0;border-width:1.5px}.skfr{grid-template-columns:repeat(7,1fr)}
+  .skfr{gap:4px}.skfr svg{height:22px}.skfr .lock{font-size:13px}.skfr .lock~.lock{display:none}.skn{font-size:14px}.skn .btn{min-height:44px;padding:4px 8px}.skpv{min-height:60px}.skc .skn{font-size:13px;line-height:1.35}.skm{gap:7px}.skc .skl{display:none}.skc>.qh:first-child{display:none}.sks{grid-template-columns:repeat(11,1fr);gap:2px}.sks button,.sks span{min-height:0;border-width:1.5px}.skfr{grid-template-columns:repeat(7,1fr)}
   .rbt .btn{padding:4px 8px;font-size:14px}}
 /* 直向但不夠高（Boox 扣掉網址列、系統列）：招式說明收起來，只留名稱和次數 */
 @media (max-aspect-ratio:5/4) and (min-width:601px) and (max-height:1150px){.skl span{display:none}.skl li{grid-template-columns:1fr auto;padding:4px 2px}.skl b{font-size:18px}.sks{gap:4px}.sks button,.sks span{min-height:0}.skfr svg{height:26px}.skc{gap:6px}.skg{gap:10px}}
@@ -3906,7 +3906,7 @@ body{background:var(--bg)}
   #v-home,#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)){zoom:.9}#v-home :is(.btn,select),#v-app:not(:has(.bw,.cmp,.cmpd,.myc,.cks,.ck,.mk,.cr,.olj,.hnr)) :is(.btn,select){min-height:49px}#v-home .cta{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(49px,1fr)}#v-home .cta #goOn{grid-column:span 3}#v-home .cta .btn{min-height:0;padding:4px 8px}}
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
   #app:has(>.bw)>.bar{padding-bottom:4px;margin-bottom:4px;min-height:0}#app:has(>.bw)>.bar button{min-height:40px;font-size:15px;padding:2px 10px}
-  #app:has(>.bw)>.bar h2{font-size:19px}#app:has(>.bw)>.bar .k{font-size:12px}#app:has(>.bw)>.bar .pg{font-size:20px}
+  #app:has(>.bw)>.bar h2{font-size:19px}#app:has(>.bw)>.bar .k{font-size:14px;line-height:1.2}#app:has(>.bw)>.bar .pg{font-size:20px}
   #app:has(>.bw)>.say{grid-template-columns:1fr;margin:4px 0;gap:0}#app:has(>.bw)>.say>svg{display:none}#app:has(>.bw)>.say p{font-size:14px;line-height:1.35;padding:3px 8px;min-height:0}
   #app:has(>.bw)>.fb{min-height:0;font-size:14px;padding:3px 8px;margin:4px 0}#app:has(>.bw)>.fb.empty{display:none}
   #app:has(>.bw)>.bw{min-height:170px}
@@ -3929,8 +3929,8 @@ body{background:var(--bg)}
 .wbc.now{outline:3px solid var(--ink);outline-offset:2px}.wbc.now b::after{content:'　← 做到這裡';font:700 14px var(--body,inherit);color:var(--soft)}
 html[data-theme] .wbc.now{outline-color:var(--pri)}
 @media (max-aspect-ratio:5/4){.wbs{grid-template-columns:1fr}.wbs .bk{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;column-gap:14px}.wbs .bkh,.wbs .bkt,.wbs .bkp{grid-column:1}.wbs .wbimg{grid-column:2;grid-row:1/4}.wbu{grid-template-columns:repeat(3,1fr)}}
-@media (max-aspect-ratio:5/4) and (max-width:600px){.wbs .bk{column-gap:8px}.wbs .wbimg{width:84px;align-self:center}.wbs .wbimg svg{width:100%;height:auto}.wbs .bkr{font-size:12px}}
-@media (max-aspect-ratio:5/4) and (max-width:600px){.wbu{grid-template-columns:repeat(2,1fr);gap:6px}.wbc{padding:4px 8px;gap:1px}.wbc b{font-size:16px}.wbc span{font-size:12px}.wbc em{font-size:13px}.wbc.now b::after{content:''}}
+@media (max-aspect-ratio:5/4) and (max-width:600px){.wbs .bk{column-gap:8px}.wbs .wbimg{width:84px;align-self:center}.wbs .wbimg svg{width:100%;height:auto}.wbs .bkr{font-size:14px}}
+@media (max-aspect-ratio:5/4) and (max-width:600px){.wbu{grid-template-columns:repeat(2,1fr);gap:6px}.wbc{padding:4px 8px;gap:1px}.wbc b{font-size:16px}.wbc span{font-size:14px}.wbc em{font-size:13px}.wbc.now b::after{content:''}}
 .iapk{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.iapk .btn{flex:none}
 .ibody{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start}
 .icard{border:2px solid var(--line,#d8cbb8);border-radius:14px;padding:12px 14px;background:var(--card,#fffdf8);display:grid;gap:8px}.icard .ih{margin:0;font-size:17px}.icard .ih small{display:block;font-size:14px;font-weight:500;opacity:.8}.icard .inote{margin:0}
@@ -4026,7 +4026,7 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
 .thnote{margin:10px 0 0;font-size:15px;color:var(--soft)}
 .thbtn{min-height:40px;padding:4px 12px;font-size:15px}
 @media (max-aspect-ratio:5/4){.thg{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}}
-@media (max-aspect-ratio:5/4) and (max-width:600px){.thg{gap:8px}.thc{padding:6px;gap:3px}.thp{padding:6px;gap:4px;min-height:0}.th1{font-size:14px}.thb,.thb2{font-size:12px;padding:2px 6px}.thn{font-size:11px}.th3 .ths{display:none}.th4{display:none}.thn2 b{font-size:19px}.thn2 em{font-size:12px;padding:1px 5px}.thc small{font-size:12px;line-height:1.3}.thnote{font-size:12px;margin-top:6px}}
+@media (max-aspect-ratio:5/4) and (max-width:600px){.thg{gap:8px}.thc{padding:6px;gap:3px}.thp{padding:6px;gap:4px;min-height:0}.th1{font-size:14px}.thb,.thb2{font-size:14px;padding:2px 6px}.thn{font-size:11px}.th3 .ths{display:none}.th4{display:none}.thn2 b{font-size:19px}.thn2 em{font-size:14px;padding:1px 5px}.thc small{font-size:12px;line-height:1.3}.thnote{font-size:12px;margin-top:6px}}
 #upd{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:60;display:flex;gap:8px;align-items:center;padding:6px 8px 6px 14px;background:var(--card);border:2px solid var(--ink);border-radius:6px;font:700 15px var(--body);color:var(--ink);box-shadow:0 2px 0 var(--ink);width:max-content;max-width:calc(100vw - 16px);white-space:nowrap}
 #upd .btn{min-height:44px;padding:4px 14px;font-size:15px}#upd[hidden]{display:none}
 /* 模擬比賽 */
@@ -4064,7 +4064,7 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
 .ctl .mkno{align-self:center;border:2px dashed #b9ae9a;border-radius:6px;padding:6px 10px;font-size:14px}
 @media (max-aspect-ratio:5/4) and (max-width:600px) and (max-height:780px){
   .mk{gap:6px;margin-top:6px}.mkbox{padding:6px 10px}.mk .seg .btn{min-height:42px;font-size:15px}.mk ul{font-size:14px;line-height:1.5}
-  .mkav{width:34px;height:34px}.mkav.big{width:60px;height:60px}.mkpl small{font-size:12px}.mkgo{min-height:48px;font-size:18px}.mkt td{padding:2px 4px}.cert .big{font-size:38px}}
+  .mkav{width:34px;height:34px}.mkav.big{width:60px;height:60px}.mkpl small{font-size:14px}.mkgo{min-height:48px;font-size:18px}.mkt td{padding:2px 4px}.cert .big{font-size:38px}}
 @media print{.mkprt{padding:30mm}.mkprt .cert{border:4px double #b8321c;padding:24mm 14mm;text-align:center;display:flex!important;flex-direction:column;gap:10mm;height:220mm;justify-content:center}.mkprt .cert h3{font-size:44px}.mkprt .cert .big{font-size:64px}.mkprt .cert p{font-size:22px}}
 /* 比賽紀錄 */
 .cr{display:flex;flex-direction:column;gap:8px;margin-top:8px;min-height:0;flex:1;max-width:720px;width:100%;margin-left:auto;margin-right:auto}
@@ -4297,7 +4297,7 @@ html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-col
   .bar .k,#cloud,.ver{font-size:15px}
   #app small,#app .src,#app .bdg,#app .thn,#app .lock{font-size:max(14px,1em)}
   #app .sgL .pick.opp .rk{font-size:14px}
-  #app .btn.sm small{font-size:12.5px}
+  #app .btn.sm small{font-size:14px}
   #app .sgL .pick.opp:first-of-type .rk{font-size:13.5px;letter-spacing:-.06em}
 }
 @media (min-width:560px) and (max-width:900px) and (max-aspect-ratio:5/4) and (max-height:880px){
@@ -4332,7 +4332,7 @@ details.note .npg span{font-size:16px}
 .rp .fnote{grid-column:1/-1;margin:0;font-size:14px;color:var(--soft)}
 @media (max-width:600px){.rp{grid-template-columns:1fr;font-size:15px}.rp .rpa{flex-wrap:wrap}}
 /* v1.50.1 Boox 直向：字放大 */
-.opp b br.n4{display:none}
+.opp b br.n4{display:inline}
 @media (min-width:560px) and (max-width:900px) and (max-aspect-ratio:5/4){
   .pick.opp>button>svg{width:34px!important;height:34px!important}
   .pick.opp>button b{font-size:14.5px!important;letter-spacing:-.03em;line-height:1.05;overflow:visible!important}
@@ -4353,6 +4353,20 @@ details.note .npg span{font-size:16px}
   .quest .qrows li{padding-top:4px!important;padding-bottom:4px!important}.quest .qh{margin-top:4px!important}.seal b{width:48px;height:48px;font-size:28px}
   .pick.opp>button b{font-size:14px!important;letter-spacing:-.03em}
   .bar .k{font-size:14px!important}
+  /* v1.58.1 對戰選單、必殺技頁：左右欄改成放得下的比例（以前右欄硬撐 340，左邊的對手卡只剩 22 寬、必殺技右欄被切掉） */
+  #app .sg{grid-template-columns:minmax(0,1fr) 240px;gap:14px}
+  #app .sgL .pick.opp,#app .sgL .pick.opp:first-of-type,#app .sgL .pick.opp:last-child{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+  #app .sgL{grid-template-rows:auto 2fr auto 3fr}
+  #app .sgL .grp{font-size:15px;white-space:nowrap;overflow:hidden}
+  #app .sgL .pick.opp>button{padding:2px 0}#app .sgL .pick.opp>button>svg{width:34px;height:34px}
+  #app .sgL .pick.opp>button b{line-height:1.05;font-size:13.5px!important;overflow:visible}#app .sgL .pick.opp>button b br.n4{display:inline}
+  #app .sgR .set .btn{white-space:nowrap;padding:4px;font-size:16px}#app .sgR .score,#app .sgR .cc-hi{display:none}#app .sgR .ccard p{font-size:15px}
+  #app .sgL .pick.opp .rk{font-size:13px!important;padding:0 2px;letter-spacing:-.04em}
+  #app .sgR .go,#app .sgR .go:has(.olgo){grid-template-columns:1fr 1fr;gap:6px}#app .sgR .go .btn.pri{grid-column:1/-1;order:-1}
+  #app .sgR .ccard{grid-template-columns:60px 1fr;padding:8px 10px}#app .sgR .ccard>svg{width:60px;height:60px}
+  #app .skg{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+  #app .skrow .xl{display:none}#app #meN{flex:1;min-width:0}#app .skcol{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #app .skc .qh{white-space:nowrap;font-size:18px}#app .skfr .lock{font-size:13px}
   #app .dots{gap:4px}
   #app:has(>.bw):not(:has(>.dots)){grid-template-columns:minmax(0,calc(100dvh - 20px)) minmax(230px,260px)!important;column-gap:14px}
   #app:has(>.bw) .fb{height:auto!important;font-size:17px!important;line-height:1.4!important;padding-top:6px;padding-bottom:6px}#app:has(>.bw) .fb *{line-height:1.4!important}
@@ -4378,6 +4392,10 @@ details.note .npg span{font-size:16px}
 .wbc{display:grid!important;grid-template-columns:1fr auto;align-content:center;column-gap:6px;row-gap:2px}.wbc b{grid-column:1;grid-row:1;white-space:nowrap;overflow:hidden}.wbc em{grid-column:2;grid-row:1;align-self:center}.wbc span{grid-column:1/3;grid-row:2}
 @media (max-width:900px){.wbc.now b::after{content:''}}
 @media (min-width:560px){.wbc span{font-size:14px!important}}
+/* v1.58.1 單元卡：直向把主題放在單元名稱旁邊（以前第二行被切掉）；橫向平板縮字，「單元」兩字才完整 */
+@media (max-aspect-ratio:5/4){.wbc{grid-template-columns:auto minmax(0,1fr) auto;padding:4px 7px;column-gap:4px}.wbc b{font-size:16px}.wbc span{grid-column:2;grid-row:1;align-self:center}.wbc em{grid-column:3;font-size:14px}}
+@media (min-aspect-ratio:5/4) and (max-width:899px){.wbc{padding:3px 8px;row-gap:0;column-gap:4px}.wbc b{font-size:17px;line-height:1.3;letter-spacing:-.02em}.wbc em{font-size:14px}.wbc span{line-height:1.35}
+  .wbs .bk{position:relative;padding:8px 12px;gap:2px}.wbs .bkh b{font-size:22px}.wbs .bkh small{font-size:15px!important}.wbs .bkt{font-size:15px;line-height:1.35}.wbs .bkr{position:absolute;right:10px;top:46px;margin:0}.wbs .bkp{margin-top:auto}}
 .wbs{grid-template-columns:1fr 1fr!important;grid-auto-rows:minmax(0,1fr)}.wbs .bk{display:flex!important;flex-direction:column;min-height:0;overflow:hidden}.wbs .wbimg{width:auto!important;flex:1;min-height:0}.wbs .wbimg svg{height:100%!important;width:auto!important;max-width:100%}
 @media (max-aspect-ratio:5/4){.wbs .wbimg{display:none!important}.wbs .bkp{margin-top:auto}}
 @media (max-width:600px){.wbs .bkt{font-size:13.5px;line-height:1.35}.wbs .bkh b{font-size:18px}.wbs .bkh small{display:block;font-size:13px}.wbs .bkp{font-size:13px;white-space:normal}}
