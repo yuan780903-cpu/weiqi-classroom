@@ -1,58 +1,11 @@
 {
- "updated": "2026-12-25T02:05:58.050Z",
+ "updated": "2026-12-26T02:00:02.199Z",
  "sources": [
   "中華民國圍棋協會 比賽活動",
   "PlayGo 圍棋賽務雲端平台"
  ],
  "partial": 0,
  "items": [
-  {
-   "name": "115年小港盃圍棋公開賽",
-   "d1": "2026-12-25",
-   "d2": "2026-12-25",
-   "org": "高雄市小港區體育會圍棋委員會",
-   "cert": "中華棋協",
-   "place": "高雄市立社會教育館",
-   "addr": "小港區學府路 115號",
-   "dl": "2026-12-22",
-   "fee": "550元",
-   "cap": "沒有限制",
-   "full": 0,
-   "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=5e784703-644e-46c6-8b6c-c47b3c958d82",
-   "src": [
-    "PlayGo",
-    "中華棋協"
-   ],
-   "doc": "https://drive.google.com/file/d/1GNVA82CGayhHHHinHB5VXPSuHb1qLzs3/view?usp=drive_link",
-   "wqUrl": "https://www.weiqi.org.tw/Weiqi/Race/RaceDetail?pmSeq=4730",
-   "tbd": 0,
-   "city": "高雄市",
-   "area": "南",
-   "id": "p5e784703"
-  },
-  {
-   "name": "第25屆海峰盃全國長青圍棋賽",
-   "d1": "2026-12-25",
-   "d2": "2026-12-25",
-   "org": "海峰棋院、中華職業圍棋協會",
-   "cert": "中華棋協(其他賽事或講習)",
-   "place": "大直典華會館五樓合翼廳",
-   "addr": "台北市中山區植福路8號",
-   "dl": "2026-10-04",
-   "fee": "",
-   "cap": "沒有限制",
-   "full": 0,
-   "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=495383f7-f57b-4bf3-870b-526aecfcab79",
-   "src": [
-    "PlayGo"
-   ],
-   "doc": "",
-   "wqUrl": "",
-   "tbd": 0,
-   "city": "臺北市",
-   "area": "北",
-   "id": "p495383f7"
-  },
   {
    "name": "115年第22屆風城盃全國圍棋公開賽",
    "d1": "2026-12-27",
@@ -99,6 +52,29 @@
    "city": "臺北市",
    "area": "北",
    "id": "p40350a7c"
+  },
+  {
+   "name": "第37屆「東鋼盃」業餘圍棋錦標賽",
+   "d1": "2026-12-27",
+   "d2": "2026-12-27",
+   "org": "東和鋼鐵企業股份有限公司",
+   "cert": "中國圍棋會",
+   "place": "應昌期圍棋教育基金會",
+   "addr": "臺北市光復南路35號4樓",
+   "dl": "2026-12-24",
+   "fee": "500元,400元",
+   "cap": "150",
+   "full": 0,
+   "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=337e3cf6-7868-49d4-b784-83e166ffd45c",
+   "src": [
+    "PlayGo"
+   ],
+   "doc": "",
+   "wqUrl": "",
+   "tbd": 0,
+   "city": "臺北市",
+   "area": "北",
+   "id": "p337e3cf6"
   },
   {
    "name": "黑嘉嘉圍棋公開賽(2026.12.27)",
@@ -171,6 +147,29 @@
    "id": "p5d1bbebd"
   },
   {
+   "name": "民國115年大森盃業餘棋王爭霸賽",
+   "d1": "2027-01-01",
+   "d2": "2027-01-01",
+   "org": "財團法人中國圍棋會、財團法人應昌期圍棋教育基金會",
+   "cert": "中國圍棋會",
+   "place": "財團法人應昌期圍棋教育基金會",
+   "addr": "台北市光復南路35號4樓A座",
+   "dl": "2026-12-31",
+   "fee": "500元",
+   "cap": "沒有限制",
+   "full": 0,
+   "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=acea359c-7625-4425-825a-b70863c8738a",
+   "src": [
+    "PlayGo"
+   ],
+   "doc": "",
+   "wqUrl": "",
+   "tbd": 0,
+   "city": "臺北市",
+   "area": "北",
+   "id": "pacea359c"
+  },
+  {
    "name": "2027全國業餘圍棋排名暨中華臺北選手代表權比賽",
    "d1": "2027-01-02",
    "d2": "2027-01-03",
@@ -193,6 +192,52 @@
    "city": "臺北市",
    "area": "北",
    "id": "p82e8b7e3"
+  },
+  {
+   "name": "2027.01月台北大森盃圍棋公開賽",
+   "d1": "2027-01-03",
+   "d2": "2027-01-03",
+   "org": "財團法人中國圍棋會",
+   "cert": "中國圍棋會",
+   "place": "應昌期圍棋教育基金會",
+   "addr": "台北市光復南路35號4樓A座",
+   "dl": "2027-01-02",
+   "fee": "500元,400元",
+   "cap": "沒有限制",
+   "full": 0,
+   "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=8fe3664d-12c5-4937-9b19-68e27561a107",
+   "src": [
+    "PlayGo"
+   ],
+   "doc": "",
+   "wqUrl": "",
+   "tbd": 0,
+   "city": "臺北市",
+   "area": "北",
+   "id": "p8fe3664d"
+  },
+  {
+   "name": "台灣圍棋協會《黑嘉嘉棋道養成盃》",
+   "d1": "2027-01-17",
+   "d2": "2027-01-17",
+   "org": "黑嘉嘉圍棋-新北汐止分校",
+   "cert": "台灣圍棋協會",
+   "place": "黑嘉嘉圍棋-新北汐止分校",
+   "addr": "新北市汐止區大同路二段240號9樓之1",
+   "dl": "2027-01-09",
+   "fee": "600元",
+   "cap": "沒有限制",
+   "full": 0,
+   "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=146ddf76-b56f-481a-90e2-161d938d75fb",
+   "src": [
+    "PlayGo"
+   ],
+   "doc": "",
+   "wqUrl": "",
+   "tbd": 0,
+   "city": "新北市",
+   "area": "北",
+   "id": "p146ddf76"
   },
   {
    "name": "116年臺北市圍棋晉升段賽-1月場",
@@ -264,6 +309,29 @@
    "city": "臺北市",
    "area": "北",
    "id": "p16b100f0"
+  },
+  {
+   "name": "116年臺中市新春盃圍棋級位檢定賽",
+   "d1": "2027-01-31",
+   "d2": "2027-01-31",
+   "org": "台灣智力運動發展協會",
+   "cert": "無",
+   "place": "太平棋院",
+   "addr": "臺中市太平區新興二街60號",
+   "dl": "2027-01-28",
+   "fee": "500元",
+   "cap": "沒有限制",
+   "full": 0,
+   "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=36e6d093-47c5-4457-857e-52e52ec977bc",
+   "src": [
+    "PlayGo"
+   ],
+   "doc": "",
+   "wqUrl": "",
+   "tbd": 0,
+   "city": "臺中市",
+   "area": "中",
+   "id": "p36e6d093"
   },
   {
    "name": "116年「竹林山觀音寺」觀音盃全國圍棋公開賽",
