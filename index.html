@@ -1571,23 +1571,29 @@ function sigPlay(sg){if(store.mute)return;try{AC=AC||new(window.AudioContext||wi
   x.n.forEach((f,k)=>tone(f,t+(x.hit?.08:0)+k*x.d,x.d*1.9,x.w,.21,x.sl?f*x.sl:0));
   if(x.bell)[0,1].forEach(k=>{const f0=x.bell;tone(f0,t+.05+k*.35,1.2,'sine',.16);tone(f0*2.76,t+.05+k*.35,.8,'sine',.06)})}catch(e){}}
 // ───────── v1.55 真人語音：網站不再使用任何電腦合成語音（speechSynthesis 一律不用）─────────
-// 只播真人錄音，兩個來源：①本機錄音（#voice 錄的，存在這台裝置的 IndexedDB）②隨網站發布的錄音檔 voice/（tools/build_voice.mjs 產生 VOX_FILES）。
-// 沒有錄音的句子一律不出聲，畫面上照常有字。
+// 只播真人錄音，三個來源：①本機錄音（#voice 錄的，存在這台裝置的 IndexedDB）②隨網站發布的錄音檔 voice/（tools/build_voice.mjs 產生 VOX_FILES）。
+// ③教育部辭典的單字錄音 voice/moe/（VOX_MOE）。順序：①＞②＞③。沒有錄音的句子一律不出聲，畫面上照常有字。
 const VOX_FILES={/*VOX_FILES-START*//*VOX_FILES-END*/};
+// v1.58 教育部《國語辭典簡編本》單字錄音（教育廣播電臺播音員，CC BY-ND 3.0 臺灣）：f 字詞號、z 開頭那個字念到第幾秒。
+// 檔案是完整原錄音（字、部首、筆畫、讀音），不可剪接；播放時只播開頭的字，並跳過最前面約 1 毫秒的雜訊（從 0.012 秒起）。
+const VOX_MOE={'10':{f:'4898',z:.79},'5':{f:'6243',z:.56},'4':{f:'5566',z:.62},'3':{f:'5622',z:.64},'2':{f:'5835',z:.58},'1':{f:'5837',z:.45},'撲':{f:'0502',z:.5}};
+const hvOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const HV={loc:new Set(),buf:new Map(),src:null,tok:0,on:false,db:null};
 const hvK=t=>String(t).replace(/[\s，。、！？：；「」『』（）,.!?:;…—～~]/g,'');
-const hvHas=t=>{const k=hvK(t);return HV.loc.has(k)||Object.prototype.hasOwnProperty.call(VOX_FILES,k)};
+const hvHas=t=>{const k=hvK(t);return HV.loc.has(k)||hvOwn(VOX_FILES,k)||hvOwn(VOX_MOE,k)};
 function hvDB(){if(HV.db)return HV.db;return HV.db=new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('no idb'));const r=indexedDB.open('weiqi-voice',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 function hvTx(mode,fn){return hvDB().then(db=>new Promise((ok,no)=>{const t=db.transaction('v',mode),q=fn(t.objectStore('v'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}))}
 async function hvInit(){try{(await hvTx('readonly',o=>o.getAllKeys())).forEach(k=>HV.loc.add(k))}catch(e){}hvSync()}
 function hvSync(){try{tkLabel()}catch(e){}}
 // 讀成聲音：裁掉頭尾的空白、把音量拉到差不多大
-async function hvBuf(k){const c=HV.buf.get(k);if(c)return c;let ab=null;
-  if(HV.loc.has(k)){const r=await hvTx('readonly',o=>o.get(k));ab=r&&r.d}else if(VOX_FILES[k]){const r=await fetch('voice/'+VOX_FILES[k]);if(r.ok)ab=await r.arrayBuffer()}
+async function hvBuf(k){const c=HV.buf.get(k);if(c)return c;let ab=null,M=null;
+  if(HV.loc.has(k)){const r=await hvTx('readonly',o=>o.get(k));ab=r&&r.d}else if(hvOwn(VOX_FILES,k)||hvOwn(VOX_MOE,k)){if(!hvOwn(VOX_FILES,k))M=VOX_MOE[k];const r=await fetch('voice/'+(M?'moe/'+M.f+'.flac':VOX_FILES[k]));if(r.ok)ab=await r.arrayBuffer()}
   if(!ab)return null;AC=AC||new(window.AudioContext||window.webkitAudioContext)();
-  const b=await AC.decodeAudioData(ab.slice(0)),d=b.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v}
-  const th=Math.max(.012,pk*.06);let a=0,z=d.length-1;while(a<z&&Math.abs(d[a])<th)a++;while(z>a&&Math.abs(d[z])<th)z--;
-  const o={b,at:Math.max(0,a/b.sampleRate-.05),len:0,g:pk>.001?Math.min(4,.85/pk):1};o.len=Math.min(b.duration,z/b.sampleRate+.12)-o.at;if(HV.buf.size>80)HV.buf.delete(HV.buf.keys().next().value);HV.buf.set(k,o);return o}
+  const b=await AC.decodeAudioData(ab.slice(0)),d=b.getChannelData(0),s0=M?Math.ceil(.012*b.sampleRate):0,s1=M?Math.min(d.length,Math.ceil((M.z+.06)*b.sampleRate)):d.length;let pk=0;for(let i=s0;i<s1;i++){const v=Math.abs(d[i]);if(v>pk)pk=v}
+  const th=Math.max(.012,pk*.06);let a=s0,z=s1-1;while(a<z&&Math.abs(d[a])<th)a++;while(z>a&&Math.abs(d[z])<th)z--;
+  const o={b,at:Math.max(s0/b.sampleRate,a/b.sampleRate-.05),len:0,g:pk>.001?Math.min(M?6:4,.85/pk):1};o.len=Math.min(b.duration,z/b.sampleRate+.12)-o.at;if(HV.buf.size>80)HV.buf.delete(HV.buf.keys().next().value);HV.buf.set(k,o);return o}
+// 先把要準時念的句子載好（棋鐘倒數）
+function hvPre(L){if(!store.mute)L.filter(hvHas).forEach(t=>hvBuf(hvK(t)).catch(()=>{}))}
 function hvStop(){HV.tok++;HV.on=false;if(HV.src){try{HV.src.stop()}catch(e){}HV.src=null}}
 // hv('句子') 或 hv(['句子','句子'],{d:延遲毫秒})：只念有真人錄音的句子
 function hv(list,o){hvStop();if(store.mute)return;const L=[].concat(list).filter(hvHas).map(hvK);if(!L.length)return;const tok=HV.tok;HV.on=true;
@@ -2361,17 +2367,18 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`;
 const ABOUT=[
- {t:'版權',h:'內容是原創的',li:['課程文字、題目、角色、圖畫、音效與介面，都是圍棋小教室自己製作的。語音只播真人錄音，不使用電腦合成的語音。','題目由程式產生，每一題都用程式驗證過答案。','製作時參考過圍棋書籍和其他圍棋 App 的分類方式，只作為學習參考，沒有複製它們的題目、圖片或文字。','圍棋規則和術語（叫吃、征子、彎三等）是大家共用的知識，術語採用台灣常用的說法。','比賽資訊整理自主辦單位的公開公告，報名和繳費都要到主辦單位網站完成，內容以主辦單位公告為準。','自己匯入的棋譜，版權屬於原作者，只在這台裝置裡觀看。']},
+ {t:'版權',h:'內容是原創的',li:['課程文字、題目、角色、圖畫、音效與介面，都是圍棋小教室自己製作的（教育部的單字錄音除外，見「錄音來源」）。語音只播真人錄音，不使用電腦合成的語音。','題目由程式產生，每一題都用程式驗證過答案。','製作時參考過圍棋書籍和其他圍棋 App 的分類方式，只作為學習參考，沒有複製它們的題目、圖片或文字。','圍棋規則和術語（叫吃、征子、彎三等）是大家共用的知識，術語採用台灣常用的說法。','比賽資訊整理自主辦單位的公開公告，報名和繳費都要到主辦單位網站完成，內容以主辦單位公告為準。','自己匯入的棋譜，版權屬於原作者，只在這台裝置裡觀看。']},
  {t:'開源元件',h:'用到的開源元件',li:['圍棋 AI：KataGo 公開的 g170 小型神經網路權重（MIT 授權）。網路的計算程式是本站依公開規格重新寫成的，不是 KataGo 官方程式。授權全文在「授權全文」這一頁。','字型：思源宋體 Noto Serif TC、霞鶩文楷 LXGW WenKai TC，皆為 SIL Open Font License 1.1，由 Google Fonts 提供。','其餘程式碼都是本站自己寫的，沒有使用其他外部程式庫。'],mit:0},
+ {t:'錄音來源',h:'教育部的單字錄音',li:['棋鐘倒數「十、五、四、三、二、一」和「撲」，用的是教育部辭典的真人錄音，由教育廣播電臺的播音人員錄製。','來源：中華民國教育部（Ministry of Education, R.O.C.）。《國語辭典簡編本》（版本編號：2014_20260929）網址：http://dict.concised.moe.edu.tw/','授權：創用 CC 姓名標示－禁止改作 3.0 臺灣。creativecommons.org/licenses/by-nd/3.0/tw/','錄音內容沒有修改，整段保留，網站只播開頭的那個字。教育部沒有為本站背書。'],moe:1},
  {t:'授權全文',h:'KataGo 授權（MIT License）',li:[],mit:1},
  {t:'隱私',h:'資料存在哪裡',li:['不需要註冊、帳號或密碼。名字只是用來分開每位小朋友的進度，可以用暱稱。','進度、對戰紀錄、錯題、設定都存在這台裝置的瀏覽器裡。清除瀏覽器資料或解除安裝 App 就會刪掉。','AI 看盤、AI 出題、拍照算輸贏，都在這台裝置上計算，照片和棋局不會上傳。','沒有廣告，沒有追蹤或分析程式，也不蒐集位置、通訊錄。','麥克風只有在「真人語音」按下錄音時才會用。錄音存在這台裝置，不會上傳；匯出的語音包由你自己決定交給誰。錄別人的聲音前，請先得到本人或家長同意。','用有權限的 Claude 帳號開啟時，進度會另外同步到該帳號的雲端；沒登入就只存在這台裝置。']},
- {t:'連網',h:'什麼時候會連上網路',li:['打開網站、第一次載入 AI（約 8 MB）：從 GitHub Pages 下載網頁檔案，之後可以離線使用。','字型：從 Google Fonts 下載，Google 會看到裝置的網路位址（IP），不會收到進度或名字。','找比賽：只下載本站整理好的比賽清單，不送出任何資料。','線上對弈：只能和輸入同一個房號的朋友下。伺服器只轉送房號、對方看得到的名字（最多 12 個字）、棋步和三句固定的話，沒有陌生人配對、沒有打字聊天。','語音：只播放真人錄音，不連到任何語音服務。']},
+ {t:'連網',h:'什麼時候會連上網路',li:['打開網站、第一次載入 AI（約 8 MB）：從 GitHub Pages 下載網頁檔案，之後可以離線使用。','字型：從 Google Fonts 下載，Google 會看到裝置的網路位址（IP），不會收到進度或名字。','找比賽：只下載本站整理好的比賽清單，不送出任何資料。','線上對弈：只能和輸入同一個房號的朋友下。伺服器只轉送房號、對方看得到的名字（最多 12 個字）、棋步和三句固定的話，沒有陌生人配對、沒有打字聊天。','語音：只播放真人錄音，錄音檔放在本站（GitHub Pages），不連到任何語音服務。']},
  {t:'安全與免責',h:'給家長的安全說明',li:['沒有購買、儲值、廣告，也沒有陌生人聊天。唯一的外部連結是比賽的主辦單位網站，會在新分頁開啟。','教室級位、段位、勝率、目數都是程式的估計，不是棋院檢定或正式棋力認證。','AI 的判斷可能有錯，僅供學習參考。','本網站依現況提供，不保證完全沒有錯誤；比賽時間、地點、費用以主辦單位公告為準。','發現錯誤或不妥的內容，請告訴提供這個網址的老師或家長。']}];
 let ABK=0;
 function renderAbout(){const A=ABOUT[ABK];
   $('app').innerHTML=bar('版權及安全宣告',A.h,`${ABK+1}／${ABOUT.length}`,'<a href="#">← 首頁</a>')+
     `<div class="abt" role="tablist" aria-label="宣告分頁">${ABOUT.map((x,k)=>`<button class="btn${k===ABK?' on':''}" data-act="abt" data-k="${k}" role="tab" aria-selected="${k===ABK}">${x.t}</button>`).join('')}</div>`+
-    (A.mit?`<pre class="abm" lang="en">${esc(ABOUT_MIT)}</pre><p class="inote">來源：github.com/lightvector/KataGo 的 LICENSE 檔。</p>`:`<ul class="abl">${A.li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`)+
+    (A.mit?`<pre class="abm" lang="en">${esc(ABOUT_MIT)}</pre><p class="inote">來源：github.com/lightvector/KataGo 的 LICENSE 檔。</p>`:`<ul class="abl">${A.li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${A.moe?'<p><a class="btn" href="voice/moe/conciseddict_10312.pdf" target="_blank" rel="noopener">看教育部的使用說明（PDF）</a></p>':''}`)+
     `<p class="inote">圍棋小教室・本頁說明最後更新 2026-12-26</p>`}
 // ───────── v1.55 真人語音錄音室 #voice：照著畫面念，錄一句存一句。只存在這台裝置；要給所有人聽，匯出語音包後用 tools/build_voice.mjs 發布 ─────────
 const INTRO=['對弈','黑先，落子','白應，無悔','手談。圍棋小教室','今天也來下一盤！'];
@@ -2392,7 +2399,7 @@ function voxCur(){const g=voxGroups()[VR.g];return{g,t:g.L[VR.i],k:hvK(g.L[VR.i]
 function renderVoice(){const G0=voxGroups(),{g,t,k}=voxCur(),mine=HV.loc.has(k),has=hvHas(t),cnt=x=>x.L.filter(hvHas).length,all=G0.reduce((a,x)=>a+x.L.length,0),done=G0.reduce((a,x)=>a+cnt(x),0),R=!!VR.rec,dis=R||VR.busy?' disabled':'';
   $('app').innerHTML=bar('真人語音','照著念，錄一句存一句',`已錄 ${done}／${all}`,'<a href="#">← 首頁</a>')+
   `<div class="abt" role="group" aria-label="句子分類">${G0.map((x,j)=>`<button class="btn${j===VR.g?' on':''}" data-act="vo-g" data-k="${j}" aria-pressed="${j===VR.g}"${dis}>${x.n} ${cnt(x)}／${x.L.length}</button>`).join('')}</div>
-  <div class="vot"><small>${g.n}・第 ${VR.i+1} 句，共 ${g.L.length} 句</small><p${t.length>40?' class="lg"':''}>${esc(t)}</p><b>${R?'● 錄音中，念完按「停止」':mine?'✓ 已錄好（這台裝置）':has?'✓ 網站已有錄音':'○ 還沒錄'}</b></div>
+  <div class="vot"><small>${g.n}・第 ${VR.i+1} 句，共 ${g.L.length} 句</small><p${t.length>40?' class="lg"':''}>${esc(t)}</p><b>${R?'● 錄音中，念完按「停止」':mine?'✓ 已錄好（這台裝置）':has?(!hvOwn(VOX_FILES,k)?'✓ 網站已有錄音（教育部辭典）':'✓ 網站已有錄音'):'○ 還沒錄'}</b></div>
   <div class="ctl voc"><button class="btn pri" data-act="vo-rec"${VR.busy?' disabled':''}>${R?'停止':mine?'重錄':'開始錄音'}</button><button class="btn" data-act="vo-play"${dis||(has?'':' disabled')}>聽聽看</button><button class="btn" data-act="vo-del"${dis||(mine?'':' disabled')}>刪掉這句</button></div>
   <div class="ctl voc"><button class="btn" data-act="vo-mv" data-d="-1"${dis}>← 上一句</button><button class="btn" data-act="vo-mv" data-d="1"${dis}>下一句</button><button class="btn" data-act="vo-un"${dis}>跳到沒錄的</button></div>
   <div class="ctl voc"><button class="btn" data-act="vo-out"${dis||(HV.loc.size?'':' disabled')}>匯出語音包</button><label class="btn"${R||VR.busy?' aria-disabled="true"':''}>匯入語音包<input type="file" accept=".json,application/json" data-ph="vox" hidden${dis}></label></div>
@@ -2595,7 +2602,7 @@ function renderSkill(){const M=store.me||{},K=store.sk||{},U=meUnlocked(),tot=sk
   <div class="skrow"><label class="xl" for="meN">招式名</label><input id="meN" maxlength="8" value="${esc(M.n||SIG_ME.m)}" autocomplete="off"><button class="btn" data-act="sk-name">換一個</button><button class="btn pri" data-act="sk-test">試聽</button></div>
   <div class="skrow skcol" role="group" aria-label="顏色">${MECOL.map((c,k)=>`<button class="btn${(M.c|0)===k?' on':''}" data-act="sk-col" data-k="${k}" aria-pressed="${(M.c|0)===k}"><i style="background:${c[1]}"></i>${c[0]}</button>`).join('')}</div>
   <div class="skfr" role="group" aria-label="印章外框">${MEFR.map((k,j)=>j<U?`<button class="${me.f===k?'on':''}" data-act="sk-fr" data-k="${k}" aria-pressed="${me.f===k}" aria-label="外框 ${j+1}">${fr(k)}</button>`:`<span class="lock">再用 ${(j-2)*2-tot} 次</span>`).join('')}</div>
-  <p class="skn">${voxAny('sig')?`<button class="btn" data-act="sk-voice" aria-pressed="${!store.nv}">喊招式名：${store.nv?'關':'開'}</button>`:''}用出技巧時蓋上你的印章。每用 2 次技巧，解鎖一個新外框。</p></section>
+  <p class="skn">${voxAny('sig')?`<button class="btn" data-act="sk-voice" aria-pressed="${!store.nv}">${SIG.some(x=>hvHas(x.m))?'喊招式名':'念「撲」'}：${store.nv?'關':'開'}</button>`:''}用出技巧時蓋上你的印章。每用 2 次技巧，解鎖一個新外框。</p></section>
   <section class="skc"><h3 class="qh">技巧圖鑑</h3><ul class="skl">${['雙叫吃','征子','門吃','撲','大吃'].map(k=>`<li class="${K[k]?'':'no'}"><b>${k}</b><span>${esc(SKD[k])}</span><em>${K[k]?`用過 ${K[k]} 次`:'還沒用過'}</em></li>`).join('')}</ul>
   <h3 class="qh">見過的角色必殺技<small>${ns}／${SIG.length}</small></h3><div class="sks">${SIG.map((g,k)=>seen[k]?`<button data-act="sk-see" data-k="${k}" class="${SKV===k?'on':''}" title="${esc(OPP[k].n)}・${esc(g.m)}" aria-label="${esc(OPP[k].n)}：${esc(g.m)}">${ANI(OPP[k].a)}</button>`:`<span aria-label="還沒見過">？</span>`).join('')}</div>
   <p class="skn">和角色對戰時，對方用出必殺技就會收進來。點頭像可以看他的印章。</p></section></div>`}
@@ -2661,7 +2668,7 @@ function phDraw(){const c=$('phc');if(!c||!PH.cv)return;const box=c.parentElemen
         if(PH.dead.has(i)){x.beginPath();x.moveTo(q0-rr,q1-rr);x.lineTo(q0+rr,q1+rr);x.moveTo(q0+rr,q1-rr);x.lineTo(q0-rr,q1+rr);x.lineWidth=3*u;x.strokeStyle='#e4572e';x.stroke()}})}}}
   P.forEach(([px,py],i)=>{x.lineWidth=3*u;x.strokeStyle='#fff';x.beginPath();x.arc(px,py,14*u,0,7);x.stroke();x.strokeStyle='#e4572e';x.lineWidth=2*u;x.beginPath();x.arc(px,py,14*u,0,7);x.moveTo(px-20*u,py);x.lineTo(px+20*u,py);x.moveTo(px,py-20*u);x.lineTo(px,py+20*u);x.stroke();
     x.font=`900 ${17*u}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=4*u;x.strokeStyle='#fff';x.strokeText(i+1,px+22*u,py-22*u);x.fillStyle='#e4572e';x.fillText(i+1,px+22*u,py-22*u)})}
-addEventListener('resize',()=>{if(VIEW==='cmp')renderCmp();if(VIEW==='cmprec')renderCR();if(VIEW==='records')renderRecords();if(VIEW==='count')phDraw();fitCta()});
+addEventListener('resize',()=>{if(VIEW==='cmp')renderCmp();if(VIEW==='cmprec')renderCR();if(onRec())renderRecords();if(VIEW==='count')phDraw();fitCta()});
 // 首頁大按鈕：空間不夠就收起副標，再不夠就收起開場介紹文字（不要擠字、不要被蓋住）
 function fitCta(){const c=document.querySelector('#v-home .cta');if(!c||!c.offsetParent)return;const pz=document.querySelector('.page');if(pz)pz.style.zoom='';const h=document.querySelector('#v-home .hero');c.classList.remove('tight','tight2');h&&h.classList.remove('tight','t3','t4');const bad=()=>{const n=document.querySelector('#v-home details.note');const lb=Math.max(...[...c.children].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().bottom));return [...c.children].some(b=>b.offsetParent&&(b.scrollHeight>b.clientHeight+3||b.scrollWidth>b.clientWidth+3))||(n&&lb>n.getBoundingClientRect().top+1)};if(bad())c.classList.add('tight');if(bad()&&h)h.classList.add('tight');if(bad())c.classList.add('tight2');if(bad()&&h)h.classList.add('t3');if(bad()&&h)h.classList.add('t4')}
 function renderCount(){const app=$('app'),back=`<a href="#play">← 對戰</a>`;
@@ -3197,11 +3204,11 @@ function ckAct(a,b){const c=CK&&CK.c;
   else if(a==='ck-set'){const f=b.dataset.f,d=+b.dataset.d,o=ckCfg(),v=o[f];
     const nx={m:x=>d>0?(x<5?x+1:x+5):(x>5?x-5:x-1),b:x=>{const L=[10,15,20,30,40,60];const i=L.indexOf(x);return L[Math.max(0,Math.min(L.length-1,(i<0?3:i)+d))]},p:x=>x+d,i:x=>{const L=[3,5,10,15,20,30];const i=L.indexOf(x);return L[Math.max(0,Math.min(L.length-1,(i<0?2:i)+d))]}}[f](v);
     const lim={m:[o.k==='byo'?0:1,120],b:[10,60],p:[1,10],i:[3,30]}[f];o[f]=Math.max(lim[0],Math.min(lim[1],nx));store.CK=o;save();ckNew();renderClock()}
-  else if(a==='ck-go'){ckNew();CK.started=true;ckRunning(true);ckSay('開始，黑棋先下');renderClock()}
+  else if(a==='ck-go'){ckNew();CK.started=true;ckRunning(true);hvPre(['10','5','4','3','2','1']);ckSay('開始，黑棋先下');renderClock()}
   else if(a==='ck-tap')ckTap(+b.dataset.s);
   else if(a==='ck-pause'){ckRunning(!CK.run);renderClock()}
   else if(a==='ck-end'){if(CKEND&&Date.now()-CKEND<3000){CKEND=0;ckRunning(false);ckNew();renderClock()}else{CKEND=Date.now();renderClock();setTimeout(()=>{if(VIEW==='clock'&&CK&&CK.started)renderClock()},3100)}}
-  else if(a==='ck-again'){ckNew();CK.started=true;ckRunning(true);ckSay('開始，黑棋先下');renderClock()}
+  else if(a==='ck-again'){ckNew();CK.started=true;ckRunning(true);hvPre(['10','5','4','3','2','1']);ckSay('開始，黑棋先下');renderClock()}
   else if(a==='ck-reset'){ckNew();renderClock()}}
 // ───────── 實戰錯題：從對 AI 的對局（小朋友執黑）找出漏吃、沒逃、漏掉雙叫吃 ─────────
 // 只看黑棋的手。每盤最多 3 題、同一個機會連續錯過只算一次。做對的記在 store.GM['對局時間:手數']=1。
@@ -3306,13 +3313,15 @@ function countGame(){if(G.busy||G.goal||G.mt)return;if(G.own){G.own=null;G.form=
 // ───────── 紀錄 ─────────
 // 對戰紀錄分頁：先放全部量一次「一頁塞得下幾盤」，再照這個數字分頁（換螢幕大小或盤數變了才重量）
 let RCP=0,RCN={k:'',n:0};
+// 很多頁共用 VIEW='records'（只為了套同一組樣式），要重畫紀錄頁時一定要再看網址，不然旋轉螢幕會跳到紀錄頁
+const onRec=()=>VIEW==='records'&&location.hash==='#records';
 function renderRecords(){VIEW='records';if(hnCheck())save();const L=(store.log||[]).slice().reverse(),ai=L.filter(e=>e.o>=0),won=ai.filter(e=>e.w===B).length,D=store.daily||{};
   const key=innerWidth+'x'+innerHeight+':'+L.length+':'+(mistCount().all?1:0)+':'+(store.HNnew?1:0);if(RCN.k!==key)RCN={k:key,n:0};const per=RCN.n||L.length,pages=Math.max(1,Math.ceil(L.length/per));RCP=Math.max(0,Math.min(RCP,pages-1));const sh=L.slice(RCP*per,RCP*per+per);
   const row=(e,k)=>{const d=new Date(e.t),ts=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,who=e.o>=0?'對 '+OPP[e.o].n:'兩人對下',res=e.o>=0?(e.w===B?'贏':e.w===W?'輸':'平手'):(e.w===B?'黑勝':e.w===W?'白勝':'平手');
     return`<li><button type="button" data-act="rec" data-k="${L.length-1-k}"><span class="k">${ts}</span><span><b>${e.lv?`第 ${e.lv} 關`:'自由對戰'}・${esc(who)}</b><small>${e.n} 路${e.g?`吃子棋（先吃 ${e.g} 顆）`:'圍地棋'}${e.hc?`・讓 ${e.hc} 子`:''}・${(e.m.length/3)|0} 手${e.note?'・有心得':''}</small></span><span class="res${e.o>=0&&e.w===B?' w':''}">${res}</span></button></li>`};
   $('app').innerHTML=bar('紀錄',esc(SAVE.cur),'<span class="rbt"><a class="btn" href="#cmprec">比賽紀錄</a><a class="btn" href="#skill">必殺技</a><a class="btn" href="#sgf">匯入棋譜</a></span>')+(()=>{const c=mistCount();return c.all?`<p class="mrow"><a class="btn${c.un?' due':''}" href="#mist">實戰錯題・${c.un?`${c.un} 題要練`:'全部做對'}</a><span>從你的對局找出來的：能吃沒吃、被叫吃沒逃、漏掉雙叫吃。</span></p>`:''})()+`<p class="score"><span>對戰 ${L.length} 盤</span><span>對 AI ${won} 勝 ${ai.length-won} 負${ai.length?`（勝率 ${Math.round(won/ai.length*100)}%）`:''}</span><span>闖關 ${store.lv||0}／100</span><span>今日三題連續 ${D.d===today()||D.d===today(1)?D.streak||0:0} 天</span><span>題目等級 ${Math.round(store.pl||1)}</span><span>週任務徽章 ${(store.bdg||[]).length} 枚</span></p><p class="mrow"><a class="btn${store.HNnew?' due':''}" href="#honor">榮譽榜・${HONOR.reduce((a,h)=>a+((store.HN||{})[h.k]||[0])[0],0)}／${HONOR.length*3} 階${store.HNnew?'・有新徽章':''}</a><span>上課、闖關、對戰、比賽的徽章，每個分三階。</span></p>`+
   (L.length?`<ol class="recs">${sh.map((e,k)=>row(e,k+RCP*per)).join('')}</ol>${pages>1||!RCN.n?`<div class="crpg rcpg"><button class="btn" data-act="rcpg" data-k="-1"${RCP?'':' disabled'}>‹ 上一頁</button><span>${RCP+1}／${pages}</span><button class="btn" data-act="rcpg" data-k="1"${RCP<pages-1?'':' disabled'}>下一頁 ›</button></div>`:''}`:'<div class="fb empty" role="status">還沒有對戰紀錄。去闖關或自由對戰，下完一盤就會記在這裡。</div>');
-  if(!RCN.n&&L.length){const ol=document.querySelector('.recs');if(!ol||!ol.clientHeight){requestAnimationFrame(()=>{if(VIEW==='records'&&!RCN.n)renderRecords()});return}
+  if(!RCN.n&&L.length){const ol=document.querySelector('.recs');if(!ol||!ol.clientHeight){requestAnimationFrame(()=>{if(onRec()&&!RCN.n)renderRecords()});return}
     const bot=ol.getBoundingClientRect().bottom+1;let n=0;for(const li of ol.children)if(li.getBoundingClientRect().bottom<=bot)n++;RCN.n=Math.max(1,n);renderRecords()}}
 
 // ───────── 匯出：棋譜、GIF 動畫、MP4 影片 ─────────
@@ -3432,7 +3441,7 @@ function route(){stopPL();vrLeave();stopTimed();if(location.hash!=='#clock')ckPa
   else if(h==='report'){show();renderReport();tab='home'}
   else if(h==='daily'||h==='adapt'){show();openDeck(h);tab='home'}
   else if(h==='test'){show();openDeck('test');tab='home'}
-  else if(h==='records'){show();RCN.k='';renderRecords();setTimeout(()=>{if(VIEW==='records'){RCN.k='';renderRecords()}},120);document.fonts&&document.fonts.ready.then(()=>{if(VIEW==='records'){RCN.k='';renderRecords()}});tab='home'}
+  else if(h==='records'){show();RCN.k='';renderRecords();setTimeout(()=>{if(onRec()){RCN.k='';renderRecords()}},120);document.fonts&&document.fonts.ready.then(()=>{if(onRec()){RCN.k='';renderRecords()}});tab='home'}
   else if(h==='wrong'){show();openWrong(false);tab='home'}
   else if(h==='week'){show();renderQuest();tab='home'}
   else if(h==='sgf'){show();renderSgf();tab='home'}
@@ -3568,7 +3577,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.57.0',APP_DATE='2026-12-26';
+const APP_VER='1.58.0',APP_DATE='2026-12-26';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
