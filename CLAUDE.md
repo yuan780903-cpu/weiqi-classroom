@@ -216,9 +216,9 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 目前印章都是靜止的；要加動態特效得先問過（只給手機電腦，Boox 不動）。
 
 ## 網頁模板（#theme，v1.19.0）
-- `<style id="theme">` 緊接在 kogi 後面。`[data-theme="A～E"]` 定義變數（--bg --card --ink --soft --pri --prid --tint --acc --sun，--kaki＝--acc、--rule＝--pri）；套色規則一律寫成 `html[data-theme] 選擇器`。經典＝html 沒有 data-theme（只用 kogi）；`[data-theme="K"]` 只給選擇頁的預覽卡用。
+- `<style id="theme">` 緊接在 kogi 後面。`[data-skin="A～E"]` 定義變數（--bg --card --ink --soft --pri --prid --tint --acc --sun，--kaki＝--acc、--rule＝--pri）；套色規則一律寫成 `html[data-skin] 選擇器`。經典＝html 沒有 data-skin（只用 kogi）；`[data-skin="K"]` 只給選擇頁的預覽卡用。
 - 存在 localStorage `weiqi-theme`（裝置層級，不在 SAVE 裡），`<head>` 裡的小 script 先套上避免閃；`setTheme(k)` 換並改 meta theme-color；`THEMES` 是名稱和說明。
-- 新元件要配色時用 var(--pri)/var(--tint)/var(--acc)，並在 `html[data-theme]` 下寫；經典模式要照樣能看。字不要放在主色以外的彩色底上，資訊不能只靠顏色。
+- 新元件要配色時用 var(--pri)/var(--tint)/var(--acc)，並在 `html[data-skin]` 下寫；經典模式要照樣能看。字不要放在主色以外的彩色底上，資訊不能只靠顏色。
 
 ## 練習本（#book，v1.20.0）
 - 題目在 CORE 的 `// ===BOOK-START===` 到 `// ===BOOK-END===`：`WBQ=[[本(0-2),技巧,盤面'/'分隔,任務,說明],...]`。**題號＝WBQ 的位置，存檔 store.BK 用它記做對、錯題本用 'b題號:0'。上線後只能在後面加題，不要重排或刪題。**
@@ -530,3 +530,8 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - 只看「整頁有沒有捲動」抓不到問題：`overflow:hidden` 會把內容默默切掉。檢查版面要逐個文字節點比對祖先的裁切範圍，並檢查文字互相重疊（793×630、630×793、375×667、375×560、1280×800）。
 - 文石橫放（760–899 寬）內容區只有約 641 寬；`#app .sg` 固定兩欄（右 240）、`#app .skg` 用 `minmax(0,…)`，不要再用會被內容撐開的 `1fr`。
 - `#cmp` 的檢查會報「被切」，那是分頁裡還沒翻到的場次，正常。
+
+## v1.58.2 分享頁的外框會改寫 data-theme
+- Claude 分享頁（Artifact）會在 `<html>` 放 `data-theme="light|dark"`，所以我們的模板一律用 `data-skin`（`dataset.skin`），不要再用 data-theme；tests/voice.test.js 會擋。
+- 首頁要測「錯題本有題目」（多一顆按鈕）和寬矮直向視窗（877×760、700×720…），只測文石和手機會漏掉。
+- 線上模擬可在同一頁放 iframe 當第二位玩家（房主＋加入）。

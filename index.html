@@ -6,7 +6,7 @@
 <title>圍棋小教室</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f4efe2">
-<script>/* 網頁模板：記在這台裝置（weiqi-theme），K＝經典黑白；先套上去，避免畫面閃一下 */try{var t=localStorage.getItem("weiqi-theme")||"A";if(t!=="K")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>/* 網頁模板：記在這台裝置（weiqi-theme），K＝經典黑白；先套上去，避免畫面閃一下 */try{var t=localStorage.getItem("weiqi-theme")||"A";if(t!=="K")document.documentElement.dataset.skin=t}catch(e){}</script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="claude:search" content="給完全沒學過圍棋的小朋友用的彩色互動教室。黑貓老師帶八堂課，技巧題庫涵蓋吃子、雙叫吃、征子、門吃、撲、連接切斷、死活、打劫與佈局，另有像影片一樣自動播放的棋盤示範。闖關模式共一百關，每關先答一題技巧題，再和二十位守關者對戰，從九路吃子棋一路到十九路圍地棋，下完可以看逐手講解。也可自由選九、十三、十九路棋盤對戰。介面像 App：底部固定六個模式按鈕切換，不用捲長網頁，另有全螢幕按鈕，以及可開關的互動音效與背景音樂。可用名字登入多位玩家，各自存檔。自由對戰有三十二位對手，其中二十二位人物與機器人使用開源 KataGo 小型神經網路。又稱圍棋入門、兒童圍棋教學、Go tutorial for kids。">
@@ -122,7 +122,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .lv a,.lv span{display:grid;place-items:center;height:50px;border:2.5px solid var(--ink);border-radius:10px;font:900 18px var(--display);text-decoration:none;font-variant-numeric:tabular-nums;background:#fff}
 .lv .ok{background:var(--pine);color:#fff}
 .lv .now{background:var(--sun)}
-.lv .no{border-style:dashed;color:#9aa59f;background:var(--bg)}
+.lv .no{border-style:dashed;color:#5e6a65;background:var(--bg)}
 .note{margin-top:14px;border:2.5px solid var(--ink);border-radius:18px;background:var(--card);padding:20px 24px;font-size:19px}
 .note ul{margin:0;padding-left:1.2em}
 /* 寬螢幕（橫向、≥900px）：用滿整個視窗、不用捲動。首頁左右並排（左邊文字按鈕，右邊大棋盤）；上課、影片的卡片鋪滿 */
@@ -2585,10 +2585,10 @@ function sgfOf(x){const n=x.n,p=i=>AZ[i%n]+AZ[(i/n)|0],nm=t=>String(t).replace(/
 // ───────── 網頁模板（#theme）：顏色記在這台裝置，不跟玩家存檔走 ─────────
 const THEMES=[{k:'A',n:'青松',d:'沉穩自然，像在樹下下棋'},{k:'B',n:'海灣',d:'清爽明亮，像海邊的藍天'},{k:'C',n:'葡萄',d:'溫柔童趣，紫色加一點橘'},{k:'D',n:'暖陽',d:'溫暖有活力，像午後的太陽'},{k:'E',n:'莓果',d:'甜甜的、很有精神'},{k:'K',n:'經典',d:'墨色講義，黑白螢幕最清楚'}];
 function curTheme(){try{return localStorage.getItem('weiqi-theme')||'A'}catch(e){return'A'}}
-function setTheme(k){try{localStorage.setItem('weiqi-theme',k)}catch(e){}const h=document.documentElement;if(k==='K')delete h.dataset.theme;else h.dataset.theme=k;
+function setTheme(k){try{localStorage.setItem('weiqi-theme',k)}catch(e){}const h=document.documentElement;if(k==='K')delete h.dataset.skin;else h.dataset.skin=k;
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=getComputedStyle(h).getPropertyValue('--bg').trim()||'#f4efe2'}
 function renderTheme(){const c=curTheme();
-  $('app').innerHTML=bar('網頁模板','選一個喜歡的樣子','')+`<div class="thg" role="radiogroup" aria-label="網頁模板">${THEMES.map(t=>`<button class="thc${t.k===c?' on':''}" data-act="th-set" data-k="${t.k}" data-theme="${t.k}" role="radio" aria-checked="${t.k===c}">
+  $('app').innerHTML=bar('網頁模板','選一個喜歡的樣子','')+`<div class="thg" role="radiogroup" aria-label="網頁模板">${THEMES.map(t=>`<button class="thc${t.k===c?' on':''}" data-act="th-set" data-k="${t.k}" data-skin="${t.k}" role="radio" aria-checked="${t.k===c}">
     <span class="thp" aria-hidden="true"><span class="th1">圍棋小教室</span><span class="th2"><i class="thb">開始上課</i><i class="thb2">今日三題</i></span><span class="th3"><i class="thn">提示：先看氣</i><i class="ths">完成</i></span><span class="th4"><i></i><i></i><i></i><i class="o"></i><i class="o"></i></span></span>
     <span class="thn2"><b>${t.n}</b><em>${t.k===c?'使用中':'點我換'}</em></span><small>${t.d}</small></button>`).join('')}</div>
   <p class="thnote">顏色只是好看，按鈕的字、框線和形狀都不變，黑白螢幕也看得清楚。選好會記在這台裝置，不會影響其他玩家。</p>`}
@@ -2670,7 +2670,7 @@ function phDraw(){const c=$('phc');if(!c||!PH.cv)return;const box=c.parentElemen
     x.font=`900 ${17*u}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=4*u;x.strokeStyle='#fff';x.strokeText(i+1,px+22*u,py-22*u);x.fillStyle='#e4572e';x.fillText(i+1,px+22*u,py-22*u)})}
 addEventListener('resize',()=>{if(VIEW==='cmp')renderCmp();if(VIEW==='cmprec')renderCR();if(onRec())renderRecords();if(VIEW==='count')phDraw();fitCta()});
 // 首頁大按鈕：空間不夠就收起副標，再不夠就收起開場介紹文字（不要擠字、不要被蓋住）
-function fitCta(){const c=document.querySelector('#v-home .cta');if(!c||!c.offsetParent)return;const pz=document.querySelector('.page');if(pz)pz.style.zoom='';const h=document.querySelector('#v-home .hero');c.classList.remove('tight','tight2');h&&h.classList.remove('tight','t3','t4');const bad=()=>{const n=document.querySelector('#v-home details.note');const lb=Math.max(...[...c.children].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().bottom));return [...c.children].some(b=>b.offsetParent&&(b.scrollHeight>b.clientHeight+3||b.scrollWidth>b.clientWidth+3))||(n&&lb>n.getBoundingClientRect().top+1)};if(bad())c.classList.add('tight');if(bad()&&h)h.classList.add('tight');if(bad())c.classList.add('tight2');if(bad()&&h)h.classList.add('t3');if(bad()&&h)h.classList.add('t4')}
+function fitCta(){const c=document.querySelector('#v-home .cta');if(!c||!c.offsetParent)return;const pz=document.querySelector('.page');if(pz)pz.style.zoom='';const h=document.querySelector('#v-home .hero'),sv=document.querySelector('#v-home .saves');sv&&sv.classList.remove('t5');c.classList.remove('tight','tight2');h&&h.classList.remove('tight','t3','t4');const bad=()=>{const n=document.querySelector('#v-home details.note');const lb=Math.max(...[...c.children].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().bottom));return [...c.children].some(b=>b.offsetParent&&(b.scrollHeight>b.clientHeight+3||b.scrollWidth>b.clientWidth+3))||(n&&lb>n.getBoundingClientRect().top+1)};if(bad())c.classList.add('tight');if(bad()&&h)h.classList.add('tight');if(bad())c.classList.add('tight2');if(bad()&&h)h.classList.add('t3');if(bad()&&h)h.classList.add('t4');if(sv&&bad())sv.classList.add('t5')}
 function renderCount(){const app=$('app'),back=`<a href="#play">← 對戰</a>`;
   if(PH.step==='pick'||!PH.cv){app.innerHTML=bar('拍照算輸贏','下完棋拍一張，馬上算輸贏','',back)+
     `<div class="phpk"><p class="grp">棋盤大小</p><div class="phn" role="group" aria-label="棋盤大小">${PH_NS.map(n=>`<button type="button" class="btn${PH.n===n?' on':''}" data-act="ph-n" data-k="${n}" aria-pressed="${PH.n===n}">${n} 路</button>`).join('')}</div>
@@ -3577,7 +3577,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.58.1',APP_DATE='2026-12-26';
+const APP_VER='1.58.2',APP_DATE='2026-12-26';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3927,7 +3927,7 @@ body{background:var(--bg)}
 .wbc b{font:900 20px var(--display)}.wbc span{font-size:15px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wbc em{font-style:normal;font-weight:700;font-size:16px}
 .wbc.ok{border-style:double;border-width:5px}.wbc.ok em{color:var(--kaki)}
 .wbc.now{outline:3px solid var(--ink);outline-offset:2px}.wbc.now b::after{content:'　← 做到這裡';font:700 14px var(--body,inherit);color:var(--soft)}
-html[data-theme] .wbc.now{outline-color:var(--pri)}
+html[data-skin] .wbc.now{outline-color:var(--pri)}
 @media (max-aspect-ratio:5/4){.wbs{grid-template-columns:1fr}.wbs .bk{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;column-gap:14px}.wbs .bkh,.wbs .bkt,.wbs .bkp{grid-column:1}.wbs .wbimg{grid-column:2;grid-row:1/4}.wbu{grid-template-columns:repeat(3,1fr)}}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.wbs .bk{column-gap:8px}.wbs .wbimg{width:84px;align-self:center}.wbs .wbimg svg{width:100%;height:auto}.wbs .bkr{font-size:14px}}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.wbu{grid-template-columns:repeat(2,1fr);gap:6px}.wbc{padding:4px 8px;gap:1px}.wbc b{font-size:16px}.wbc span{font-size:14px}.wbc em{font-size:13px}.wbc.now b::after{content:''}}
@@ -3974,36 +3974,36 @@ html[data-theme] .wbc.now{outline-color:var(--pri)}
   .cmpd .kv b small{display:none}.ckp .btn small{display:none}.cmpd .src{display:none}}
 </style>
 <style id="theme">
-/* ===網頁模板（v1.19.0）=== html 的 data-theme＝A～E 時套用；沒有 data-theme＝經典（只用上面的 kogi）。
+/* ===網頁模板（v1.19.0）=== html 的 data-skin＝A～E 時套用；沒有 data-skin＝經典（只用上面的 kogi）。
    主色用在主按鈕、標題線、選中狀態；暖色只做點綴；字一律深色。資訊不只靠顏色。 */
-[data-theme="A"]{--bg:#f2f1ea;--card:#fffefa;--ink:#1f2b27;--soft:#55635e;--pine:#1f6f5c;--pri:#1f6f5c;--prid:#16503f;--tint:#e2eee8;--kaki:#e07a35;--acc:#e07a35;--sun:#f3c85a;--rule:#1f6f5c}
-[data-theme="B"]{--bg:#f1f4f8;--card:#ffffff;--ink:#1b2433;--soft:#566173;--pine:#2b5ea7;--pri:#2b5ea7;--prid:#1e4479;--tint:#e2eaf6;--kaki:#ee6a5a;--acc:#ee6a5a;--sun:#ffcc5c;--rule:#2b5ea7}
-[data-theme="C"]{--bg:#f5f2f0;--card:#fffdfb;--ink:#2a2230;--soft:#625a68;--pine:#6a4c9c;--pri:#6a4c9c;--prid:#4d3574;--tint:#ece6f4;--kaki:#e9962e;--acc:#e9962e;--sun:#ffd166;--rule:#6a4c9c}
-[data-theme="D"]{--bg:#faf4ea;--card:#fffdf8;--ink:#2e2219;--soft:#6b5b4d;--pine:#bd4e28;--pri:#bd4e28;--prid:#8f3a1d;--tint:#f8e4d4;--kaki:#23806f;--acc:#23806f;--sun:#f5c04a;--rule:#bd4e28}
-[data-theme="E"]{--bg:#faf2f4;--card:#fffdfd;--ink:#2d1f25;--soft:#6c5a62;--pine:#b3305a;--pri:#b3305a;--prid:#862242;--tint:#f6e0e8;--kaki:#2c8a7f;--acc:#2c8a7f;--sun:#ffc857;--rule:#b3305a}
-[data-theme="K"]{--bg:#f4efe2;--card:#fffdf6;--ink:#1c1b19;--soft:#575148;--pine:#1c1b19;--pri:#1c1b19;--prid:#000000;--tint:#f4efe2;--kaki:#b8321c;--acc:#b8321c;--sun:#e9d3a3;--rule:#1c1b19}
-html[data-theme] .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
-html[data-theme] .btn:active,html[data-theme] .btn.on,html[data-theme] .btn.pri:active{background:var(--prid);border-color:var(--prid);color:#fff}
-html[data-theme] .btn{border-color:var(--ink)}
-html[data-theme] .tabs a.on{background:var(--pri);color:#fff}
-html[data-theme] .tabs{background:var(--tint)}
-html[data-theme] .hero,html[data-theme] .sec,html[data-theme] .bar{border-bottom-color:var(--pri)}
-html[data-theme] .bar .k{color:var(--pri)}
-html[data-theme] .spine{color:var(--pri)}html[data-theme] .spine2{border-left-color:var(--acc)}
-html[data-theme] .say p{border-left-color:var(--acc);background:var(--card)}
-html[data-theme] .say.coach p{border-left-color:var(--pri)}
-html[data-theme] .fb.ok{background:var(--pri);border-color:var(--pri)}
-html[data-theme] .rows .k::before{background:var(--pri)}
-html[data-theme] .rows a:active{background:var(--pri)}
-html[data-theme] .rows a{background:var(--card)}
-html[data-theme] .lv .ok{background:var(--pri)}html[data-theme] .lv .now{background:var(--sun)}
-html[data-theme] .slots button.on{background:var(--pri);border-color:var(--pri)}
-html[data-theme] .pick button.on{background:var(--sun)}
-html[data-theme] .qbar i{background:var(--pri)}
-html[data-theme] .bk.rec{border-color:var(--pri)}html[data-theme] .bkr{background:var(--pri);border-color:var(--pri)}
-html[data-theme] .tmr.low{background:var(--acc);border-color:var(--acc);color:#fff}
-html[data-theme] .stamp{color:var(--acc);border-color:var(--acc)}
-html[data-theme] .note,html[data-theme] .saves{background:var(--tint);border-color:var(--pri)}
+[data-skin="A"]{--bg:#f2f1ea;--card:#fffefa;--ink:#1f2b27;--soft:#55635e;--pine:#1f6f5c;--pri:#1f6f5c;--prid:#16503f;--tint:#e2eee8;--kaki:#b4541a;--acc:#e07a35;--sun:#f3c85a;--rule:#1f6f5c}
+[data-skin="B"]{--bg:#f1f4f8;--card:#ffffff;--ink:#1b2433;--soft:#566173;--pine:#2b5ea7;--pri:#2b5ea7;--prid:#1e4479;--tint:#e2eaf6;--kaki:#c2402f;--acc:#ee6a5a;--sun:#ffcc5c;--rule:#2b5ea7}
+[data-skin="C"]{--bg:#f5f2f0;--card:#fffdfb;--ink:#2a2230;--soft:#625a68;--pine:#6a4c9c;--pri:#6a4c9c;--prid:#4d3574;--tint:#ece6f4;--kaki:#9c5d0c;--acc:#e9962e;--sun:#ffd166;--rule:#6a4c9c}
+[data-skin="D"]{--bg:#faf4ea;--card:#fffdf8;--ink:#2e2219;--soft:#6b5b4d;--pine:#bd4e28;--pri:#bd4e28;--prid:#8f3a1d;--tint:#f8e4d4;--kaki:#23806f;--acc:#23806f;--sun:#f5c04a;--rule:#bd4e28}
+[data-skin="E"]{--bg:#faf2f4;--card:#fffdfd;--ink:#2d1f25;--soft:#6c5a62;--pine:#b3305a;--pri:#b3305a;--prid:#862242;--tint:#f6e0e8;--kaki:#2c8a7f;--acc:#2c8a7f;--sun:#ffc857;--rule:#b3305a}
+[data-skin="K"]{--bg:#f4efe2;--card:#fffdf6;--ink:#1c1b19;--soft:#575148;--pine:#1c1b19;--pri:#1c1b19;--prid:#000000;--tint:#f4efe2;--kaki:#b8321c;--acc:#b8321c;--sun:#e9d3a3;--rule:#1c1b19}
+html[data-skin] .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+html[data-skin] .btn:active,html[data-skin] .btn.on,html[data-skin] .btn.pri:active{background:var(--prid);border-color:var(--prid);color:#fff}
+html[data-skin] .btn{border-color:var(--ink)}
+html[data-skin] .tabs a.on{background:var(--pri);color:#fff}
+html[data-skin] .tabs{background:var(--tint)}
+html[data-skin] .hero,html[data-skin] .sec,html[data-skin] .bar{border-bottom-color:var(--pri)}
+html[data-skin] .bar .k{color:var(--pri)}
+html[data-skin] .spine{color:var(--pri)}html[data-skin] .spine2{border-left-color:var(--acc)}
+html[data-skin] .say p{border-left-color:var(--acc);background:var(--card)}
+html[data-skin] .say.coach p{border-left-color:var(--pri)}
+html[data-skin] .fb.ok{background:var(--pri);border-color:var(--pri)}
+html[data-skin] .rows .k::before{background:var(--pri)}
+html[data-skin] .rows a:active{background:var(--pri)}
+html[data-skin] .rows a{background:var(--card)}
+html[data-skin] .lv .ok{background:var(--pri)}html[data-skin] .lv .now{background:var(--sun)}
+html[data-skin] .slots button.on{background:var(--pri);border-color:var(--pri)}
+html[data-skin] .pick button.on{background:var(--sun)}
+html[data-skin] .qbar i{background:var(--pri)}
+html[data-skin] .bk.rec{border-color:var(--pri)}html[data-skin] .bkr{background:var(--pri);border-color:var(--pri)}
+html[data-skin] .tmr.low{background:var(--acc);border-color:var(--acc);color:#fff}
+html[data-skin] .stamp{color:var(--acc);border-color:var(--acc)}
+html[data-skin] .note,html[data-skin] .saves{background:var(--tint);border-color:var(--pri)}
 /* 模板選擇頁 */
 #app:has(.thg){display:flex;flex-direction:column;height:100%;min-height:0}
 .thg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:14px;margin-top:10px}
@@ -4384,6 +4384,29 @@ details.note .npg span{font-size:16px}
 #v-home .hero.t3 .stamp{display:none}#v-home .hero.t3{padding-bottom:6px}
 @media (max-aspect-ratio:5/4){#v-home .hero.t3{align-items:center}#v-home .hero.t3 .heroB{max-width:76px}#v-home .hero.t4 .heroB{display:none}}
 #v-home .saves{grid-template-columns:minmax(0,1fr)}#v-home #newP input{min-width:0;flex:1 1 0}
+/* v1.58.2 寬而矮的直向視窗（分享頁、平板分割畫面）：直排標題改橫排，名字列收成一行，按鈕才不會壓到「給爸媽的說明」 */
+@media (max-aspect-ratio:5/4) and (min-width:601px) and (max-height:1050px){
+  #v-home .spine{writing-mode:horizontal-tb;font-size:clamp(34px,6cqh,48px);line-height:1.15;white-space:nowrap}
+  #v-home .spine2,#v-home .hero .lead,#v-home .hero .stamp{display:none}
+  #v-home .hero{justify-content:space-between;align-items:center;padding-bottom:6px}#v-home .hero .heroB{width:84px;max-width:84px}
+  #v-home .note{margin-top:8px;padding:6px 0}
+}
+@media (max-aspect-ratio:5/4) and (min-width:601px) and (max-height:900px){#v-home .hero .heroB{display:none}}
+@media (max-aspect-ratio:5/4) and (min-width:680px) and (max-height:900px){#v-home .cta{grid-template-columns:repeat(4,minmax(0,1fr))}#v-home .cta #goOn{grid-column:auto;font-size:19px}}
+@media (max-aspect-ratio:5/4) and (min-width:601px) and (max-height:900px){
+  .rows.two:has(>li:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}.rows.two a{padding:6px 14px;align-content:center}
+  .rows.two .k{font-size:15px}.rows.two .t{font-size:21px;margin-top:2px}.rows.two .d{font-size:15px;margin-top:2px;line-height:1.35}
+  .wbs .bk{padding:8px 14px;gap:3px}.wbs .bkh b{font-size:22px}.wbs .bkt{font-size:15px;line-height:1.35}
+}
+/* iPad 橫放：角色 11 欄太擠、級位被切，改 8 欄 */
+@media (min-aspect-ratio:5/4) and (min-width:900px) and (max-width:1180px){
+  #app .sg{grid-template-columns:minmax(0,1fr) 320px;gap:18px}
+  #app .sgL{grid-template-rows:auto 2fr auto 3fr}
+  #app .sgL .pick.opp,#app .sgL .pick.opp:first-of-type,#app .sgL .pick.opp:last-child{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+  #app .sgL .pick.opp .rk{padding:0 4px}
+}
+/* fitCta 最後一招：進度文字收起、兩段名字列並排 */
+#v-home .saves.t5 .prog,#v-home .saves.t5 #cloud{display:none}#v-home .saves.t5{grid-template-columns:auto minmax(0,1fr);align-items:center;padding:4px 10px}#v-home .saves.t5 .sv1{grid-column:1/-1}#v-home .saves.t5 .slots button,#v-home .saves.t5 #newP .btn{font-size:15px;padding:4px 8px}#v-home .saves.t5 #newP{gap:6px}#v-home .saves.t5 #newP input{min-width:92px;padding:6px 8px;font-size:16px}
 @media (min-aspect-ratio:5/4) and (min-width:760px) and (max-width:899px) and (max-height:700px){#v-home .hero .stamp,#v-home .hero .spine2{display:none}#v-home #ver{white-space:nowrap;font-size:14px}#v-home .saves .btn{padding:4px 10px;font-size:18px}#v-home .saves .prog{font-size:14.5px;white-space:nowrap}#v-home #cloud{display:none}#v-home .cta .btn{padding:2px 4px;justify-content:center;text-align:center;line-height:1.25}#v-home .cta .cs{display:none!important}#v-home .cta .c1{white-space:normal!important;text-align:center}#v-home .cta .c2{display:block!important}#v-home .cta.cta{grid-auto-rows:minmax(48px,1fr);gap:6px;min-height:min-content}#v-home .cta.cta .btn{min-height:48px}}
 @media (min-width:760px) and (max-width:899px) and (orientation:landscape){#app[data-view=pl] .ctl{gap:8px}#app[data-view=pl] .ctl .l{gap:8px}#app[data-view=pl] .ctl .btn{font-size:17px;padding:6px 12px;min-height:44px}#app[data-view=pl] .wct span{display:none}#app[data-view=pl] .wcs{height:44px}#app[data-view=pl] .wcl{font-size:14px}#app[data-view=pl] .wcl .btn{min-height:40px;font-size:15px}}
 .oph{list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0;padding:0;font-size:15px;flex-shrink:0}

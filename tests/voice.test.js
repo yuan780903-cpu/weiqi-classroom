@@ -13,4 +13,5 @@ setTimeout(()=>{const G=JSON.parse(E('JSON.stringify(voxGroups())')),K=[].concat
   if(!Object.keys(files).length){E("hv('太神啦！')");T('沒錄音不該出聲',!E('HV.on'));T('陪下按鈕要收起來',E("$('tkBtn').hidden"))}
   // 旋轉／改變視窗大小時要留在原本的頁（以前共用 VIEW='records' 的頁會跳到紀錄頁）
   for(const p of ['about','ai','practice','book','skill','theme','plan','week','timed','voice','clock','honor','records']){w.location.hash='#'+p;E('route()');const h1=E("document.querySelector('#app h1,#app h2')?.textContent||''");w.dispatchEvent(new w.Event('resize'));T('旋轉後跳頁 '+p,h1&&E("document.querySelector('#app h1,#app h2')?.textContent||''")===h1)}
+  T('模板不可用 data-theme（分享頁外框會改寫）',!/data-theme|dataset\.theme/.test(h));
   T('用到合成語音',!w.TTS);console.log(`voice 句子 ${K.length}，網站已有錄音 ${Object.keys(files).length} 句，bad= ${bad}`);process.exit(bad?1:0)},1500);
