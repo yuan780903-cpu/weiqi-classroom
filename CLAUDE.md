@@ -493,3 +493,12 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - #about（renderAbout，ABOUT 六分頁、ABK 目前分頁）。入口在首頁「給爸媽的說明」。
 - ABOUT_MIT 是 KataGo LICENSE 的版權聲明與授權文字：kata.js 內含 KataGo 權重，MIT 要求散布時附上，**不可刪**。
 - 宣告內容要和實際行為一致：新增任何對外連線（fetch、WebSocket、外部字型／腳本）、蒐集新資料或外部連結時，要同步改「隱私」「連網」「安全與免責」分頁，並更新頁尾日期。
+
+## v1.55.0（2026-12-26）只播真人語音
+- **使用者要求：不要 AI／合成聲音。全站不得再用 speechSynthesis 或任何 TTS**（tests/voice.test.js 會擋）。沒有錄音的句子一律不出聲，不可拿合成語音代替或冒充真人。
+- 播放統一走 hv(句子或陣列,{d:延遲})；hvK 去標點當鍵值；來源＝這台裝置錄的（IndexedDB weiqi-voice）優先，再來是隨網站發布的 voice/*.m4a（index.html 的 VOX_FILES）。hvBuf 會裁空白、拉齊音量。
+- 錄音頁 #voice（renderVoice／voAct／vrRec），句子清單在 voxGroups()；程式新增會念的句子時要加進去。有錄音的類別才顯示對應按鈕（朗讀、再聽、喊招式名、陪下語音）。
+- 發布給所有人：使用者匯出「圍棋真人語音包.json」→ node tools/build_voice.mjs 檔案 → 產生 voice/ 並改 VOX_FILES → 照平常上線（git add voice）。公開前要確認錄音者（未成年由家長）同意。安裝版 APK 沒有麥克風權限，要用瀏覽器錄。
+- 對弈台詞改成固定句（TALK、RCSAY），不含顆數與手數，才錄得完。
+- fitCta 多兩級（hero 的 t3、t4）：首頁放不下時收掉印章、縮小棋盤圖，避免按鈕被「給爸媽的說明」蓋住；pageFit 量不到這種重疊，檢查首頁要比對 .cta .btn 底部和 details.note 頂端。
+- 測試可分六支同時跑：core、teach、ui、voice、photo、photo_end。

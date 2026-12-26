@@ -236,6 +236,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   <p class="hoin"><a class="btn" href="#theme">網頁模板</a>有五種配色和經典黑白可以換，選好會記在這台裝置。Boox 這類黑白螢幕建議用「經典」。</p>
   <p class="hoin hoapp"><a class="btn" href="#install">安裝成 App</a>把圍棋小教室放到主畫面，沒有網路也能用。安卓也可以下載安裝檔。</p>
   <p class="hoin"><a class="btn" href="#about">版權及安全宣告</a>原創內容、開源授權、資料存在哪裡、什麼時候會連網。</p>
+  <p class="hoin"><a class="btn" href="#voice">真人語音</a>老師或爸媽照著念，錄成網站的聲音：鼓勵、陪下、讀秒、招式、課文。</p>
   <p class="hoin"><a class="btn" href="#sgf">匯入棋譜</a>把老師或比賽的棋譜（SGF）貼進來，用講解畫面一手一手看。</p>
   <ul>
     <li>闖關共一百關、二十位守關者，每位五關。前十關是「吃子棋」（先吃到指定顆數的人獲勝，兒童入門最常用），第十一關起是數地盤的圍地棋，第五十一關起由神經網路角色守關。</li>
@@ -247,7 +248,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
     <li>二十位人物與機器人（教室 15 級到七段）用的是開源圍棋 AI「KataGo」公開的小型神經網路，第一次選到時要下載約 8 MB。網路本身的計算和官方引擎比對過，結果一致；15 級到二段是故意讓它下得比較亂來降低難度。</li>
     <li>所有「教室級位、段位」都是依設定強弱排的估計值，沒有經過棋院檢定，也沒有和真人對局量測，不等於正式的級位或段位。</li>
     <li>圍地棋不貼目，終局由電腦估算雙方的棋子與地盤，死子判斷偶爾會有誤差。</li>
-    <li>「影片」是棋盤自動播放的示範，不是錄影。朗讀需要裝置有中文語音。</li>
+    <li>「影片」是棋盤自動播放的示範，不是錄影。全站語音只播真人錄音，沒有電腦合成的語音；沒錄的句子不出聲。</li>
     <li>畫面沒有轉場動畫，深色粗線在電子紙上也看得清楚；彩色在黑白螢幕會變成灰階。</li>
     <li>每位小朋友可以用自己的名字登入，各有一份進度，最多八位，不需要密碼。</li>
     <li>進度存在這台裝置的瀏覽器裡。用有權限的 Claude 帳號登入後開啟，才會另外同步到雲端、換裝置也能接續；沒登入就只存在這台裝置。</li>
@@ -262,7 +263,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 </div>
 
 <div class="tab" data-tab="videos" hidden>
-<header class="sec"><h2>影片教學</h2><p>棋盤自己一步一步下給你看，可以暫停、倒退、朗讀</p></header>
+<header class="sec"><h2>影片教學</h2><p>棋盤自己一步一步下給你看，可以暫停、倒退</p></header>
 <div class="lsg" id="videoStages" role="tablist"></div>
 <ol class="rows two" id="videoList"></ol>
 </div>
@@ -1566,13 +1567,31 @@ function sigPlay(sg){if(store.mute)return;try{AC=AC||new(window.AudioContext||wi
   if(x.nz)noise(t,x.nz[1]||.5,x.nz[2]||.25,x.nz[0]);if(x.hit)tone(x.hit,t,.42,'sine',.4,x.hit*.4);
   x.n.forEach((f,k)=>tone(f,t+(x.hit?.08:0)+k*x.d,x.d*1.9,x.w,.21,x.sl?f*x.sl:0));
   if(x.bell)[0,1].forEach(k=>{const f0=x.bell;tone(f0,t+.05+k*.35,1.2,'sine',.16);tone(f0*2.76,t+.05+k*.35,.8,'sine',.06)})}catch(e){}}
-// 喊出招式名（瀏覽器內建語音；靜音或關掉「喊招式名」就不念）
-// v1.47.0 台灣人聲：挑裝置裡的台灣中文語音（Google 國語（臺灣）、Microsoft HsiaoChen／HsiaoYu／YunJhe、Apple 美佳等），沒有就交給系統的 zh-TW
-let TWV=null;
-function twPick(){try{const vs=speechSynthesis.getVoices()||[];const tw=vs.filter(v=>/zh[-_]TW|zh[-_]Hant|cmn[-_]Hant/i.test(v.lang)||/臺灣|台灣|Taiwan|Mei-?Jia|美佳|Hsiao|YunJhe/i.test(v.name));TWV=tw.find(v=>/Google|Natural|Online|HsiaoChen|Mei-?Jia|美佳/i.test(v.name))||tw[0]||null}catch(e){}return TWV}
-try{if(window.speechSynthesis){twPick();speechSynthesis.addEventListener('voiceschanged',twPick)}}catch(e){}
-function twV(u){u.lang='zh-TW';const v=TWV||twPick();if(v)u.voice=v;return u}
-// v1.48.0 選到角色：先放角色的聲音（全部程式即時合成，沒有下載任何音檔），再用台灣人聲說自己的必殺技（音效關掉時都不出聲）
+// ───────── v1.55 真人語音：網站不再使用任何電腦合成語音（speechSynthesis 一律不用）─────────
+// 只播真人錄音，兩個來源：①本機錄音（#voice 錄的，存在這台裝置的 IndexedDB）②隨網站發布的錄音檔 voice/（tools/build_voice.mjs 產生 VOX_FILES）。
+// 沒有錄音的句子一律不出聲，畫面上照常有字。
+const VOX_FILES={/*VOX_FILES-START*//*VOX_FILES-END*/};
+const HV={loc:new Set(),buf:new Map(),src:null,tok:0,on:false,db:null};
+const hvK=t=>String(t).replace(/[\s，。、！？：；「」『』（）,.!?:;…—～~]/g,'');
+const hvHas=t=>{const k=hvK(t);return HV.loc.has(k)||Object.prototype.hasOwnProperty.call(VOX_FILES,k)};
+function hvDB(){if(HV.db)return HV.db;return HV.db=new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('no idb'));const r=indexedDB.open('weiqi-voice',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function hvTx(mode,fn){return hvDB().then(db=>new Promise((ok,no)=>{const t=db.transaction('v',mode),q=fn(t.objectStore('v'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}))}
+async function hvInit(){try{(await hvTx('readonly',o=>o.getAllKeys())).forEach(k=>HV.loc.add(k))}catch(e){}hvSync()}
+function hvSync(){try{tkLabel()}catch(e){}}
+// 讀成聲音：裁掉頭尾的空白、把音量拉到差不多大
+async function hvBuf(k){const c=HV.buf.get(k);if(c)return c;let ab=null;
+  if(HV.loc.has(k)){const r=await hvTx('readonly',o=>o.get(k));ab=r&&r.d}else if(VOX_FILES[k]){const r=await fetch('voice/'+VOX_FILES[k]);if(r.ok)ab=await r.arrayBuffer()}
+  if(!ab)return null;AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const b=await AC.decodeAudioData(ab.slice(0)),d=b.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v}
+  const th=Math.max(.012,pk*.06);let a=0,z=d.length-1;while(a<z&&Math.abs(d[a])<th)a++;while(z>a&&Math.abs(d[z])<th)z--;
+  const o={b,at:Math.max(0,a/b.sampleRate-.05),len:0,g:pk>.001?Math.min(4,.85/pk):1};o.len=Math.min(b.duration,z/b.sampleRate+.12)-o.at;if(HV.buf.size>80)HV.buf.delete(HV.buf.keys().next().value);HV.buf.set(k,o);return o}
+function hvStop(){HV.tok++;HV.on=false;if(HV.src){try{HV.src.stop()}catch(e){}HV.src=null}}
+// hv('句子') 或 hv(['句子','句子'],{d:延遲毫秒})：只念有真人錄音的句子
+function hv(list,o){hvStop();if(store.mute)return;const L=[].concat(list).filter(hvHas).map(hvK);if(!L.length)return;const tok=HV.tok;HV.on=true;
+  setTimeout(async()=>{try{for(const k of L){if(tok!==HV.tok)return;const x=await hvBuf(k);if(!x||tok!==HV.tok)continue;if(AC.state==='suspended')AC.resume();
+      await new Promise(ok=>{const n=AC.createBufferSource(),g=AC.createGain();n.buffer=x.b;g.gain.value=x.g;n.connect(g);g.connect(AC.destination);n.onended=ok;HV.src=n;n.start(0,x.at,x.len);setTimeout(ok,x.len*1000+400)})}}catch(e){}
+    if(tok===HV.tok){HV.on=false;HV.src=null}},(o&&o.d)||0)}
+// v1.48.0 選到角色：先放角色的聲音（全部程式即時合成，沒有下載任何音檔），再播真人錄的自我介紹和招式名（有錄才播；音效關掉時都不出聲）
 // 積木：vo 振盪器（可滑音、顫音、濾波）、nz 噪音（帶通／低通）。每個角色回傳聲音長度（秒），講話接在後面。
 let NZB=null;
 function nzBuf(){if(NZB)return NZB;const n=AC.sampleRate*2,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return NZB=b}
@@ -1622,26 +1641,11 @@ const CHAR_SND={
  p21:t=>{[0,.18,.3].forEach(d=>nz(t+d,.05,{f:4500,q:1.2,v:.6,at:.003}));nz(t+.5,.25,{f:2500,to:1200,q:1,v:.22,at:.02});return .8}, // 蘇教授：粉筆叩叩＋翻頁
  p22:t=>{nz(t,1.2,{f:300,to:800,q:.6,v:.4,at:.45,rel:.6,type:'lowpass'});vo(t+.4,.25,{f:1900,pts:[[.08,2300],[.25,1500]],v:.08});vo(t+.72,.22,{f:2000,pts:[[.07,2400],[.22,1600]],v:.07});return 1.2} // 海伯：海浪＋海鷗
 };
-// v1.49.0 角色聲音更多變化：①依性別年齡挑不同的台灣人聲（裝置有幾種就分給幾種）②每位角色三句台詞輪流說 ③叫聲音高每次微變
-// 角色類型：fc 女孩 mc 男孩 fa 女生 ma 男生 fo 奶奶 mo 爺爺 rb 機器人
-const OPP_ROLE={chick:'fc',rabbit:'fc',squirrel:'mc',frog:'mc',penguin:'mc',fox:'fc',panda:'mc',tiger:'ma',owl:'mo',dragon:'ma',
- p1:'fc',p2:'mc',p3:'fc',p4:'mc',p5:'rb',p6:'fc',p7:'mc',p8:'fc',p9:'rb',p10:'fo',p11:'fa',p12:'mo',p13:'fc',p14:'ma',p15:'fc',p16:'ma',p17:'fa',p18:'mo',p19:'rb',p20:'mo',p21:'ma',p22:'mo'};
-// [語速, 音高]：小孩高、長輩低慢、機器人平板
-const ROLE_VOX={fc:[1.08,1.55],mc:[1.1,1.3],fa:[1,1.05],ma:[.98,.8],fo:[.88,.85],mo:[.86,.62],rb:[1.12,.5]};
-// 裝置上的聲音名稱：女聲、男聲、奶奶、爺爺（Mac 有 美佳／Flo／Sandy／Shelley／Eddy／Reed／Rocko／Grandma／Grandpa；安卓多半只有一兩種，就靠音高語速分出角色）
-const VN={f:/美佳|Mei-?Jia|Flo|Sandy|Shelley|Hsiao(Chen|Yu)|female|女/i,m:/Eddy|Reed|Rocko|YunJhe|male|男/i,fo:/Grandma|奶奶|阿嬤/i,mo:/Grandpa|爺爺|阿公/i};
-function twAll(){try{return (speechSynthesis.getVoices()||[]).filter(v=>/zh[-_]TW|zh[-_]Hant|cmn[-_]Hant/i.test(v.lang)||/臺灣|台灣|Taiwan/i.test(v.name))}catch(e){return[]}}
-function roleVoice(role,i){const all=twAll();if(!all.length)return twPick();const pick=re=>all.filter(v=>re.test(v.name)&&!(re!==VN.fo&&VN.fo.test(v.name))&&!(re!==VN.mo&&VN.mo.test(v.name)));
-  let pool=role==='fo'?pick(VN.fo):role==='mo'?pick(VN.mo):[];if(!pool.length)pool=/^f/.test(role)?pick(VN.f):/^m|rb/.test(role)?pick(VN.m):[];if(!pool.length)pool=pick(VN.f).length?pick(VN.f):all;
-  return pool[i%pool.length]}
-const SAYS=[(o,m)=>`我是${o.n}，我的必殺技是「${m}」！`,(o,m)=>`${o.hi}看我的「${m}」！`,(o,m)=>`嘿嘿，小心我的必殺技「${m}」喔！`,(o,m)=>`${o.n}來了！準備接招，「${m}」！`];
-let OPPT=0,OPPN={};
-function oppSay(i){if(store.mute)return;const o=OPP[i],g=SIG[i];if(!o||!g)return;clearTimeout(OPPT);let d=0;
+function oppSay(i){if(store.mute)return;const o=OPP[i],g=SIG[i];if(!o||!g)return;let d=0;
   try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const f=CHAR_SND[o.a];SJ=.9+Math.random()*.2;if(f)d=f(AC.currentTime+.03);SJ=1}catch(e){SJ=1}
-  try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const k=OPPN[i]=((OPPN[i]??-1)+1)%SAYS.length;const role=OPP_ROLE[o.a]||'fc';
-    const u=new SpeechSynthesisUtterance(SAYS[k](o,g.m));u.lang='zh-TW';const v=roleVoice(role,i);if(v)u.voice=v;const vx=ROLE_VOX[role];
-    const jit=.96+Math.random()*.08;u.rate=vx[0]*jit;u.pitch=Math.min(2,vx[1]*(v&&(VN.fo.test(v.name)||VN.mo.test(v.name))?1.15:1));OPPT=setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){}},d*1000+80)}catch(e){}}
-function sayMove(text){if(store.mute||store.nv)return;try{if(!window.speechSynthesis)return;speechSynthesis.cancel();setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(text);twV(u);u.rate=1.05;u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}},1100)}catch(e){}}
+  hv([o.hi,g.m],{d:d*1000+80})}
+// 蓋印時喊招式名（真人錄音；靜音或關掉「喊招式名」就不念）
+function sayMove(...a){if(store.mute||store.nv)return;hv(a,{d:1100})}
 // 印章外框（寬 400、高 180 的座標）
 const FR=(()=>{const K='#1d1d24',pts=(N,f)=>{let d='';for(let k=0;k<N;k++){const a=k/N*Math.PI*2,[x,y]=f(a,k);d+=(k?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d+'Z'},
   body=`<rect x="34" y="34" width="332" height="112" rx="18" fill="#fff" stroke="${K}" stroke-width="7"/>`,
@@ -1729,13 +1733,13 @@ function stampAv(sg){if(sg.a&&ART[sg.a])return`<circle cx="92" cy="90" r="52" fi
 const CH_OK=['太神啦！','棋聖附身！','漂亮！','超厲害！','一手定江山！','你是圍棋天才！','完美！','高手出招！','黑貓老師都嚇到了！','帥呆了！','神之一手！','對手看傻眼！','腦袋好靈光！','這手太妙了！','全場起立鼓掌！','滿分！','你會發光！','強到不行！','厲害到冒泡！','穩穩拿下！'];
 const CH_NO=['差一點點！再試一次！','沒關係，高手也會想錯！','加油，你可以的！','再看一次，答案就在附近！','慢慢想，你一定找得到！','失敗是成功的媽媽！','深呼吸，再來一次！','錯了也是在變強！'];
 const CH_STK={3:'連對 3 題！手感發燙！',5:'連對 5 題！停不下來！',8:'連對 8 題！你是棋王！',12:'連對 12 題！傳說級高手！',20:'連對 20 題！無人能擋！'};
-let CHEER=null,CHID=0,CHSTK=0,CHSAY=0;
-// 鼓勵音效：答對＝上行號角＋合成掌聲＋人聲唸鼓勵詞；答錯＝兩個溫和下行音＋人聲打氣。都跟著「音效開／關」。
+let CHEER=null,CHID=0,CHSTK=0;
+// 鼓勵音效：答對＝上行號角＋掌聲＋真人錄的鼓勵詞；答錯＝兩個溫和下行音＋真人錄的打氣。都跟著「音效開／關」。
 function cheerSnd(ok,txt){if(store.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+.03;
     if(ok){[523,659,784,1047].forEach((f,k)=>tone(f,t+k*.07,k===3?.42:.12,'triangle',.16));tone(1568,t+.28,.3,'sine',.06);
       for(let k=0;k<26;k++){const d=.12+Math.random()*1.05;noise(t+d,.05+Math.random()*.04,.22*(1-d/1.4),900+Math.random()*1600)}}
     else{tone(523,t,.16,'sine',.12);tone(440,t+.17,.3,'sine',.1)}}catch(e){}
-  try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt.replace(/[！!]/g,'！'));twV(u);u.rate=ok?1.12:1;u.pitch=ok?1.45:1.15;u.volume=1;CHSAY=Date.now();setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){}},ok?140:60)}catch(e){}}
+  hv(txt,{d:ok?140:60})}
 function cheer(ok){if(deck&&deck.kind==='lesson')return;if(ok){CHSTK++}else CHSTK=0;
   const pool=ok?CH_OK:CH_NO,txt=ok&&CH_STK[CHSTK]?CH_STK[CHSTK]:pool[(Math.random()*pool.length)|0];
   CHEER={ok,txt,id:++CHID,t0:Date.now(),stk:ok&&CHSTK>=3?CHSTK:0};cheerSnd(ok,txt);const id=CHID;setTimeout(()=>{const e=document.querySelector(`.cheer[data-ch="${id}"]`);if(e)e.remove();if(CHEER&&CHEER.id===id)CHEER=null},750)}
@@ -1758,7 +1762,7 @@ function stampHTML0(st,n,still){const sg=st.sig,col=sigCol(sg),tint=hexMix(col,'
 // 這一手有沒有用出技巧：有就記下印章、播放音效，回傳 true（就不再播普通落子聲）
 function stampMove(before,t,i,c){const sk=skillOf(before,t,i,c);if(!sk)return false;
   const ai=G.ai&&c===W,sig=ai?(SIG[G.opp]||meSig()):c===B?meSig():SIG_W,who=ai?oppName():G.ai?'你':(c===B?'黑棋':'白棋');
-  G.stamp={sig,k:sk.k,n:sk.n,at:sk.at,who,p:skillPath(t,i,c,sk)};sigPlay(sig.s);sayMove(`${sig.m}！${sk.k==='大吃'?`大吃${sk.n}顆`:sk.k}！`);
+  G.stamp={sig,k:sk.k,n:sk.n,at:sk.at,who,p:skillPath(t,i,c,sk)};sigPlay(sig.s);sayMove(sig.m,sk.k);
   if(G.ai&&c===B)skCount(sk.k);if(ai){(store.ssn||(store.ssn={}))[G.opp]=1;save()}return true}
 function sfx(k){if(store.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();SFX[k](AC.currentTime+.01)}catch(e){}}
 
@@ -1784,7 +1788,7 @@ function bgmTick(){if(BGM.next<AC.currentTime)BGM.next=AC.currentTime+.05;
     if(k%8===2||k%8===6)bgmNote(S.bass[bar]+24,BGM.next,e*.8,'sine',.16);
     BGM.next+=e;BGM.step++;
     if(BGM.step>=128){BGM.step=0;BGM.song=(BGM.song+1)%SONGS.length;BGM.next+=e*4}}}
-function bgmStart(){if(BGM.timer||store.bgm===false)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+function bgmStart(){if(BGM.timer||location.hash==='#voice'||store.bgm===false)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
   if(!BGM.gain){BGM.gain=AC.createGain();BGM.gain.connect(AC.destination)}BGM.gain.gain.value=.07;BGM.next=AC.currentTime+.1;bgmTick();BGM.timer=setInterval(bgmTick,200)}catch(e){}}
 function bgmStop(){if(BGM.timer){clearInterval(BGM.timer);BGM.timer=0}try{if(BGM.gain)BGM.gain.gain.value=0}catch(e){}}
 
@@ -1843,7 +1847,7 @@ function lessonSteps(L){const out=[];for(const st of L.steps){if(!st.drill){out.
   tp.forEach((d,n)=>{const ids=WBQ.map((q,i)=>q[1]===d?i:-1).filter(i=>i>=0);for(let k=ids.length-1;k>0;k--){const j=(Math.random()*(k+1))|0;[ids[k],ids[j]]=[ids[j],ids[k]]}pick.push(...ids.slice(0,kk[n]||kk[0]))});
   if(tp.length>1)for(let k=pick.length-1;k>0;k--){const j=(Math.random()*(k+1))|0;[pick[k],pick[j]]=[pick[j],pick[k]]}pick.forEach((i,n)=>{const p=bookPz(i);p.say=`練一練 ${n+1}／${pick.length}：`+p.say;p.drill=1;out.push(p)})}
   return out}
-function loadStep(){const st=deck.steps[deck.si];try{speechSynthesis.cancel()}catch(e){}cur={rf:-1,s:parse(st.board),marks:new Set(),placed:0,done:false,msg:'',hint:[],wrong:-1,ghosts:[],xo:new Set()};renderDeck()}
+function loadStep(){const st=deck.steps[deck.si];hvStop();if(store.rd&&deck.kind==='lesson')hv(st.say,{d:200});cur={rf:-1,s:parse(st.board),marks:new Set(),placed:0,done:false,msg:'',hint:[],wrong:-1,ghosts:[],xo:new Set()};renderDeck()}
 function defNo(t){return t.type==='capture'?'這一步吃不到棋子。找找看對方只剩哪一口氣。':t.type==='escape'?'這樣還是只剩一口氣，會被吃掉。換個方向試試。':t.type==='atari'?'下完以後，白子要剛好只剩一口氣才對。':'不是這裡，再試試看。'}
 function win(st){if(deck&&deck.kind==='mist')try{dpMark('mist')}catch(x){}cheer(true);cur.done=true;cur.hint=[];cur.wrong=-1;cur.msg=(st.ok||'答對了！')+wkWin()+(deck.kind!=='lesson'?qtEv('pz'):'');if(deck.kind==='practice'){store.P[st._pi]=1;save()}if(st._b!=null){(store.BK||(store.BK={}))[st._b]=1;save()}if(deck.kind==='timed')tmWin();if(deck.kind==='mist'&&st._g){(store.GM||(store.GM={}))[st._g]=1;save()}
   if(deck.kind==='adapt'&&!cur.miss){store.pl=Math.min(8,(store.pl||1)+.5);save()}}
@@ -1854,13 +1858,13 @@ function tapDeck(i){const st=deck.steps[deck.si],t=st.task;if(cur.done||i<0)retu
     else if(!tg.has(i)){cur.wrong=i;cur.msg='這個點沒有和棋子直線相連，不是氣。'}
     else{cur.marks.add(i);cur.msg=`找到 ${cur.marks.size} 口氣了，還有嗎？`;if(cur.marks.size===tg.size)win(st)}}
   else if(t.type==='choice'||t.type==='count'){return}
-  else{const b0=cur.s,r=attempt(t,cur.s,i);if(r.bad){cur.msg=WHY[r.bad];cur.bad=1}else if(r.ok){const sk=skillOf(b0,r.t,i,B);if(sk){cur.stamp={sig:meSig(),k:sk.k,n:sk.n,at:sk.at,who:'你',p:skillPath(r.t,i,B,sk)};skCount(sk.k)}cur.s=r.t;cur.ghosts=r.t.captured;win(st)}else{cur.wrong=i;cheer(false);if(xpOn()){const x=explainWrong(st,b0,i);cur.msg=x.msg;cur.rf=x.rf;cur.rfT=x.rfT}else cur.msg=st.no||defNo(t);speakTxt(cur.msg)}}
+  else{const b0=cur.s,r=attempt(t,cur.s,i);if(r.bad){cur.msg=WHY[r.bad];cur.bad=1}else if(r.ok){const sk=skillOf(b0,r.t,i,B);if(sk){cur.stamp={sig:meSig(),k:sk.k,n:sk.n,at:sk.at,who:'你',p:skillPath(r.t,i,B,sk)};skCount(sk.k)}cur.s=r.t;cur.ghosts=r.t.captured;win(st)}else{cur.wrong=i;cheer(false);if(xpOn()){const x=explainWrong(st,b0,i);cur.msg=x.msg;cur.rf=x.rf;cur.rfT=x.rfT}else cur.msg=st.no||defNo(t)}}
   if(cur.wrong>=0)missed();
-  if(cur.done&&cur.stamp){sigPlay(cur.stamp.sig.s);sayMove(`${cur.stamp.sig.m}！${cur.stamp.k==='大吃'?`大吃${cur.stamp.n}顆`:cur.stamp.k}！`)}else sfx(cur.done?(cur.ghosts.length?'cap':'ok'):cur.wrong>=0||cur.bad?'no':'put');cur.bad=0;
+  if(cur.done&&cur.stamp){sigPlay(cur.stamp.sig.s);sayMove(cur.stamp.sig.m,cur.stamp.k)}else sfx(cur.done?(cur.ghosts.length?'cap':'ok'):cur.wrong>=0||cur.bad?'no':'put');cur.bad=0;
   if(cur.done&&cur.ghosts.length&&!cur.stamp)setTimeout(()=>sfx('ok'),320);
   renderDeck()}
 function ansOf(t){return t.type==='count'?t.opts.indexOf(count(cur.s,t.color)):t.ans}
-// ───────── 做錯時的教學講解（開關 store.xp，預設開）＋朗讀（開關 store.rd，預設關）
+// ───────── 做錯時的教學講解（開關 store.xp，預設開）＋上課朗讀（開關 store.rd，預設關；只播真人錄音）
 const XP_TIP={'吃子':'要吃子，先數白棋還剩幾口氣，再下在它最後一口氣上。','逃跑':'被叫吃的時候，往空點多的方向長出去。長完要有兩口氣以上才安全。','連接':'兩塊黑棋中間的空點就是斷點。要下在兩塊棋都碰得到的那一點。','吃大的':'同時可以吃好幾塊時，先吃顆數比較多的那一塊。','雙叫吃':'雙叫吃要找一個點，下下去同時讓兩塊白棋都只剩一口氣，白棋只能救一邊。','征子':'征子要從白棋氣比較多的那一邊叫吃，把它一路趕到你的棋子或棋盤邊上。','門吃':'門吃不要貼著叫吃，要先把白棋逃跑的路口關起來。','撲':'撲是先送一顆給白棋吃，讓它的氣變少，再回頭吃掉一整串。','對殺':'對殺要先數雙方的氣，從外面緊白棋的氣，比白棋早一步把氣堵完。','切斷':'兩顆白子斜斜站著，中間有兩個斷點。黑棋已經佔了一個，要下在另一個，而且下完自己要有兩口氣以上。','打劫':'找只剩一口氣的那顆白子。提掉以後黑子也只剩一口氣，這就是劫。','枷吃':'枷吃不要貼著叫吃，下在白子要逃的方向、斜斜遠一點的地方，把它罩住。','假眼':'要殺有眼的棋，先看眼的斜角。佔住斜角，真眼就變成假眼。','接不歸':'從外面叫吃，讓白棋接上去以後氣還是只有一口。','點眼':'眼位是直三、彎三、丁四、刀五的時候，要點就是碰到最多空點的那一點。','做活':'做活要把眼位分成兩塊，先下在眼位的正中間。'};
 function xpOn(){return store.xp!==false}
 function gLibs(t,i){return t.g[i]?group(t,i).libs.length:0}
@@ -1894,9 +1898,7 @@ function explainWrong(st,s,i){const t=st.task,c=t.color||B,me=c===B?'黑':'白',
     why=`這一手沒有做出兩隻眼。`}
   else why=st.no||defNo(t);
   return{msg:why+(tip?'\n'+tip:'')}}
-function speakTxt0(text){CHSAY=0;speakTxt(text)}
-function speakTxt(text){if(!store.rd)return;try{if(!window.speechSynthesis)return;if(Date.now()-CHSAY>400)speechSynthesis.cancel();else{const t2=text;setTimeout(()=>speakTxt0(t2),900);return}const u=new SpeechSynthesisUtterance(String(text).replace(/\n/g,'。'));twV(u);u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
-function pickDeck(k){const st=deck.steps[deck.si];if(cur.done)return;if(k===ansOf(st.task)){win(st);sfx('ok')}else{cur.xo.add(k);cheer(false);cur.msg=st.no||'再想想看。';sfx('no');missed();speakTxt(cur.msg)}renderDeck()}
+function pickDeck(k){const st=deck.steps[deck.si];if(cur.done)return;if(k===ansOf(st.task)){win(st);sfx('ok')}else{cur.xo.add(k);cheer(false);cur.msg=st.no||'再想想看。';sfx('no');missed()}renderDeck()}
 function hintDeck(){const st=deck.steps[deck.si],t=st.task;if(cur.done)return;missed();
   if(t.type==='libs'){cur.hint=group(cur.s,ix(cur.s,t.at)).libs.filter(i=>!cur.marks.has(i));cur.msg='虛線圈起來的地方都是氣，點點看。'}
   else if(t.type==='place')cur.msg='點任何一個線和線交叉的地方。';
@@ -1935,7 +1937,7 @@ function renderDeck(){const d=deck,app=$('app'),st=d.steps[d.si];
   const dots=d.kind==='practice'||d.kind==='book'?`<div class="dots" aria-label="題號">${dg0?`<button class="dg" data-act="goto" data-k="${dg0-DG}" aria-label="前 ${DG} 題">‹</button>`:''}${d.steps.slice(dg0,dg0+dgN).map((q,k0)=>{const k=k0+dg0;return `<button class="${(d.kind==='book'?bkDone(q._b):store.P[q._pi])?'s':''}${k===d.si?' c':''}" data-act="goto" data-k="${k}" aria-label="第 ${k+1} 題">${k+1}</button>`}).join('')}${dg0+dgN<d.steps.length?`<button class="dg" data-act="goto" data-k="${dg0+DG}" aria-label="後面的題目">›</button>`:''}</div>`:'';
   const nx=d.kind==='level'?'開始對戰':d.kind==='adapt'||(d.kind==='review'&&d.si<d.steps.length-1)?'下一題':d.si<d.steps.length-1?'下一步':'完成';
   if(d.kind==='timed'){app.innerHTML=head+sayBox('cat',st.say)+`<div class="bw">${board}${cur.stamp?stampHTML(cur.stamp,cur.s.n):''}${cheerHTML()}</div>${opts}${fb}<div class="ctl"><div class="l"><button class="btn" data-act="redo"${cur.done?' disabled':''}>重來</button></div><button class="btn pri" data-act="tm-skip"${cur.done?' disabled':''}>跳過</button></div>`;return}
-  app.innerHTML=head+sayBox('cat',st.say)+`<div class="bw">${board}${cur.stamp?stampHTML(cur.stamp,cur.s.n):''}${cheerHTML()}</div>${opts}${fb}<div class="ctl"><div class="l"><button class="btn" data-act="hint"${cur.done?' disabled':''}>提示</button><button class="btn" data-act="redo">重來</button><button class="btn sw" data-act="xp" aria-pressed="${xpOn()}">講解${xpOn()?'開':'關'}</button><button class="btn sw" data-act="rd" aria-pressed="${!!store.rd}">朗讀${store.rd?'開':'關'}</button></div><button class="btn pri" data-act="next"${cur.done?'':' disabled'}>${nx}</button></div>${dots}`}
+  app.innerHTML=head+sayBox('cat',st.say)+`<div class="bw">${board}${cur.stamp?stampHTML(cur.stamp,cur.s.n):''}${cheerHTML()}</div>${opts}${fb}<div class="ctl"><div class="l"><button class="btn" data-act="hint"${cur.done?' disabled':''}>提示</button><button class="btn" data-act="redo">重來</button><button class="btn sw" data-act="xp" aria-pressed="${xpOn()}">講解${xpOn()?'開':'關'}</button>${deck.kind==='lesson'&&hvHas(st.say)?`<button class="btn sw" data-act="rd" aria-pressed="${!!store.rd}">朗讀${store.rd?'開':'關'}</button>`:''}</div><button class="btn pri" data-act="next"${cur.done?'':' disabled'}>${nx}</button></div>${dots}`}
 
 // ───────── 對戰 ─────────
 let G=null,GT=0,F={n:9,goal:3,opp:1,teach:false,hcAuto:true};
@@ -2075,16 +2077,17 @@ function renderGame(){if(G.mt)return renderMatch();const C=G.cnt&&!G.over,who=G.
 
 // ───────── 播放器：影片教學與講解共用 ─────────
 let PL=null;
-function stopPL(){if(PL&&PL.timer){clearInterval(PL.timer);PL.timer=0}try{speechSynthesis.cancel()}catch(e){}}
+function stopPL(){if(PL&&PL.timer){clearInterval(PL.timer);PL.timer=0}hvStop()}
 // 影片分組：VIDEOS 只能往後加，所以用編號列出每組（新影片記得放進一組）
 const VSTAGE=[{n:'吃子',v:[0,1,7,8,10,9]},{n:'吃子技巧',v:[2,3,4,16,5,17]},{n:'死活',v:[15,6,18,12,11,19]},{n:'圍地',v:[13,20,21,14]}];let vStage=null;
-function openVideo(k){const v=VIDEOS[k];if(!(store.Vw||(store.Vw={}))[k]){store.Vw[k]=1;save()}let s=parse(v.board);const fr=[{s,cap:v.intro}];let cap=v.intro;
-  for(const[c,x,y,t]of v.steps){const r=move(s,x+y*s.n,c);if(typeof r==='string')break;s=r;cap=t||cap;fr.push({s,cap,ghosts:r.captured})}
+function vidFrames(v){let s=parse(v.board);const fr=[{s,cap:v.intro}];let cap=v.intro;
+  for(const[c,x,y,t]of v.steps){const r=move(s,x+y*s.n,c);if(typeof r==='string')break;s=r;cap=t||cap;fr.push({s,cap,ghosts:r.captured})}return fr}
+function openVideo(k){const v=VIDEOS[k];if(!(store.Vw||(store.Vw={}))[k]){store.Vw[k]=1;save()}const fr=vidFrames(v);
   PL={kind:'video',k:`影片教學 ${k+1}`,title:v.t,frames:fr,fi:0,timer:0,speak:false,a:'cat'};renderPL()}
 function openReview(src,back){src=src||srcOfGame();qtEv('rv',1);PL={kind:'review',k:'講解',title:src.title,src,back:back||null,frames:commentary(src.recs,src.ai?'你':'黑棋',src.ai?src.pw:'白棋'),fi:0,timer:0,speak:false,a:'cat'};
   if(src.notes)PL.frames.forEach((f,k)=>{const c=(src.notes[k]||'').replace(/\s+/g,' ').trim();if(c)f.cap+=` 棋譜註解：${c.length>160?c.slice(0,160)+'…':c}`});
   if(src.stop&&PL.frames.length){const w=`（${src.stop}，後面讀不到，只看到第 ${src.recs.length} 手。）`;PL.frames[0].cap+=' '+w;if(PL.frames.length>1)PL.frames[PL.frames.length-1].cap+=' '+w}renderPL()}
-function sayPL(){if(!PL.speak)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(PL.frames[PL.fi].cap);twV(u);u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function sayPL(){if(!PL.speak)return;const c=PL.frames[PL.fi].cap;if(PL.fi&&PL.frames[PL.fi-1].cap===c)return;hv(c)}
 function stepPL(d){const n=PL.frames.length;PL.fi=Math.max(0,Math.min(n-1,PL.fi+d));if(PL.fi===n-1&&PL.timer){clearInterval(PL.timer);PL.timer=0}renderPL();sayPL()}
 function playPL(){if(PL.timer){clearInterval(PL.timer);PL.timer=0}else{if(PL.fi===PL.frames.length-1)PL.fi=0;PL.timer=setInterval(()=>stepPL(1),PL.kind==='video'?3400:2600);sayPL()}renderPL()}
 function plForm(){const f=PL.frames[PL.fi];if(!PL.form||!f||!PL.src||PL.src.goal)return null;PL.fc=PL.fc||{};
@@ -2104,17 +2107,17 @@ function aivGame(my){const z={h:'',sug:[]};if(!store.aiv||!G||G.goal||G.mt)retur
 function aivPL(rv,f){const z={h:'',sug:[]};if(!rv||!store.aiv||!PL.src||PL.src.goal||!f)return z;if(!NN.ready){aivLoad(renderPL);z.h=aivHTML(null,true);return z}
   const rs=PL.src.recs,nx=rs[PL.fi]?rs[PL.fi].c:rs.length?3-rs[rs.length-1].c:B,v=aivCalc(f.s,nx,rs.slice(0,PL.fi));z.h=aivHTML(v);if(v)z.sug=v.top;return z}
 function aivBtn(k){const ok=k==='g'?G&&!G.goal&&!G.mt:PL&&PL.src&&!PL.src.goal;return ok?`<button class="btn${store.aiv?' on':''}" data-act="aiv" data-k="${k}" aria-pressed="${!!store.aiv}">AI 看盤</button>`:''}
-// ② 陪下語音：對手角色用自己的聲音說一句（吃子、叫吃、危險、跟 AI 想的一樣）。不是每手都說，兩句至少隔 2.5 秒
+// ② 陪下語音：播真人錄的一句話（吃子、叫吃、危險、跟 AI 想的一樣）。不是每手都說，兩句至少隔 2.5 秒
 let TKT=0,TKN=0;const pickL=a=>a[(Math.random()*a.length)|0];
-function aiTalk(c,i,t){if(!G||!G.ai||G.mt||store.mute||store.nv||store.tk===false||!window.speechSynthesis||i<0)return;const rec=G.recs[G.recs.length-1],before=rec&&rec.before;if(!before)return;
-  const me=c===B,o=3-c,cap=t.captured.length;TKN++;let line=null;
-  if(cap)line=me?pickL([`吃掉 ${cap} 顆，好厲害！`,'哇，被你吃掉了！','好準的一手！']):pickL([`嘿嘿，吃掉你 ${cap} 顆！`,'這幾顆我收下囉！']);
-  else if(inAtari(t,o)>inAtari(before,o))line=me?pickL(['哎呀，被你叫吃了！','叫吃！讓我想想怎麼逃。']):pickL(['叫吃！快想辦法。','你的棋只剩一口氣囉！']);
-  else if(me&&group(t,i).libs.length===1)line=pickL(['小心！這顆只剩一口氣。','危險喔，會被叫吃！']);
-  else if(me&&!G.goal&&NN.ready&&TKN%3===0){try{const e=nnEval(before,B,G.recs.slice(0,-1)),cs=nnCands(before,B,e);let b=cs.list[0];for(const k of cs.list)if(e.pr[k]>e.pr[b])b=k;
-    if(b===i)line=pickL(['這手跟 AI 想的一樣，好棋！','下得好，這就是最好的一手！','好棋！我也想下這裡。'])}catch(e){}}
-  if(!line)return;const now=Date.now();if(now-TKT<2500)return;TKT=now;const op=OPP[G.opp],role=OPP_ROLE[op.a]||'fc',tok=GT;
-  setTimeout(()=>{if(tok!==GT||G.stamp||speechSynthesis.speaking)return;try{const u=new SpeechSynthesisUtterance(line);u.lang='zh-TW';const v=roleVoice(role,G.opp);if(v)u.voice=v;const vx=ROLE_VOX[role];u.rate=vx[0];u.pitch=vx[1];speechSynthesis.speak(u)}catch(e){}},me?250:450)}
+const TALK={mc:['全部吃掉，好厲害！','哇，被你吃掉了！','好準的一手！'],oc:['嘿嘿，吃掉你的棋子了！','這幾顆我收下囉！'],ma:['哎呀，被你叫吃了！','叫吃！讓我想想怎麼逃。'],oa:['叫吃！快想辦法。','你的棋只剩一口氣囉！'],dg:['小心！這顆只剩一口氣。','危險喔，會被叫吃！'],ai:['這手跟 AI 想的一樣，好棋！','下得好，這就是最好的一手！','好棋！我也想下這裡。']};
+function aiTalk(c,i,t){if(!G||!G.ai||G.mt||store.mute||store.nv||store.tk===false||i<0||!voxAny('talk'))return;const rec=G.recs[G.recs.length-1],before=rec&&rec.before;if(!before)return;
+  const me=c===B,o=3-c;TKN++;let k=null;
+  if(t.captured.length)k=me?'mc':'oc';
+  else if(inAtari(t,o)>inAtari(before,o))k=me?'ma':'oa';
+  else if(me&&group(t,i).libs.length===1)k='dg';
+  else if(me&&!G.goal&&NN.ready&&TKN%3===0){try{const e=nnEval(before,B,G.recs.slice(0,-1)),cs=nnCands(before,B,e);let b=cs.list[0];for(const q of cs.list)if(e.pr[q]>e.pr[b])b=q;if(b===i)k='ai'}catch(e){}}
+  const L=k?TALK[k].filter(hvHas):[];if(!L.length)return;const now=Date.now();if(now-TKT<2500)return;TKT=now;const tok=GT,line=pickL(L);
+  setTimeout(()=>{if(tok!==GT||!G||G.stamp||HV.on)return;hv(line)},me?250:450)}
 // ③ 學習報告：答題（技巧類別）＋對局輸贏＋AI 看最近三盤實戰的大失誤（只分析 13 路以下的圍地棋，結果存在 store.RPA）
 const PHASE_TIP={'開局':'先佔角、再守邊，不要一開始就下在第一線','中盤':'每下一手，先數自己和對方的氣，再決定攻或守','收官':'先下大的地方，再補自己的斷點'};
 function rpData(){const L=store.log||[],now=Date.now(),D=864e5,wl=a=>{let w=0,l=0;a.forEach(e=>{if(e.w===B)w++;else if(e.w===W)l++});return{w,l,n:a.length}};
@@ -2170,9 +2173,9 @@ function rcStart(){const tok=GT,g=G;G.rc={busy:1,L:[]};
   const done=L=>{if(tok!==GT||g!==G)return;G.rc={L};if(VIEW==='game')renderGame();setTimeout(()=>{if(tok===GT&&g===G)rcSpeak()},1800)};
   if(!G.goal&&G.n<=13&&NN.ready)setTimeout(()=>rcNN(tok).then(L=>{if(L)done(L)},()=>done(rcRule())),400);else setTimeout(()=>done(rcRule()),400)}
 function rcHTML(){const r=G.rc,op=OPP[G.opp]||OPP[0];if(r.busy)return`<div class="say rc">${ANI(op.a)}<p>${esc(op.n)}正在回想這盤棋…</p></div>`;if(!r.L.length)return'';
-  return`<div class="say rc">${ANI(op.a)}<div><b>${esc(op.n)}的覆盤</b><ol>${r.L.map(x=>`<li><span class="m" aria-hidden="true">${x.g?'○':'△'}</span>${esc(x.t)}</li>`).join('')}</ol></div><button class="btn sm" data-act="rc-say" aria-label="再聽一次覆盤">再聽</button></div>`}
-function rcSpeak(){if(!G||!G.rc||!G.rc.L||!G.rc.L.length||store.mute||store.nv||!window.speechSynthesis)return;try{speechSynthesis.cancel();const op=OPP[G.opp],role=OPP_ROLE[op.a]||'fc',v=roleVoice(role,G.opp),vx=ROLE_VOX[role];
-  ['這盤我來說說。'].concat(G.rc.L.map(x=>x.t.replace('「練錯題」','練錯題'))).forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';if(v)u.voice=v;u.rate=vx[0];u.pitch=vx[1];speechSynthesis.speak(u)})}catch(e){}}
+  return`<div class="say rc">${ANI(op.a)}<div><b>${esc(op.n)}的覆盤</b><ol>${r.L.map(x=>`<li><span class="m" aria-hidden="true">${x.g?'○':'△'}</span>${esc(x.t)}</li>`).join('')}</ol></div>${voxAny('rc')?'<button class="btn sm" data-act="rc-say" aria-label="再聽一次覆盤">再聽</button>':''}</div>`}
+const RCSAY=['這盤我來說說。','有一手下得很好！','有幾手比較可惜，一起看看。','這盤沒有大失誤，下得很穩！'];
+function rcSpeak(){if(!G||!G.rc||!G.rc.L||!G.rc.L.length||store.nv)return;const L=G.rc.L,bad=L.some(x=>!x.g);hv([RCSAY[0],...(L.some(x=>x.g)&&bad?[RCSAY[1]]:[]),RCSAY[bad?2:3]])}
 // ───────── v1.53 找 AI 的一手：從自己下過的圍地棋，挑勝率掉最多的局面，讓小朋友找 KataGo 覺得最好的一手 ─────────
 // 判斷：小朋友的手和 AI 前五名裡最好的手比，估計少 1 目以內就算對（見 nnPick）。結果只是 AI 的估計。
 let AIP={list:null,k:0,busy:false,msg:'',res:null};
@@ -2322,24 +2325,75 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`;
 const ABOUT=[
- {t:'版權',h:'內容是原創的',li:['課程文字、題目、角色、圖畫、音效與介面，都是圍棋小教室自己製作的。','題目由程式產生，每一題都用程式驗證過答案。','製作時參考過圍棋書籍和其他圍棋 App 的分類方式，只作為學習參考，沒有複製它們的題目、圖片或文字。','圍棋規則和術語（叫吃、征子、彎三等）是大家共用的知識，術語採用台灣常用的說法。','比賽資訊整理自主辦單位的公開公告，報名和繳費都要到主辦單位網站完成，內容以主辦單位公告為準。','自己匯入的棋譜，版權屬於原作者，只在這台裝置裡觀看。']},
+ {t:'版權',h:'內容是原創的',li:['課程文字、題目、角色、圖畫、音效與介面，都是圍棋小教室自己製作的。語音只播真人錄音，不使用電腦合成的語音。','題目由程式產生，每一題都用程式驗證過答案。','製作時參考過圍棋書籍和其他圍棋 App 的分類方式，只作為學習參考，沒有複製它們的題目、圖片或文字。','圍棋規則和術語（叫吃、征子、彎三等）是大家共用的知識，術語採用台灣常用的說法。','比賽資訊整理自主辦單位的公開公告，報名和繳費都要到主辦單位網站完成，內容以主辦單位公告為準。','自己匯入的棋譜，版權屬於原作者，只在這台裝置裡觀看。']},
  {t:'開源元件',h:'用到的開源元件',li:['圍棋 AI：KataGo 公開的 g170 小型神經網路權重（MIT 授權）。網路的計算程式是本站依公開規格重新寫成的，不是 KataGo 官方程式。授權全文在「授權全文」這一頁。','字型：思源宋體 Noto Serif TC、霞鶩文楷 LXGW WenKai TC，皆為 SIL Open Font License 1.1，由 Google Fonts 提供。','其餘程式碼都是本站自己寫的，沒有使用其他外部程式庫。'],mit:0},
  {t:'授權全文',h:'KataGo 授權（MIT License）',li:[],mit:1},
- {t:'隱私',h:'資料存在哪裡',li:['不需要註冊、帳號或密碼。名字只是用來分開每位小朋友的進度，可以用暱稱。','進度、對戰紀錄、錯題、設定都存在這台裝置的瀏覽器裡。清除瀏覽器資料或解除安裝 App 就會刪掉。','AI 看盤、AI 出題、拍照算輸贏，都在這台裝置上計算，照片和棋局不會上傳。','沒有廣告，沒有追蹤或分析程式，也不蒐集位置、通訊錄、麥克風。','用有權限的 Claude 帳號開啟時，進度會另外同步到該帳號的雲端；沒登入就只存在這台裝置。']},
- {t:'連網',h:'什麼時候會連上網路',li:['打開網站、第一次載入 AI（約 8 MB）：從 GitHub Pages 下載網頁檔案，之後可以離線使用。','字型：從 Google Fonts 下載，Google 會看到裝置的網路位址（IP），不會收到進度或名字。','找比賽：只下載本站整理好的比賽清單，不送出任何資料。','線上對弈：只能和輸入同一個房號的朋友下。伺服器只轉送房號、對方看得到的名字（最多 12 個字）、棋步和三句固定的話，沒有陌生人配對、沒有打字聊天。','朗讀：使用裝置內建的語音。少數系統的語音會由系統廠商在雲端處理，請依該廠商的隱私說明。']},
+ {t:'隱私',h:'資料存在哪裡',li:['不需要註冊、帳號或密碼。名字只是用來分開每位小朋友的進度，可以用暱稱。','進度、對戰紀錄、錯題、設定都存在這台裝置的瀏覽器裡。清除瀏覽器資料或解除安裝 App 就會刪掉。','AI 看盤、AI 出題、拍照算輸贏，都在這台裝置上計算，照片和棋局不會上傳。','沒有廣告，沒有追蹤或分析程式，也不蒐集位置、通訊錄。','麥克風只有在「真人語音」按下錄音時才會用。錄音存在這台裝置，不會上傳；匯出的語音包由你自己決定交給誰。錄別人的聲音前，請先得到本人或家長同意。','用有權限的 Claude 帳號開啟時，進度會另外同步到該帳號的雲端；沒登入就只存在這台裝置。']},
+ {t:'連網',h:'什麼時候會連上網路',li:['打開網站、第一次載入 AI（約 8 MB）：從 GitHub Pages 下載網頁檔案，之後可以離線使用。','字型：從 Google Fonts 下載，Google 會看到裝置的網路位址（IP），不會收到進度或名字。','找比賽：只下載本站整理好的比賽清單，不送出任何資料。','線上對弈：只能和輸入同一個房號的朋友下。伺服器只轉送房號、對方看得到的名字（最多 12 個字）、棋步和三句固定的話，沒有陌生人配對、沒有打字聊天。','語音：只播放真人錄音，不連到任何語音服務。']},
  {t:'安全與免責',h:'給家長的安全說明',li:['沒有購買、儲值、廣告，也沒有陌生人聊天。唯一的外部連結是比賽的主辦單位網站，會在新分頁開啟。','教室級位、段位、勝率、目數都是程式的估計，不是棋院檢定或正式棋力認證。','AI 的判斷可能有錯，僅供學習參考。','本網站依現況提供，不保證完全沒有錯誤；比賽時間、地點、費用以主辦單位公告為準。','發現錯誤或不妥的內容，請告訴提供這個網址的老師或家長。']}];
 let ABK=0;
 function renderAbout(){const A=ABOUT[ABK];
   $('app').innerHTML=bar('版權及安全宣告',A.h,`${ABK+1}／${ABOUT.length}`,'<a href="#">← 首頁</a>')+
     `<div class="abt" role="tablist" aria-label="宣告分頁">${ABOUT.map((x,k)=>`<button class="btn${k===ABK?' on':''}" data-act="abt" data-k="${k}" role="tab" aria-selected="${k===ABK}">${x.t}</button>`).join('')}</div>`+
     (A.mit?`<pre class="abm" lang="en">${esc(ABOUT_MIT)}</pre><p class="inote">來源：github.com/lightvector/KataGo 的 LICENSE 檔。</p>`:`<ul class="abl">${A.li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`)+
-    `<p class="inote">圍棋小教室・本頁說明最後更新 2026-12-21</p>`}
+    `<p class="inote">圍棋小教室・本頁說明最後更新 2026-12-26</p>`}
+// ───────── v1.55 真人語音錄音室 #voice：照著畫面念，錄一句存一句。只存在這台裝置；要給所有人聽，匯出語音包後用 tools/build_voice.mjs 發布 ─────────
+const INTRO=['對弈','黑先，落子','白應，無悔','手談。圍棋小教室','今天也來下一盤！'];
+let VOXG=null;
+function voxGroups(){if(VOXG)return VOXG;const G0=[
+  {id:'cheer',n:'鼓勵',L:[...CH_OK,...Object.values(CH_STK),...CH_NO]},
+  {id:'talk',n:'陪下',L:[].concat(...Object.values(TALK))},
+  {id:'ck',n:'棋鐘',L:['開始，黑棋先下','讀秒開始','最後一次讀秒',...[2,3,4,5,6,7,8,9].map(k=>`還有 ${k} 次`),'10','5','4','3','2','1','黑棋時間到','白棋時間到']},
+  {id:'sig',n:'招式',L:['雙叫吃','征子','門吃','撲','大吃',...SIG.map(x=>x.m),...MENAME]},
+  {id:'opp',n:'角色',L:OPP.map(o=>o.hi)},
+  {id:'intro',n:'開場',L:INTRO},{id:'rc',n:'覆盤',L:RCSAY},
+  {id:'les',n:'上課',L:[].concat(...LESSONS.map(l=>l.steps.map(x=>x.say)))},
+  {id:'vid',n:'影片',L:[].concat(...VIDEOS.map(v=>vidFrames(v).map(f=>f.cap)))}];
+  const seen=new Set();G0.forEach(g=>{g.L=g.L.filter(t=>{const k=t&&hvK(t);if(!k||seen.has(k))return false;seen.add(k);return true})});return VOXG=G0}
+const voxAny=id=>{const g=voxGroups().find(x=>x.id===id);return !!g&&g.L.some(hvHas)};
+const VR={g:0,i:0,rec:null,st:null,msg:'',busy:false,t:0};
+function voxCur(){const g=voxGroups()[VR.g];return{g,t:g.L[VR.i],k:hvK(g.L[VR.i])}}
+function renderVoice(){const G0=voxGroups(),{g,t,k}=voxCur(),mine=HV.loc.has(k),has=hvHas(t),cnt=x=>x.L.filter(hvHas).length,all=G0.reduce((a,x)=>a+x.L.length,0),done=G0.reduce((a,x)=>a+cnt(x),0),R=!!VR.rec,dis=R||VR.busy?' disabled':'';
+  $('app').innerHTML=bar('真人語音','照著念，錄一句存一句',`已錄 ${done}／${all}`,'<a href="#">← 首頁</a>')+
+  `<div class="abt" role="group" aria-label="句子分類">${G0.map((x,j)=>`<button class="btn${j===VR.g?' on':''}" data-act="vo-g" data-k="${j}" aria-pressed="${j===VR.g}"${dis}>${x.n} ${cnt(x)}／${x.L.length}</button>`).join('')}</div>
+  <div class="vot"><small>${g.n}・第 ${VR.i+1} 句，共 ${g.L.length} 句</small><p${t.length>40?' class="lg"':''}>${esc(t)}</p><b>${R?'● 錄音中，念完按「停止」':mine?'✓ 已錄好（這台裝置）':has?'✓ 網站已有錄音':'○ 還沒錄'}</b></div>
+  <div class="ctl voc"><button class="btn pri" data-act="vo-rec"${VR.busy?' disabled':''}>${R?'停止':mine?'重錄':'開始錄音'}</button><button class="btn" data-act="vo-play"${dis||(has?'':' disabled')}>聽聽看</button><button class="btn" data-act="vo-del"${dis||(mine?'':' disabled')}>刪掉這句</button></div>
+  <div class="ctl voc"><button class="btn" data-act="vo-mv" data-d="-1"${dis}>← 上一句</button><button class="btn" data-act="vo-mv" data-d="1"${dis}>下一句</button><button class="btn" data-act="vo-un"${dis}>跳到沒錄的</button></div>
+  <div class="ctl voc"><button class="btn" data-act="vo-out"${dis||(HV.loc.size?'':' disabled')}>匯出語音包</button><label class="btn"${R||VR.busy?' aria-disabled="true"':''}>匯入語音包<input type="file" accept=".json,application/json" data-ph="vox" hidden${dis}></label></div>
+  <div class="fb" role="status">${esc(VR.msg||'全站只播真人錄音，沒錄的句子不出聲。錄音只存在這台裝置，不會上傳。')}</div>`}
+function vrFree(){clearTimeout(VR.t);if(VR.st){VR.st.getTracks().forEach(x=>x.stop());VR.st=null}}
+function vrLeave(){VR.tok=(VR.tok||0)+1;VR.busy=false;VR.msg='';if(VR.rec){const r=VR.rec;VR.rec=null;r.onstop=null;try{r.stop()}catch(e){}}vrFree();if(BGM.hold){BGM.hold=false;bgmStart()}}
+async function vrRec(){if(VR.rec){VR.rec.stop();return}const{t,k}=voxCur(),tok=VR.tok=(VR.tok||0)+1;hvStop();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){VR.msg='這裡不能錄音，請用手機或電腦的瀏覽器打開網站來錄。';return renderVoice()}
+  VR.busy=true;VR.msg='請允許使用麥克風。';renderVoice();
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(tok!==VR.tok){st.getTracks().forEach(x=>x.stop());return}
+    VR.st=st;const ty=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(x=>MediaRecorder.isTypeSupported(x)),r=new MediaRecorder(st,ty?{mimeType:ty}:{}),P=[];
+    r.ondataavailable=e=>{if(e.data&&e.data.size)P.push(e.data)};
+    r.onstop=async()=>{VR.rec=null;vrFree();try{const b=new Blob(P,{type:r.mimeType||ty||''}),d=await b.arrayBuffer();if(!d.byteLength)throw 0;await hvTx('readwrite',o=>o.put({d,m:b.type,t},k));HV.loc.add(k);HV.buf.delete(k);
+        const x=await hvBuf(k).catch(()=>null);VR.msg=!x||x.len<.25?'好像沒錄到聲音，靠近一點再錄一次。':'錄好了，按「聽聽看」確認。'}catch(e){VR.msg='這句沒有存成功，請再錄一次。'}
+      VR.busy=false;hvSync();if(VIEW==='voice')renderVoice()};
+    r.start();VR.rec=r;VR.busy=false;VR.msg='一句最長 40 秒。';VR.t=setTimeout(()=>{if(VR.rec===r)r.stop()},40000);renderVoice()}
+  catch(e){if(tok!==VR.tok)return;VR.rec=null;vrFree();VR.busy=false;VR.msg=e&&e.name==='NotAllowedError'?'沒有麥克風權限。安裝版 App 不能錄，請用瀏覽器打開網站並允許麥克風。':e&&e.name==='NotFoundError'?'找不到麥克風。':'麥克風打不開，請再試一次。';renderVoice()}}
+const b64=ab=>{const u=new Uint8Array(ab);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+async function vrOut(){VR.busy=true;renderVoice();try{const items=[];for(const k of HV.loc){const r=await hvTx('readonly',o=>o.get(k));if(r)items.push({k,t:r.t,m:r.m,d:b64(r.d)})}
+    await saveFile('圍棋真人語音包.json',new Blob([JSON.stringify({app:'weiqi-classroom-voice',v:1,items})],{type:'application/json'}));VR.msg=XMSG;XMSG=''}catch(e){VR.msg='匯出沒有成功，請再試一次。'}VR.busy=false;if(VIEW==='voice')renderVoice()}
+async function vrIn(f){if(!f)return;VR.busy=true;renderVoice();let n=0;try{const j=JSON.parse(await f.text());if(j.app!=='weiqi-classroom-voice'||!Array.isArray(j.items))throw 0;const ok=new Set([].concat(...voxGroups().map(g=>g.L.map(hvK))));
+    for(const x of j.items){if(!x||!ok.has(x.k)||!/^(audio|video)\//.test(x.m||'')||typeof x.d!=='string')continue;const s=atob(x.d),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);await hvTx('readwrite',o=>o.put({d:u.buffer,m:x.m,t:String(x.t||'')},x.k));HV.loc.add(x.k);HV.buf.delete(x.k);n++}
+    VR.msg=`匯入 ${n} 句。`}catch(e){VR.msg=n?`匯入 ${n} 句後中斷了，請再試一次。`:'這不是圍棋小教室的語音包。'}VR.busy=false;hvSync();if(VIEW==='voice')renderVoice()}
+function voAct(a,b){const g=voxGroups()[VR.g];if(a==='vo-rec')return vrRec();if(VR.rec||VR.busy)return;VR.msg='';
+  if(a==='vo-g'){VR.g=+b.dataset.k;VR.i=0;hvStop()}else if(a==='vo-mv'){VR.i=(VR.i+ +b.dataset.d+g.L.length)%g.L.length;hvStop()}
+  else if(a==='vo-un'){hvStop();const G0=voxGroups();let hit=false;for(let q=0;q<=G0.length&&!hit;q++){const gi=(VR.g+q)%G0.length;for(let i=q?0:VR.i+1;i<G0[gi].L.length;i++)if(!hvHas(G0[gi].L[i])){VR.g=gi;VR.i=i;hit=true;break}}if(!hit)VR.msg='全部都錄好了。'}
+  else if(a==='vo-play'){if(store.mute)VR.msg='音效是關的，先到「設定」打開音效。';else hv(voxCur().t)}
+  else if(a==='vo-out')return vrOut();
+  else if(a==='vo-del'){const k=voxCur().k;hvStop();hvTx('readwrite',o=>o.delete(k)).then(()=>{HV.loc.delete(k);HV.buf.delete(k);VR.msg='刪掉了。';hvSync();if(VIEW==='voice')renderVoice()},()=>{});return}
+  renderVoice()}
+function openVoice(){if(BGM.timer){bgmStop();BGM.hold=true}renderVoice()}
 function renderPL(){const T=PL.tr;if(T)return renderTry();const f=PL.frames[PL.fi],n=PL.frames.length,endA=PL.fi===n-1,rv=PL.kind==='review',fm=rv?plForm():null;const PAV=aivPL(rv,f);
   const back=rv?`<button data-act="pl-back">← ${PL.src&&PL.src.imp?'匯入':PL.back?'紀錄':'回棋局'}</button>`:'';
   const keys=rv&&PL.keys&&PL.keys.length?`<div class="keys" role="group" aria-label="關鍵手"><span>關鍵手</span>${PL.keys.map(k=>`<button class="btn${PL.fi===k?' on':''}" data-act="pl-go" data-k="${k}">△ 第 ${k} 手</button>`).join('')}</div>`:'';
   $('app').innerHTML=bar(PL.k,esc(PL.title),`${PL.fi+1}／${n}`,back)+sayBox(PL.a,PL.note||(f?f.cap:'這盤棋還沒有下任何一手。'))+
   `${PAV.h}${rv?wcHTML():''}<div class="bw">${f?boardSVG(f.s,{sug:PAV.sug,...markOpt(rv&&PL.src?PL.src.recs.slice(0,PL.fi):null,f.s),last:true,ghosts:f.ghosts,hint:f.hint,tri:f.tri,own:fm&&fm.own}):''}</div>${fm?formHTML(fm,PL.src.ai?PL.src.pw:'')+`<p class="fnote">${PL.fi?`下完第 ${PL.fi} 手`:'開局'}：${leadWords(fm,f.s.n,PL.src.ai?PL.src.pw:'',PL.fi)}</p>`:''}${keys}
-  <div class="ctl"><div class="l"><button class="btn" data-act="pl-prev"${PL.fi?'':' disabled'}>← 上一步</button><button class="btn pri" data-act="pl-play">${PL.timer?'暫停':endA?'重播':'播放'}</button><button class="btn" data-act="pl-next"${endA?' disabled':''}>下一步</button>${aivBtn('p')}</div><div class="l">${rv&&PL.src&&PL.src.recs.length?`<button class="btn${f&&f.key?' pri':''}" data-act="try"${PL.busy?' disabled':''}>試下看看</button>`:''}${rv&&PL.src&&!PL.src.goal?`<button class="btn" data-act="deep"${PL.busy||PL.deep||!PL.src.recs.length?' disabled':''}>${PL.deep?'AI 已講解':'AI 深度講解'}</button>`:''}${rv&&PL.src&&!PL.src.goal?`<button class="btn${PL.form?' on':''}" data-act="pl-form" aria-pressed="${!!PL.form}">形勢</button>`:''}${rv&&PL.src&&!PL.src.goal?`<button class="btn${store.wcv?' on':''}" data-act="wcv" aria-pressed="${!!store.wcv}">勝率圖</button>`:''}${rv?'<button class="btn" data-act="export">匯出</button>':''}<button class="btn${PL.speak?' on':''}" data-act="pl-speak" aria-pressed="${PL.speak}">朗讀${PL.speak?'開':'關'}</button>${rv?markBtns():''}</div></div>
+  <div class="ctl"><div class="l"><button class="btn" data-act="pl-prev"${PL.fi?'':' disabled'}>← 上一步</button><button class="btn pri" data-act="pl-play">${PL.timer?'暫停':endA?'重播':'播放'}</button><button class="btn" data-act="pl-next"${endA?' disabled':''}>下一步</button>${aivBtn('p')}</div><div class="l">${rv&&PL.src&&PL.src.recs.length?`<button class="btn${f&&f.key?' pri':''}" data-act="try"${PL.busy?' disabled':''}>試下看看</button>`:''}${rv&&PL.src&&!PL.src.goal?`<button class="btn" data-act="deep"${PL.busy||PL.deep||!PL.src.recs.length?' disabled':''}>${PL.deep?'AI 已講解':'AI 深度講解'}</button>`:''}${rv&&PL.src&&!PL.src.goal?`<button class="btn${PL.form?' on':''}" data-act="pl-form" aria-pressed="${!!PL.form}">形勢</button>`:''}${rv&&PL.src&&!PL.src.goal?`<button class="btn${store.wcv?' on':''}" data-act="wcv" aria-pressed="${!!store.wcv}">勝率圖</button>`:''}${rv?'<button class="btn" data-act="export">匯出</button>':''}${PL.kind==='video'&&PL.frames.some(x=>hvHas(x.cap))?`<button class="btn${PL.speak?' on':''}" data-act="pl-speak" aria-pressed="${PL.speak}">朗讀${PL.speak?'開':'關'}</button>`:''}${rv?markBtns():''}</div></div>
   ${PL.kind==='video'&&endA?`<div class="cta">${PL.title&&VIDEOS[+PL.k.slice(-1)]?`<a class="btn" href="#video-${+PL.k.slice(-1)+1}">看下一支</a>`:''}<a class="btn" href="#practice">去做題</a></div>`:''}`}
 function renderTry(){const T=PL.tr,s=T.s,first=!T.moves.length;
   $('app').innerHTML=bar('試下看看',`第 ${T.k+1} 手`,`試 ${Math.ceil(T.moves.length/2)} 手`,'<button data-act="try-end">← 回講解</button>')+sayBox('cat',T.msg)+
@@ -2505,7 +2559,7 @@ function renderSkill(){const M=store.me||{},K=store.sk||{},U=meUnlocked(),tot=sk
   <div class="skrow"><label class="xl" for="meN">招式名</label><input id="meN" maxlength="8" value="${esc(M.n||SIG_ME.m)}" autocomplete="off"><button class="btn" data-act="sk-name">換一個</button><button class="btn pri" data-act="sk-test">試聽</button></div>
   <div class="skrow skcol" role="group" aria-label="顏色">${MECOL.map((c,k)=>`<button class="btn${(M.c|0)===k?' on':''}" data-act="sk-col" data-k="${k}" aria-pressed="${(M.c|0)===k}"><i style="background:${c[1]}"></i>${c[0]}</button>`).join('')}</div>
   <div class="skfr" role="group" aria-label="印章外框">${MEFR.map((k,j)=>j<U?`<button class="${me.f===k?'on':''}" data-act="sk-fr" data-k="${k}" aria-pressed="${me.f===k}" aria-label="外框 ${j+1}">${fr(k)}</button>`:`<span class="lock">再用 ${(j-2)*2-tot} 次</span>`).join('')}</div>
-  <p class="skn"><button class="btn" data-act="sk-voice" aria-pressed="${!store.nv}">喊招式名：${store.nv?'關':'開'}</button>用出技巧時蓋上你的印章。每用 2 次技巧，解鎖一個新外框。</p></section>
+  <p class="skn">${voxAny('sig')?`<button class="btn" data-act="sk-voice" aria-pressed="${!store.nv}">喊招式名：${store.nv?'關':'開'}</button>`:''}用出技巧時蓋上你的印章。每用 2 次技巧，解鎖一個新外框。</p></section>
   <section class="skc"><h3 class="qh">技巧圖鑑</h3><ul class="skl">${['雙叫吃','征子','門吃','撲','大吃'].map(k=>`<li class="${K[k]?'':'no'}"><b>${k}</b><span>${esc(SKD[k])}</span><em>${K[k]?`用過 ${K[k]} 次`:'還沒用過'}</em></li>`).join('')}</ul>
   <h3 class="qh">見過的角色必殺技<small>${ns}／${SIG.length}</small></h3><div class="sks">${SIG.map((g,k)=>seen[k]?`<button data-act="sk-see" data-k="${k}" class="${SKV===k?'on':''}" title="${esc(OPP[k].n)}・${esc(g.m)}" aria-label="${esc(OPP[k].n)}：${esc(g.m)}">${ANI(OPP[k].a)}</button>`:`<span aria-label="還沒見過">？</span>`).join('')}</div>
   <p class="skn">和角色對戰時，對方用出必殺技就會收進來。點頭像可以看他的印章。</p></section></div>`}
@@ -2573,7 +2627,7 @@ function phDraw(){const c=$('phc');if(!c||!PH.cv)return;const box=c.parentElemen
     x.font=`900 ${17*u}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=4*u;x.strokeStyle='#fff';x.strokeText(i+1,px+22*u,py-22*u);x.fillStyle='#e4572e';x.fillText(i+1,px+22*u,py-22*u)})}
 addEventListener('resize',()=>{if(VIEW==='cmp')renderCmp();if(VIEW==='cmprec')renderCR();if(VIEW==='records')renderRecords();if(VIEW==='count')phDraw();fitCta()});
 // 首頁大按鈕：空間不夠就收起副標，再不夠就收起開場介紹文字（不要擠字、不要被蓋住）
-function fitCta(){const c=document.querySelector('#v-home .cta');if(!c||!c.offsetParent)return;const h=document.querySelector('#v-home .hero');c.classList.remove('tight','tight2');h&&h.classList.remove('tight');const bad=()=>{const n=document.querySelector('#v-home details.note');const lb=Math.max(...[...c.children].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().bottom));return [...c.children].some(b=>b.offsetParent&&(b.scrollHeight>b.clientHeight+3||b.scrollWidth>b.clientWidth+3))||(n&&lb>n.getBoundingClientRect().top+1)};if(bad())c.classList.add('tight');if(bad()&&h)h.classList.add('tight');if(bad())c.classList.add('tight2')}
+function fitCta(){const c=document.querySelector('#v-home .cta');if(!c||!c.offsetParent)return;const pz=document.querySelector('.page');if(pz)pz.style.zoom='';const h=document.querySelector('#v-home .hero');c.classList.remove('tight','tight2');h&&h.classList.remove('tight','t3','t4');const bad=()=>{const n=document.querySelector('#v-home details.note');const lb=Math.max(...[...c.children].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().bottom));return [...c.children].some(b=>b.offsetParent&&(b.scrollHeight>b.clientHeight+3||b.scrollWidth>b.clientWidth+3))||(n&&lb>n.getBoundingClientRect().top+1)};if(bad())c.classList.add('tight');if(bad()&&h)h.classList.add('tight');if(bad())c.classList.add('tight2');if(bad()&&h)h.classList.add('t3');if(bad()&&h)h.classList.add('t4')}
 function renderCount(){const app=$('app'),back=`<a href="#play">← 對戰</a>`;
   if(PH.step==='pick'||!PH.cv){app.innerHTML=bar('拍照算輸贏','下完棋拍一張，馬上算輸贏','',back)+
     `<div class="phpk"><p class="grp">棋盤大小</p><div class="phn" role="group" aria-label="棋盤大小">${PH_NS.map(n=>`<button type="button" class="btn${PH.n===n?' on':''}" data-act="ph-n" data-k="${n}" aria-pressed="${PH.n===n}">${n} 路</button>`).join('')}</div>
@@ -2718,7 +2772,7 @@ function ckNew(){const c=ckCfg();CK={c,s:{1:ckSide(c),2:ckSide(c)},turn:1,run:fa
 function ckDesc(c){return c.k==='byo'?(c.m?`${c.m} 分＋讀秒 ${c.b} 秒 ${c.p} 次`:`讀秒 ${c.b} 秒 ${c.p} 次`):c.k==='abs'?`包干 ${c.m} 分`:`${c.m} 分＋每手加 ${c.i} 秒`}
 function ckFmt(ms){const t=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(t/60);return String(m).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
 function ckRem(S){return S.byo?S.pt:S.t}
-function ckSay(t){if(store.mute)return;try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);twV(u);u.rate=1.15;speechSynthesis.speak(u)}catch(e){}}
+function ckSay(t){hv(t)}
 function ckBeep(hi){if(store.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();tone(hi?1046:784,AC.currentTime+.01,hi?.35:.09,'sine',.25)}catch(e){}}
 async function ckWake(on){try{if(on&&!CKW&&navigator.wakeLock)CKW=await navigator.wakeLock.request('screen');else if(!on&&CKW){CKW.release();CKW=null}}catch(e){CKW=null}}
 function ckRunning(on){if(CK)CK.run=on;document.documentElement.classList.toggle('ckRun',!!on);if(on){CK.last=performance.now();if(!CKI)CKI=setInterval(ckTick,100);ckWake(true)}else{if(CKI){clearInterval(CKI);CKI=0}ckWake(false)}}
@@ -3329,7 +3383,7 @@ function tapTry(i){const T=PL&&PL.tr;if(!T||T.busy||i<0)return;const c=T.c,t=mov
     T.msg=m+` 對方回在這裡${tt.captured.length?`，吃掉你 ${tt.captured.length} 顆`:''}。${inAtari(tt,c)?'小心，你有棋子被叫吃了！':'再下下看。'}`;renderPL()},450)}
 
 // ───────── 路由與事件 ─────────
-function route(){stopPL();stopTimed();if(location.hash!=='#clock')ckPause();PL=null;GT++;const h=location.hash.replace('#','')||'home',pr=$('prt');if(pr&&!h.startsWith('handout'))pr.remove();const m=/^(lesson|video|level)-(\d+)$/.exec(h),home=$('v-home'),app=$('v-app'),k=m?+m[2]:0;
+function route(){stopPL();vrLeave();stopTimed();if(location.hash!=='#clock')ckPause();PL=null;GT++;const h=location.hash.replace('#','')||'home',pr=$('prt');if(pr&&!h.startsWith('handout'))pr.remove();const m=/^(lesson|video|level)-(\d+)$/.exec(h),home=$('v-home'),app=$('v-app'),k=m?+m[2]:0;
   const show=()=>{home.hidden=true;app.hidden=false};let tab=m?m[1]+'s':h;
   if(m&&m[1]==='lesson'&&LESSONS[k-1]){show();openDeck('lesson',k-1)}
   else if(m&&m[1]==='video'&&VIDEOS[k-1]){show();openVideo(k-1)}
@@ -3353,6 +3407,7 @@ function route(){stopPL();stopTimed();if(location.hash!=='#clock')ckPause();PL=n
   else if(h==='plan'){show();renderDP();tab='home'}
   else if(h==='ai'){show();renderAIRoom();tab='home'}
   else if(h==='about'){show();renderAbout();tab='home'}
+  else if(h==='voice'){show();openVoice();tab='home'}
   else if(h==='timed'){show();renderTimed();tab='home'}
   else if(h==='clock'){show();renderClock();tab='cmp'}
   else if(h==='cmp'){show();renderCmp();tab='cmp'}
@@ -3372,7 +3427,7 @@ let VIEW='';
 $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);const svg=ev.target.closest('svg.board');
   if(svg){if(VIEW==='pl'&&PL&&PL.tr)return tapTry(tapIndex(svg,ev));if(VIEW==='count')return tapCount(tapIndex(svg,ev));if(VIEW==='aip')return aipTap(tapIndex(svg,ev));if(VIEW==='op')return opTap(tapIndex(svg,ev));if(VIEW==='online')return olTap(tapIndex(svg,ev));if(VIEW!=='game'&&VIEW!=='deck')return;const i=tapIndex(svg,ev);return VIEW==='game'?tapGame(i):tapDeck(i)}
   const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;if(a!=='pick')sfx('tap');
-  if(a==='xp'){store.xp=!xpOn();save();if(!store.xp)cur.rf=-1;renderDeck()}else if(a==='rd'){store.rd=!store.rd;save();if(store.rd&&cur.msg)speakTxt(cur.msg);else try{speechSynthesis.cancel()}catch(e){}renderDeck()}else if(a==='pick')pickDeck(+b.dataset.k);else if(a==='hint')hintDeck();else if(a==='redo')loadStep();else if(a==='next')nextDeck();
+  if(a==='xp'){store.xp=!xpOn();save();if(!store.xp)cur.rf=-1;renderDeck()}else if(a==='rd'){store.rd=!store.rd;save();if(store.rd)hv(deck.steps[deck.si].say);else hvStop();renderDeck()}else if(a==='pick')pickDeck(+b.dataset.k);else if(a==='hint')hintDeck();else if(a==='redo')loadStep();else if(a==='next')nextDeck();
   else if(a==='goto'){deck.si=+b.dataset.k;loadStep()}
   else if(a==='ph-n'){PH.n=+b.dataset.k;PH.komi=null;renderCount()}else if(a==='ph-reset'){PH.pts=[];PH.s=null;PH.step='corner';PH.view='photo';renderCount()}
   else if(a==='ph-new'){Object.assign(PH,{step:'pick',cv:null,img:null,pts:[],s:null,msg:''});renderCount()}
@@ -3387,14 +3442,14 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
   else if(a==='rcpg'){RCP+=+b.dataset.k;renderRecords()}else if(a==='rec'){const e=(store.log||[])[+b.dataset.k];if(e)openReview(srcOfLog(e),()=>renderRecords())}
   else if(a==='aiv'){store.aiv=!store.aiv;save();if(b.dataset.k==='p')renderPL();else renderGame()}
   else if(a==='rp-ai'){rpAnalyze()}
-  else if(a==='rc-say'){rcSpeak()}else if(a==='abt'){ABK=+b.dataset.k;renderAbout()}else if(a==='yz-a'){yzAns(+b.dataset.k)}else if(a==='yz-next'){if(!YZ.busy)yzNew()}else if(a==='op-n'){openOP(+b.dataset.k)}else if(a==='op-next'){opNext()}else if(a==='aip-next'){AIP.k++;AIP.res=null;AIP.msg='';renderAIP()}else if(a==='aip-prev'){AIP.k--;AIP.res=null;AIP.msg='';renderAIP()}else if(a==='aip-retry'){AIP.res=null;AIP.msg='';renderAIP()}
+  else if(a==='rc-say'){rcSpeak()}else if(a.slice(0,3)==='vo-'){voAct(a,b)}else if(a==='abt'){ABK=+b.dataset.k;renderAbout()}else if(a==='yz-a'){yzAns(+b.dataset.k)}else if(a==='yz-next'){if(!YZ.busy)yzNew()}else if(a==='op-n'){openOP(+b.dataset.k)}else if(a==='op-next'){opNext()}else if(a==='aip-next'){AIP.k++;AIP.res=null;AIP.msg='';renderAIP()}else if(a==='aip-prev'){AIP.k--;AIP.res=null;AIP.msg='';renderAIP()}else if(a==='aip-retry'){AIP.res=null;AIP.msg='';renderAIP()}
   else if(a==='opp'){F.opp=+b.dataset.k;renderSetup();oppSay(F.opp)}
   else if(a==='teach'){F.teach=!F.teach;if(VIEW==='setup')renderSetup();else renderGame()}
   else if(a==='start')startFree();
   else if(a==='setup'){GT++;renderSetup()}
   else if(a==='review')openReview();
   else if(a==='pl-prev')stepPL(-1);else if(a==='pl-next')stepPL(1);else if(a==='pl-play')playPL();
-  else if(a==='pl-speak'){PL.speak=!PL.speak;if(!PL.speak){try{speechSynthesis.cancel()}catch(e){}}renderPL();sayPL()}
+  else if(a==='pl-speak'){PL.speak=!PL.speak;if(!PL.speak)hvStop();renderPL();sayPL()}
   else if(a==='mk-coord'||a==='mk-num'){const k=a==='mk-coord'?'coord':'mvn';store[k]=!store[k];save();if(PL&&VIEW==='pl')renderPL();else if(G&&VIEW==='game')renderGame()}
   else if(a==='mist-again'){openMist()}
   else if(a==='bkb-again'){openDeck('book',{b:deck.b,u:deck.u})}
@@ -3403,8 +3458,8 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
     if(a==='sk-name'){const k=(MENAME.indexOf(M.n||SIG_ME.m)+1)%MENAME.length;M.n=MENAME[k];SKV=null}
     else if(a==='sk-col'){M.c=+b.dataset.k;SKV=null}else if(a==='sk-fr'){M.f=b.dataset.k;SKV=null}
     else if(a==='sk-voice'){store.nv=store.nv?0:1}
-    else if(a==='sk-see'){SKV=+b.dataset.k;const g=SIG[SKV];sigPlay(g.s);sayMove(`${g.m}！`)}
-    else if(a==='sk-test'){SKV=null;const g=meSig();sigPlay(g.s);sayMove(`${g.m}！雙叫吃！`)}
+    else if(a==='sk-see'){SKV=+b.dataset.k;const g=SIG[SKV];sigPlay(g.s);sayMove(g.m)}
+    else if(a==='sk-test'){SKV=null;const g=meSig();sigPlay(g.s);sayMove(g.m,'雙叫吃')}
     save();renderSkill()}
   else if(a==='bk-again'){openDeck('practice',deck.tier)}
   else if(a.startsWith('cmp-'))cmpAct(a,b);
@@ -3423,10 +3478,10 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
   else if(a==='ho-print')hoPrint();else if(a==='ho-png')hoPng(+b.dataset.k);
   else if(a==='wcv'){store.wcv=!store.wcv;save();renderPL()}else if(a==='wc'){const r=b.getBoundingClientRect(),N=+b.dataset.n;PL.fi=Math.max(0,Math.min(N,Math.round((ev.clientX-r.left)/r.width*N)));renderPL()}else if(a==='pl-form'){PL.form=!PL.form;if(PL.form)qtEv('form',1);renderPL()}
   else if(a==='pl-back'){const bk=PL&&PL.back;stopPL();PL=null;if(bk)bk();else renderGame()}});
-$('app').addEventListener('change',ev=>{if(ev.target.dataset.ph==='file'){phLoad(ev.target.files&&ev.target.files[0]);return}if(ev.target.dataset.ph==='komi'){PH.komi=+ev.target.value;renderCount();return}if(ev.target.id==='sgfFile'){const f=ev.target.files&&ev.target.files[0];if(!f)return;if(f.size>500000){SG.msg='檔案太大，棋譜檔通常不到 100 KB。';return renderSgf()}f.arrayBuffer().then(b=>sgfOpen(sgfDecode(b),true),()=>{SG.msg='讀不到這個檔案。';renderSgf()});return}if(ev.target.id==='hoSrc'||ev.target.id==='hoFlip'){if(ev.target.id==='hoSrc')HO.src=ev.target.value;else HO.flip=ev.target.checked;hoBuild();return renderHandout()}const k=ev.target.dataset.set;if(!k)return;const v=+ev.target.value;
+$('app').addEventListener('change',ev=>{if(ev.target.dataset.ph==='vox'){vrIn(ev.target.files&&ev.target.files[0]);return}if(ev.target.dataset.ph==='file'){phLoad(ev.target.files&&ev.target.files[0]);return}if(ev.target.dataset.ph==='komi'){PH.komi=+ev.target.value;renderCount();return}if(ev.target.id==='sgfFile'){const f=ev.target.files&&ev.target.files[0];if(!f)return;if(f.size>500000){SG.msg='檔案太大，棋譜檔通常不到 100 KB。';return renderSgf()}f.arrayBuffer().then(b=>sgfOpen(sgfDecode(b),true),()=>{SG.msg='讀不到這個檔案。';renderSgf()});return}if(ev.target.id==='hoSrc'||ev.target.id==='hoFlip'){if(ev.target.id==='hoSrc')HO.src=ev.target.value;else HO.flip=ev.target.checked;hoBuild();return renderHandout()}const k=ev.target.dataset.set;if(!k)return;const v=+ev.target.value;
   if(k==='f-goal')F.goal=v;else if(k==='f-hc')F.hcAuto=!!v;else F.n=v;renderSetup()});
 // 記住目前是哪一種畫面，棋盤點擊才知道要交給誰
-for(const[fn,v]of[['renderInstall','install'],['renderCount','count'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderSgf','sgf'],['renderMistEmpty','records'],['renderTimed','records'],['renderBank','records'],['renderBooks','records'],['renderBookUnits','records'],['renderSkill','records'],['renderTheme','records'],['renderHandout','handout'],['renderExport','export'],['renderAIP','aip'],['renderOP','op'],['renderYZ','yz'],['renderDP','records'],['renderAIRoom','records'],['renderAbout','records']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
+for(const[fn,v]of[['renderInstall','install'],['renderCount','count'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderSgf','sgf'],['renderMistEmpty','records'],['renderTimed','records'],['renderBank','records'],['renderBooks','records'],['renderBookUnits','records'],['renderSkill','records'],['renderTheme','records'],['renderHandout','handout'],['renderExport','export'],['renderAIP','aip'],['renderOP','op'],['renderYZ','yz'],['renderDP','records'],['renderAIRoom','records'],['renderAbout','records'],['renderVoice','voice']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
 // 全螢幕：按下就切到放大版面（收起角色對話與設定，棋盤吃滿畫面），並試著請瀏覽器進入真正的全螢幕
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 let BIG=false;
@@ -3450,12 +3505,13 @@ function noteFit(){const d=document.querySelector('#v-home details.note');if(!d)
   for(;i<it.length;i++){it[i].hidden=false;if(i>s0&&(p.scrollHeight>p.clientHeight+1||d.scrollHeight>d.clientHeight+1)){it[i].hidden=true;break}}NP_END=i;
   pg.querySelector('span').textContent=`第 ${NPS.length} 頁`;pg.children[0].disabled=NPS.length<2;pg.children[2].disabled=NP_END>=it.length}
 (()=>{const d=document.querySelector('#v-home details.note');if(d)d.addEventListener('toggle',()=>{NPS=[0];noteFit();pageFit()});
-  let PF=0;const go=()=>{clearTimeout(PF);PF=setTimeout(()=>{noteFit();pageFit()},90)};const pg=document.querySelector('.page');
+  let PF=0;const go=()=>{clearTimeout(PF);PF=setTimeout(()=>{noteFit();fitCta();pageFit()},90)};const pg=document.querySelector('.page');
   if(pg&&window.MutationObserver)new MutationObserver(go).observe(pg,{childList:true,subtree:true});addEventListener('resize',go);addEventListener('hashchange',go)})();
 function navOff(v){document.documentElement.classList.toggle('navoff',v);try{localStorage.setItem('weiqi-navoff',v?'1':'')}catch(e){}setTimeout(()=>{noteFit();pageFit()},40)}
 try{if(localStorage.getItem('weiqi-navoff'))document.documentElement.classList.add('navoff')}catch(e){}
-function tkLabel(){const on=store.tk!==false,b=$('tkBtn');b.textContent=on?'陪下語音開':'陪下語音關';b.setAttribute('aria-pressed',on?'true':'false')}
+function tkLabel(){const on=store.tk!==false,b=$('tkBtn');b.hidden=!voxAny('talk');b.textContent=on?'陪下語音開':'陪下語音關';b.setAttribute('aria-pressed',on?'true':'false')}
 try{tkLabel()}catch(e){}
+hvInit();
 $('tkBtn').addEventListener('click',()=>{store.tk=store.tk===false;save();tkLabel()});
 $('navHide').addEventListener('click',()=>{moreSet(false);navOff(true)});$('navOn').addEventListener('click',()=>navOff(false));
 function moreSet(o){$('more').classList.toggle('open',o);$('moreBtn').setAttribute('aria-expanded',o?'true':'false')}
@@ -3473,7 +3529,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.54.0',APP_DATE='2026-12-21';
+const APP_VER='1.55.0',APP_DATE='2026-12-26';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3545,12 +3601,11 @@ ${g}
 <div class="spt"><div class="nm"><h1>圍棋小教室</h1><span class="seal" aria-hidden="true">棋</span></div><p>今天也來下一盤</p></div>`;
   document.body.appendChild(el);
   if(o.freeze!=null){el.dataset.f=o.freeze;return}
-  // v1.49.0 加長成 3 秒，每一格的字用台灣人聲念出來（音效關掉不念；瀏覽器若擋下「還沒點過畫面就出聲」就安靜播完）
-  const T=[0,500,750,1250,1450,1900,2450],SAY=['對弈','黑先，落子','','白應，無悔','','手談。圍棋小教室','今天也來下一盤！'];
-  const say=t=>{if(!t||store.mute||!window.speechSynthesis)return;try{const u=twV(new SpeechSynthesisUtterance(t));u.rate=1.05;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}};
-  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
-  const ts=T.map((t,i)=>setTimeout(()=>{el.dataset.f=i;say(SAY[i])},t));
-  const end=()=>{ts.forEach(clearTimeout);clearTimeout(te);if(el.isConnected){el.remove();try{speechSynthesis.cancel()}catch(e){}}},te=setTimeout(()=>{ts.forEach(clearTimeout);el.remove()},3000);
+  // 3 秒；有真人錄音才念（音效關掉不念；瀏覽器若擋下「還沒點過畫面就出聲」就安靜播完）
+  const T=[0,500,750,1250,1450,1900,2450];
+  hv(INTRO); // 整段連著念，沒錄的跳過
+  const ts=T.map((t,i)=>setTimeout(()=>{el.dataset.f=i},t));
+  const end=()=>{ts.forEach(clearTimeout);clearTimeout(te);if(el.isConnected){el.remove();hvStop()}},te=setTimeout(()=>{ts.forEach(clearTimeout);el.remove()},3000);
   el.addEventListener('click',end);addEventListener('keydown',end,{once:true});
 }
 /* 開場動畫：每次打開（同一個分頁只播一次）；線上對弈邀請連結、測試環境不播 */
@@ -4256,8 +4311,18 @@ details.note .npg span{font-size:16px}
   #app:has(>.bw):not(:has(>.dots))>.bar{gap:8px}#app:has(>.bw):not(:has(>.dots))>.bar h2{font-size:18px!important;line-height:1.25}#app:has(>.bw):not(:has(>.dots))>.bar a,#app:has(>.bw):not(:has(>.dots))>.bar button{padding:3px 8px}
 }
 /* v1.51 一句話覆盤 */
+/* v1.55 真人語音錄音室 */
+.vot{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;text-align:center;border:2px solid var(--line,#d8cbb8);border-radius:14px;padding:10px 14px;margin:6px 0;background:var(--card,#fffdf8)}.vot small{font-size:15px}.vot p{margin:0;font-size:30px;font-weight:700;line-height:1.45}.vot p.lg{font-size:20px;line-height:1.6;font-weight:500}.vot b{font-size:16px}.voc{flex-wrap:wrap;gap:8px;margin:4px 0}.voc .btn{flex:1 1 0;min-height:46px;padding:6px 8px;font-size:17px;white-space:nowrap;text-align:center}
+@media (max-width:600px){.vot p{font-size:24px}.vot p.lg{font-size:17px;line-height:1.5}.voc .btn{font-size:15px}}
+@media (max-height:700px){.vot{gap:3px;padding:4px 10px;margin:4px 0}.vot small,.vot b{font-size:14px}.vot p{font-size:22px;line-height:1.35}.vot p.lg{font-size:16px;line-height:1.4}.voc{margin:2px 0}.voc .btn{min-height:44px;padding:4px 6px}#app[data-view=voice] .fb{font-size:14px;padding:4px 10px;min-height:0;margin:4px 0}}
+@media (max-height:700px) and (min-width:700px){#app[data-view=voice] .abt{gap:4px;margin:4px 0}#app[data-view=voice] .abt .btn{flex:1 1 18%;min-height:44px;padding:2px 4px;font-size:15px;white-space:nowrap}}
 .abt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;flex-shrink:0}.abt .btn{min-height:44px;padding:6px 12px;font-size:16px}.abl{margin:6px 0;padding-left:1.3em;font-size:16px;line-height:1.55}.abl li{margin:3px 0}.abm{white-space:pre-wrap;font:14px/1.4 ui-monospace,Menlo,monospace;margin:6px 0;padding:8px 10px;border:2px solid currentColor;background:#fff;color:#1d1d24}
 @media (max-width:600px){.abm{font-size:13px;line-height:1.3;padding:6px 8px}.abt .btn{font-size:15px;padding:4px 10px}}
+/* v1.55 首頁文石橫向：名字列不再撐出去壓到棋盤、十顆按鈕全部看得到 */
+#v-home .hero.t3 .stamp{display:none}#v-home .hero.t3{padding-bottom:6px}
+@media (max-aspect-ratio:5/4){#v-home .hero.t3{align-items:center}#v-home .hero.t3 .heroB{max-width:76px}#v-home .hero.t4 .heroB{display:none}}
+#v-home .saves{grid-template-columns:minmax(0,1fr)}#v-home #newP input{min-width:0;flex:1 1 0}
+@media (min-aspect-ratio:5/4) and (min-width:760px) and (max-width:899px) and (max-height:700px){#v-home .hero .stamp,#v-home .hero .spine2{display:none}#v-home #ver{white-space:nowrap;font-size:14px}#v-home .saves .btn{padding:4px 10px;font-size:18px}#v-home .saves .prog{font-size:14.5px;white-space:nowrap}#v-home #cloud{display:none}#v-home .cta .btn{padding:2px 4px;justify-content:center;text-align:center;line-height:1.25}#v-home .cta .cs{display:none!important}#v-home .cta .c1{white-space:normal!important;text-align:center}#v-home .cta .c2{display:block!important}#v-home .cta.cta{grid-auto-rows:minmax(48px,1fr);gap:6px;min-height:min-content}#v-home .cta.cta .btn{min-height:48px}}
 @media (min-width:760px) and (max-width:899px) and (orientation:landscape){#app[data-view=pl] .ctl{gap:8px}#app[data-view=pl] .ctl .l{gap:8px}#app[data-view=pl] .ctl .btn{font-size:17px;padding:6px 12px;min-height:44px}#app[data-view=pl] .wct span{display:none}#app[data-view=pl] .wcs{height:44px}#app[data-view=pl] .wcl{font-size:14px}#app[data-view=pl] .wcl .btn{min-height:40px;font-size:15px}}
 .oph{list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0;padding:0;font-size:15px;flex-shrink:0}
 .wcw{flex-shrink:0;margin:4px 0}.wct,.wcl{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:2px 0;font-size:14px}.wct b{font-weight:900}.wcs{display:block;width:100%;height:56px;cursor:pointer}.wcl .btn{min-height:40px;padding:4px 10px;font-size:15px}
