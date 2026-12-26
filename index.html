@@ -1536,7 +1536,10 @@ function numsOf(recs,s){const m=[];recs.forEach((r,k)=>{if(r.i>=0)m[r.i]=k+1});r
 const markOpt=(recs,s)=>({coord:!!store.coord,nums:store.mvn&&recs?numsOf(recs,s):null});
 const markBtns=()=>`<button class="btn mk${store.coord?' on':''}" data-act="mk-coord" aria-pressed="${!!store.coord}">座標</button><button class="btn mk${store.mvn?' on':''}" data-act="mk-num" aria-pressed="${!!store.mvn}">手數</button>`;
 const backTo=()=>{const m=/^#(lesson|video|level)-/.exec(location.hash);return m?`<a href="#${m[1]}s">← 返回</a>`:/^#(mist|sgf)$/.test(location.hash)?'<a href="#records">← 紀錄</a>':/^#practice-\d$/.test(location.hash)?'<a href="#practice">← 級別</a>':/^#book-\d-\d+$/.test(location.hash)?`<a href="#book-${location.hash[6]}">← 目錄</a>`:/^#book-\d$/.test(location.hash)?'<a href="#book">← 練習本</a>':'<a href="#home">← 首頁</a>'};
-const bar=(k,t,pg,back)=>`<header class="bar">${back||backTo()}<h2><span class="k">${k}</span>${t}</h2><span class="pg">${pg||''}</span></header>`;
+const bar=(k,t,pg,back)=>`<header class="bar">${back||backTo()}<h2><span class="k">${k}</span>${t}</h2><span class="pg">${pg||''}</span><button type="button" class="mnu" data-act="menu" aria-label="選單">選單</button></header>`;
+// v1.56 棋盤最大化：畫面接近方形（文石、小手機）時，有棋盤的畫面自動收起選單和題號列，按標題列的「選單」才出現
+function bdSync(){const w=innerWidth,h=innerHeight,H=document.documentElement,land=w/h>=1.25&&w>=760,on=!$('v-app').hidden&&!!document.querySelector('#app>.bw:not(.phw)')&&(land?w<h+460:h<w+330);H.classList.toggle('bd',on);if(!on)H.classList.remove('nvs')}
+addEventListener('resize',()=>{try{bdSync()}catch(e){}});
 const sayBox=(a,t)=>`<div class="say">${ANI(a)}<p>${esc(t)}</p></div>`;
 
 // ───────── 音效：用 Web Audio 即時合成的可愛小聲音 ─────────
@@ -3481,7 +3484,7 @@ $('app').addEventListener('click',ev=>{if(ev.target.id==='phc')return phTap(ev);
 $('app').addEventListener('change',ev=>{if(ev.target.dataset.ph==='vox'){vrIn(ev.target.files&&ev.target.files[0]);return}if(ev.target.dataset.ph==='file'){phLoad(ev.target.files&&ev.target.files[0]);return}if(ev.target.dataset.ph==='komi'){PH.komi=+ev.target.value;renderCount();return}if(ev.target.id==='sgfFile'){const f=ev.target.files&&ev.target.files[0];if(!f)return;if(f.size>500000){SG.msg='檔案太大，棋譜檔通常不到 100 KB。';return renderSgf()}f.arrayBuffer().then(b=>sgfOpen(sgfDecode(b),true),()=>{SG.msg='讀不到這個檔案。';renderSgf()});return}if(ev.target.id==='hoSrc'||ev.target.id==='hoFlip'){if(ev.target.id==='hoSrc')HO.src=ev.target.value;else HO.flip=ev.target.checked;hoBuild();return renderHandout()}const k=ev.target.dataset.set;if(!k)return;const v=+ev.target.value;
   if(k==='f-goal')F.goal=v;else if(k==='f-hc')F.hcAuto=!!v;else F.n=v;renderSetup()});
 // 記住目前是哪一種畫面，棋盤點擊才知道要交給誰
-for(const[fn,v]of[['renderInstall','install'],['renderCount','count'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderSgf','sgf'],['renderMistEmpty','records'],['renderTimed','records'],['renderBank','records'],['renderBooks','records'],['renderBookUnits','records'],['renderSkill','records'],['renderTheme','records'],['renderHandout','handout'],['renderExport','export'],['renderAIP','aip'],['renderOP','op'],['renderYZ','yz'],['renderDP','records'],['renderAIRoom','records'],['renderAbout','records'],['renderVoice','voice']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;return f.apply(this,arguments)}}
+for(const[fn,v]of[['renderInstall','install'],['renderCount','count'],['renderDeck','deck'],['renderGame','game'],['renderPL','pl'],['renderSetup','setup'],['renderLoading','loading'],['renderRecords','records'],['renderWrongBook','records'],['renderQuest','records'],['renderSgf','sgf'],['renderMistEmpty','records'],['renderTimed','records'],['renderBank','records'],['renderBooks','records'],['renderBookUnits','records'],['renderSkill','records'],['renderTheme','records'],['renderHandout','handout'],['renderExport','export'],['renderAIP','aip'],['renderOP','op'],['renderYZ','yz'],['renderDP','records'],['renderAIRoom','records'],['renderAbout','records'],['renderVoice','voice']]){const f=window[fn];window[fn]=function(){VIEW=v;$('app').dataset.view=v;const r=f.apply(this,arguments);bdSync();return r}}
 // 全螢幕：按下就切到放大版面（收起角色對話與設定，棋盤吃滿畫面），並試著請瀏覽器進入真正的全螢幕
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 let BIG=false;
@@ -3517,7 +3520,9 @@ $('navHide').addEventListener('click',()=>{moreSet(false);navOff(true)});$('navO
 function moreSet(o){$('more').classList.toggle('open',o);$('moreBtn').setAttribute('aria-expanded',o?'true':'false')}
 $('moreBtn').addEventListener('click',()=>moreSet(!$('more').classList.contains('open')));
 document.addEventListener('click',ev=>{if(!ev.target.closest('#more'))moreSet(false)});
-addEventListener('hashchange',()=>moreSet(false));
+addEventListener('hashchange',()=>{moreSet(false);document.documentElement.classList.remove('nvs')});
+document.addEventListener('click',ev=>{const H=document.documentElement;if(H.classList.contains('nvs')&&ev.target.closest('.bw')){H.classList.remove('nvs');ev.stopPropagation();ev.preventDefault()}},true);
+document.addEventListener('click',ev=>{const H=document.documentElement;if(ev.target.closest('.mnu')){H.classList.toggle('nvs');return}if(H.classList.contains('nvs')&&(ev.target.closest('#tabs a')||!ev.target.closest('#tabs')))H.classList.remove('nvs')});
 $('v-home').addEventListener('click',ev=>{if(ev.target.closest('a,button,summary'))sfx('tap')});
 function bgmLabel(){const on=store.bgm!==false,b=$('bgm');b.textContent=on?'音樂開':'音樂關';b.setAttribute('aria-pressed',on?'true':'false')}
 $('bgm').addEventListener('click',()=>{store.bgm=store.bgm===false;save();bgmLabel();if(store.bgm)bgmStart();else bgmStop()});bgmLabel();
@@ -3529,7 +3534,7 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.55.0',APP_DATE='2026-12-26';
+const APP_VER='1.56.0',APP_DATE='2026-12-26';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3564,7 +3569,7 @@ function renderInstall(){const dev=devOf();if(!INST.tab)INST.tab=dev;const t=INS
   ${INST.tab!=='android'?`<p class="inote iapk">安卓、Boox 的安裝檔：<a class="btn" href="${APK_URL}" download>下載 APK</a></p>`:''}<p class="inote ifoot">App 和網站是同一個，網站更新 App 也跟著更新。連 Wi-Fi 開過一次，之後沒網路也能玩。版本 v${APP_VER}</p>`}
 async function installNow(){if(!DEFER)return renderInstall();const d=DEFER;try{await d.prompt();const r=await d.userChoice;DEFER=null;INST.msg=r&&r.outcome==='accepted'?'安裝好了！到主畫面（或應用程式）找「圍棋小教室」的圖示。':'這次沒有安裝。想裝的時候再按一次，或照下面的步驟做。'}catch(e){DEFER=null;INST.msg='沒辦法直接安裝，請照下面的步驟做。'}renderInstall()}
 homeInst();
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{route();bdSync()});
 route();
 function splash(o){
   const I='#1E2A24',g=[132,215,297,380].map(x=>`<line x1="${x}" y1="132" x2="${x}" y2="380" stroke="${I}" stroke-width="9" stroke-linecap="round"/><line x1="132" y1="${x}" x2="380" y2="${x}" stroke="${I}" stroke-width="9" stroke-linecap="round"/>`).join('');
@@ -4344,6 +4349,37 @@ details.note .npg span{font-size:16px}
 @media (max-width:600px){#app .say.rc ol{font-size:14px;line-height:1.3}#app .say.rc b{font-size:14px}}
 @media (max-height:700px){#app .say.rc li:nth-child(n+2){display:none}#app .say.rc b{display:none}#app .say.rc svg{display:none}}
 #app .say.rc .btn.sm{min-height:44px;min-width:56px;padding:4px 10px;white-space:nowrap;writing-mode:horizontal-tb}
+/* v1.56 棋盤最大化（html.bd 由 bdSync 決定） */
+.bar .mnu{display:none}
+html.bd #tabs,html.bd #navOn{display:none}
+html.bd.nvs #tabs{display:grid!important}
+html.bd:not(.nvs) #app>.dots{display:none}
+html.bd #app>.bar{display:flex;flex-wrap:nowrap!important;align-items:center;gap:8px;padding-bottom:4px;border-bottom-width:3px}
+html.bd #app>.bar h2{flex:1 1 0;min-width:0;font-size:18px!important;line-height:1.2;overflow:hidden}
+html.bd #app>.bar .pg{font-size:17px;white-space:nowrap}
+html.bd #app>.bar .mnu{display:inline-flex}
+html.bd #app>.bar a,html.bd #app>.bar button{min-height:44px;padding:2px 10px;font-size:16px;white-space:nowrap}
+html.bd #v-app{zoom:1!important;max-width:none;padding:6px 8px!important}
+html.bd #app>.say:not(.rc){grid-template-columns:1fr;margin:4px 0}
+html.bd #app>.say:not(.rc)>svg{display:none}
+html.bd #app>.say:not(.rc) p{font-size:16px;line-height:1.35;min-height:0;padding:4px 10px;border-radius:8px}
+html.bd #app>.score{font-size:15px;margin:2px 0;gap:0 12px}html.bd #app>.score .face{display:none}html.bd #app>.score .btn{min-height:44px;padding:2px 10px;font-size:15px}
+html.bd #app>.fb{min-height:36px;font-size:16px!important;line-height:1.35!important;padding:4px 10px;margin-top:4px}
+html.bd #app>.fb .m{font-size:17px}
+html.bd #app>.ctl,html.bd #app>.opts{margin-top:4px;gap:6px}html.bd #app>.ctl .l{gap:6px}
+html.bd #app .ctl .btn,html.bd #app .opts .btn{min-height:44px;padding:2px 10px!important;font-size:16px!important;min-width:max-content!important}
+html.bd #app .ctl,html.bd #app .ctl .l{flex-wrap:wrap!important}
+html.bd #app>.bw{min-height:0}
+html.bd #app>.keys{margin:3px 0 0}
+@media (min-aspect-ratio:5/4) and (min-width:760px){
+  html.bd.nvs #tabs{position:fixed;left:0;bottom:0;z-index:45;right:auto;top:0;width:110px;box-shadow:4px 0 0 rgba(0,0,0,.18)}
+  html.bd #app:has(>.bw){grid-template-columns:min(calc(100dvh - 12px),calc(100vw - 226px)) minmax(0,340px)!important;column-gap:10px!important;justify-content:center}
+  html.bd #app>.bar{flex-wrap:wrap!important}html.bd #app>.bar .mnu{margin-left:auto}html.bd #app>.bar h2{flex:1 1 calc(100% - 96px);order:3}html.bd #app>.bar .pg{order:4;align-self:end}
+  html.bd #app>.fb{height:auto!important}
+  html.bd #app>.bar a,html.bd #app>.bar button{padding:2px 6px!important;font-size:15px}html.bd #app>.bar{gap:4px!important}html.bd #app>.bar .pg{font-size:15px}
+  html.bd.nvs #app>.dots{gap:3px;padding:2px;margin-top:3px}html.bd.nvs #app>.dots button{width:36px;height:34px;font-size:14px}
+  html.bd #app .ctl .btn,html.bd #app .opts .btn{flex:1 1 auto}html.bd #app .ctl .l{width:100%}html.bd #app>.bar .k{font-size:14px!important}
+}
 </style>
 
 </body>
