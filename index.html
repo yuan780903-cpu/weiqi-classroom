@@ -235,6 +235,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   <p class="hoin"><a class="btn" href="#handout">印練習講義</a>從題庫或錯題本挑題，排成 A4 題目頁和解答頁，可以列印或下載成圖片。</p>
   <p class="hoin"><a class="btn" href="#theme">網頁模板</a>有五種配色和經典黑白可以換，選好會記在這台裝置。Boox 這類黑白螢幕建議用「經典」。</p>
   <p class="hoin hoapp"><a class="btn" href="#install">安裝成 App</a>把圍棋小教室放到主畫面，沒有網路也能用。安卓也可以下載安裝檔。</p>
+  <p class="hoin" id="updP"><button class="btn" type="button" data-upd="chk">檢查更新</button><span id="updMsg">有新版本會自動通知，也可以自己按來檢查。</span></p>
   <p class="hoin"><a class="btn" href="#about">版權及安全宣告</a>原創內容、開源授權、資料存在哪裡、什麼時候會連網。</p>
   <p class="hoin"><a class="btn" href="#voice">真人語音</a>老師或爸媽照著念，錄成網站的聲音：鼓勵、陪下、讀秒、招式、課文。</p>
   <p class="hoin"><a class="btn" href="#sgf">匯入棋譜</a>把老師或比賽的棋譜（SGF）貼進來，用講解畫面一手一手看。</p>
@@ -2372,14 +2373,14 @@ const ABOUT=[
  {t:'錄音來源',h:'教育部的單字錄音',li:['棋鐘倒數「十、五、四、三、二、一」和「撲」，用的是教育部辭典的真人錄音，由教育廣播電臺的播音人員錄製。','來源：中華民國教育部（Ministry of Education, R.O.C.）。《國語辭典簡編本》（版本編號：2014_20260929）網址：http://dict.concised.moe.edu.tw/','授權：創用 CC 姓名標示－禁止改作 3.0 臺灣。creativecommons.org/licenses/by-nd/3.0/tw/','錄音內容沒有修改，整段保留，網站只播開頭的那個字。教育部沒有為本站背書。'],moe:1},
  {t:'授權全文',h:'KataGo 授權（MIT License）',li:[],mit:1},
  {t:'隱私',h:'資料存在哪裡',li:['不需要註冊、帳號或密碼。名字只是用來分開每位小朋友的進度，可以用暱稱。','進度、對戰紀錄、錯題、設定都存在這台裝置的瀏覽器裡。清除瀏覽器資料或解除安裝 App 就會刪掉。','AI 看盤、AI 出題、拍照算輸贏，都在這台裝置上計算，照片和棋局不會上傳。','沒有廣告，沒有追蹤或分析程式，也不蒐集位置、通訊錄。','麥克風只有在「真人語音」按下錄音時才會用。錄音存在這台裝置，不會上傳；匯出的語音包由你自己決定交給誰。錄別人的聲音前，請先得到本人或家長同意。','用有權限的 Claude 帳號開啟時，進度會另外同步到該帳號的雲端；沒登入就只存在這台裝置。']},
- {t:'連網',h:'什麼時候會連上網路',li:['打開網站、第一次載入 AI（約 8 MB）：從 GitHub Pages 下載網頁檔案，之後可以離線使用。','字型：從 Google Fonts 下載，Google 會看到裝置的網路位址（IP），不會收到進度或名字。','找比賽：只下載本站整理好的比賽清單，不送出任何資料。','線上對弈：只能和輸入同一個房號的朋友下。伺服器只轉送房號、對方看得到的名字（最多 12 個字）、棋步和三句固定的話，沒有陌生人配對、沒有打字聊天。','語音：只播放真人錄音，錄音檔放在本站（GitHub Pages），不連到任何語音服務。']},
+ {t:'連網',h:'什麼時候會連上網路',li:['打開網站、第一次載入 AI（約 8 MB）：從 GitHub Pages 下載網頁檔案，之後可以離線使用。開著時會定時到同一個地方查有沒有新版本，不送出任何資料。','字型：從 Google Fonts 下載，Google 會看到裝置的網路位址（IP），不會收到進度或名字。','找比賽：只下載本站整理好的比賽清單，不送出任何資料。','線上對弈：只能和輸入同一個房號的朋友下。伺服器只轉送房號、對方看得到的名字（最多 12 個字）、棋步和三句固定的話，沒有陌生人配對、沒有打字聊天。','語音：只播放真人錄音，錄音檔放在本站（GitHub Pages），不連到任何語音服務。']},
  {t:'安全與免責',h:'給家長的安全說明',li:['沒有購買、儲值、廣告，也沒有陌生人聊天。唯一的外部連結是比賽的主辦單位網站，會在新分頁開啟。','教室級位、段位、勝率、目數都是程式的估計，不是棋院檢定或正式棋力認證。','AI 的判斷可能有錯，僅供學習參考。','本網站依現況提供，不保證完全沒有錯誤；比賽時間、地點、費用以主辦單位公告為準。','發現錯誤或不妥的內容，請告訴提供這個網址的老師或家長。']}];
 let ABK=0;
 function renderAbout(){const A=ABOUT[ABK];
   $('app').innerHTML=bar('版權及安全宣告',A.h,`${ABK+1}／${ABOUT.length}`,'<a href="#">← 首頁</a>')+
     `<div class="abt" role="tablist" aria-label="宣告分頁">${ABOUT.map((x,k)=>`<button class="btn${k===ABK?' on':''}" data-act="abt" data-k="${k}" role="tab" aria-selected="${k===ABK}">${x.t}</button>`).join('')}</div>`+
     (A.mit?`<pre class="abm" lang="en">${esc(ABOUT_MIT)}</pre><p class="inote">來源：github.com/lightvector/KataGo 的 LICENSE 檔。</p>`:`<ul class="abl">${A.li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${A.moe?'<p><a class="btn" href="voice/moe/conciseddict_10312.pdf" target="_blank" rel="noopener">看教育部的使用說明（PDF）</a></p>':''}`)+
-    `<p class="inote">圍棋小教室・本頁說明最後更新 2026-12-26</p>`}
+    `<p class="inote">圍棋小教室・本頁說明最後更新 2026-12-27</p>`}
 // ───────── v1.55 真人語音錄音室 #voice：照著畫面念，錄一句存一句。只存在這台裝置；要給所有人聽，匯出語音包後用 tools/build_voice.mjs 發布 ─────────
 const INTRO=['對弈','黑先，落子','白應，無悔','手談。圍棋小教室','今天也來下一盤！'];
 let VOXG=null;
@@ -3577,7 +3578,9 @@ $('renameP').addEventListener('click',()=>{const i=$('pname');if(renameTo(i.valu
 $('newP').addEventListener('submit',ev=>{ev.preventDefault();const i=$('pname');curTier=-1;loginAs(i.value);i.value='';i.blur()});
 // ───────── 安裝成 App：能一鍵安裝的（安卓、Windows、Mac 的 Chrome／Edge）顯示大按鈕，iPhone 和 Safari 顯示步驟 ─────────
 // 版本號：每次上線都要 +1（小改第三碼、新功能第二碼），並在 版本紀錄.md 補一行
-const APP_VER='1.58.2',APP_DATE='2026-12-26';
+const APP_VER='1.59.0',APP_DATE='2026-12-27';
+// 這次更新的一句話（給小朋友和爸媽看，不要用單引號、句尾不加句號）；舊版 App 的通知卡會讀這一行
+const APP_NEW='有新版本會跳出通知，按「立刻更新」就換好';
 const APP_URL='https://yuan780903-cpu.github.io/weiqi-classroom/',APK_URL=APP_URL+'weiqi-classroom.apk';
 let DEFER=null;const INST={tab:'',msg:''};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;if(VIEW==='install')renderInstall()});
@@ -3586,7 +3589,7 @@ const isApp=()=>/WeiqiApp/.test(navigator.userAgent);
 const isStandalone=()=>{if(isApp())return true;try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 function devOf(){const u=navigator.userAgent;if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return'ios';if(/Android/.test(u))return'android';if(/Macintosh/.test(u))return'mac';if(/Windows/.test(u))return'win';return'android'}
 const isSafari=()=>/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|CriOS|Edg|FxiOS|Firefox/.test(navigator.userAgent);
-function homeInst(){const g=$('goInst');if(g)g.hidden=isStandalone();const k=$('goApk');if(k)k.hidden=isStandalone()||/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);const v=$('ver');if(v)v.textContent=`版本 v${APP_VER}・${APP_DATE}`}
+function homeInst(){const g=$('goInst');if(g)g.hidden=isStandalone();const k=$('goApk');if(k)k.hidden=isStandalone()||/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);const v=$('ver');if(v){if(UPD&&UPD.v)v.innerHTML=`<button class="btn pri" data-upd="chk">更新到 v${esc(UPD.v)}</button>`;else v.textContent=`版本 v${APP_VER}・${APP_DATE}`}}
 // 小圖示：黑白也看得清楚
 const IC={
  share:'<svg viewBox="0 0 24 24" class="ic"><path d="M8 9H5v12h14V9h-3M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -3659,16 +3662,34 @@ ${g}
 /* 開場動畫：每次打開（同一個分頁只播一次）；線上對弈邀請連結、測試環境不播 */
 try{if(!sessionStorage.getItem('weiqi-splash')&&!/^#online-join/.test(location.hash)&&!/jsdom/i.test(navigator.userAgent)){sessionStorage.setItem('weiqi-splash','1');splash({under:'icons/splash-under.svg',over:'icons/splash-over.svg'})}}catch(e){}
 cloudInit();
-// 新版提示：App 開著好幾天也不會錯過更新。回到畫面時（最多 10 分鐘查一次）抓首頁比版本號，較新就在上方出現一條提示，按了才重新載入（不打斷正在下的棋）
-const UPD={at:0,v:'',no:''};
+// 新版通知：開啟 5 秒後、回到畫面時（最多 10 分鐘一次）、每 30 分鐘抓首頁比版本號；較新就跳出通知卡（版本＋更新內容＋「立刻更新」）。
+// 正在下棋、比賽、計時、錄音時先不跳（重新載入會丟掉那一盤），結束後才跳。按「稍後」後，首頁右下「版本」會變成更新鈕。
+var UPD={at:0,v:"",nw:"",no:0,ing:0};const UPD_OK=()=>!hasClaude()&&/^https?:$/.test(location.protocol);
 function verNum(v){return v.split('.').map(x=>+x||0).reduce((a,b)=>a*1000+b,0)}
-function updCheck(force){if(hasClaude()||!/^https?:$/.test(location.protocol)||document.hidden)return;const now=Date.now();if(!force&&now-UPD.at<6e5)return;UPD.at=now;
-  fetch('./?ver='+now,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/APP_VER='([\d.]+)'/.exec(t||'');if(m&&verNum(m[1])>verNum(APP_VER)&&m[1]!==UPD.no){UPD.v=m[1];updShow()}}).catch(()=>{})}
-function updShow(){let el=document.getElementById('upd');if(!el){el=document.createElement('div');el.id='upd';el.setAttribute('role','status');document.body.appendChild(el)}
-  el.innerHTML=`<span>有新版本 ${esc(UPD.v)}</span><button class="btn pri" data-upd="go">更新</button><button class="btn" data-upd="no">等一下</button>`;el.hidden=false}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-upd]');if(!b)return;const el=document.getElementById('upd');if(b.dataset.upd==='go'){try{save()}catch(_){}location.reload()}else{UPD.no=UPD.v;el.hidden=true}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});
-setInterval(()=>updCheck(),18e5);setTimeout(()=>updCheck(true),15000);
+function updGet(q){return fetch('./?ver='+q,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()})}
+function updRead(t){const m=/APP_VER='([\d.]+)'/.exec(t||''),n=/APP_NEW='([^'\n]*)'/.exec(t||'');if(!m)throw 0;if(verNum(m[1])<=verNum(APP_VER))return false;UPD.v=m[1];UPD.nw=n?n[1]:'';homeInst();return true}
+function updBusy(){const h=location.hash.slice(1);return !!(OLN||TM||(CK&&CK.run)||/^(voice|photo|handout|online)/.test(h)||(G&&!G.over&&G.recs&&G.recs.length&&/^(play|level|mock)/.test(h)))}
+function updCheck(force){if(!UPD_OK()||document.hidden||UPD.ing)return;const now=Date.now();if(!force&&now-UPD.at<6e5)return;UPD.at=now;updGet(now).then(updRead).then(y=>{if(y)updTry()}).catch(()=>{})}
+function updTry(){const el=document.getElementById('upd');if(UPD.v&&!UPD.ing&&!(el&&!el.hidden)&&Date.now()>UPD.no&&!updBusy())updShow()}
+function updCard(h){let el=document.getElementById('upd');if(!el){el=document.createElement('div');el.id='upd';el.setAttribute('role','status');document.body.appendChild(el)}el.innerHTML=h;el.hidden=false}
+function updShow(){updCard(`<b class="ut">有新版本 v${esc(UPD.v)}</b><p>你現在用的是 v${APP_VER}。${UPD.nw?'這次更新：'+esc(UPD.nw)+'。':''}</p><p class="us">進度會保留，更新只要幾秒。</p><div class="ub"><button class="btn pri" data-upd="go">立刻更新</button><button class="btn" data-upd="no">稍後</button></div>`)}
+function updMsg(t){const e=document.getElementById('updMsg');if(e)e.textContent=t}
+function updAsk(){if(!UPD_OK())return;if(UPD.v)return updShow();updMsg('檢查中…');UPD.at=Date.now();updGet(UPD.at).then(updRead).then(y=>{updMsg(y?`有新版本 v${UPD.v}。`:`已經是最新版 v${APP_VER}。`);if(y)updShow()}).catch(()=>updMsg('連不上網路，等一下再試。'))}
+// 先把新首頁抓下來、放進離線快取，再用帶版本號的網址打開，避免又拿到舊的一份
+async function updGo(){if(UPD.ing)return;UPD.ing=1;updCard('<b class="ut">更新中…</b><p>請不要關掉畫面。</p>');try{save()}catch(e){}
+  try{const t=await updGet(Date.now());if(!/APP_VER='/.test(t))throw 0;
+    try{for(const k of await caches.keys())if(/^weiqi-/.test(k)){const c=await caches.open(k);for(const u of ['./','./index.html'])await c.put(u,new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}}))}}catch(e){}
+    location.replace('./?ver='+Date.now()+location.hash)}
+  catch(e){UPD.ing=0;updCard('<b class="ut">更新沒有成功</b><p>可能沒有網路。現在的版本可以繼續用。</p><div class="ub"><button class="btn pri" data-upd="go">再試一次</button><button class="btn" data-upd="no">稍後</button></div>')}}
+// 更新完第一次打開：告訴使用者已經換好
+function updDone(){let o='';try{o=localStorage.getItem('weiqi-ver')||'';localStorage.setItem('weiqi-ver',APP_VER)}catch(e){}
+  if(o&&verNum(APP_VER)>verNum(o)&&!updBusy()){updCard(`<b class="ut">已更新到 v${APP_VER}</b><p>${APP_NEW?'這次更新：'+esc(APP_NEW)+'。':''}</p><div class="ub"><button class="btn pri" data-upd="ok">知道了</button></div>`)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-upd]');if(!b)return;e.preventDefault();const k=b.dataset.upd,el=document.getElementById('upd');
+  if(k==='go')updGo();else if(k==='chk')updAsk();else if(el){el.hidden=true;if(k==='no')UPD.no=Date.now()+4*36e5}});
+if(/[?&]ver=/.test(location.search))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+{const p=document.getElementById('updP');if(p)p.hidden=!UPD_OK()}
+if(UPD_OK()){document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});addEventListener('online',()=>updCheck());
+  setInterval(()=>updCheck(),18e5);setInterval(updTry,5000);setTimeout(()=>{updDone();updCheck(true)},5000)}
 // 離線 App：只在一般網站（https 或本機）註冊；Claude artifact 裡不註冊
 if('serviceWorker' in navigator&&!hasClaude()&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>{
@@ -4027,8 +4048,10 @@ html[data-skin] .note,html[data-skin] .saves{background:var(--tint);border-color
 .thbtn{min-height:40px;padding:4px 12px;font-size:15px}
 @media (max-aspect-ratio:5/4){.thg{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}}
 @media (max-aspect-ratio:5/4) and (max-width:600px){.thg{gap:8px}.thc{padding:6px;gap:3px}.thp{padding:6px;gap:4px;min-height:0}.th1{font-size:14px}.thb,.thb2{font-size:14px;padding:2px 6px}.thn{font-size:11px}.th3 .ths{display:none}.th4{display:none}.thn2 b{font-size:19px}.thn2 em{font-size:14px;padding:1px 5px}.thc small{font-size:12px;line-height:1.3}.thnote{font-size:12px;margin-top:6px}}
-#upd{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:60;display:flex;gap:8px;align-items:center;padding:6px 8px 6px 14px;background:var(--card);border:2px solid var(--ink);border-radius:6px;font:700 15px var(--body);color:var(--ink);box-shadow:0 2px 0 var(--ink);width:max-content;max-width:calc(100vw - 16px);white-space:nowrap}
-#upd .btn{min-height:44px;padding:4px 14px;font-size:15px}#upd[hidden]{display:none}
+#upd{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:60;box-sizing:border-box;width:min(440px,calc(100vw - 24px));padding:16px 18px;background:var(--card);border:3px solid var(--ink);border-radius:6px;color:var(--ink);font:500 17px/1.5 var(--body)}
+#upd .ut{display:block;font-size:22px;line-height:1.3}#upd p{margin:6px 0 0}#upd .us{color:var(--soft);font-size:16px}
+#upd .ub{display:flex;gap:10px;margin-top:14px}#upd .btn{flex:1;min-height:48px;font-size:18px}#upd[hidden]{display:none}
+.ver .btn{min-height:44px;padding:4px 12px;font-size:16px}
 /* 模擬比賽 */
 .mk{display:flex;flex-direction:column;gap:8px;margin-top:8px;min-height:0;flex:1}
 .mk .k{display:block;font-size:14px;color:var(--kaki);font-weight:800;letter-spacing:.04em;margin-bottom:3px}

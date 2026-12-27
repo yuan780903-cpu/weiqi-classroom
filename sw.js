@@ -26,13 +26,16 @@ function put(req, res) {
   return res;
 }
 
+// 跳過瀏覽器自己的 10 分鐘暫存，直接問伺服器有沒有新的
+function fresh(req) { try { return fetch(req, { cache: 'no-cache' }); } catch (e) { return fetch(req); } }
+
 // 網頁本身：先上網，太慢或離線就用快取
 function networkFirst(req) {
   return new Promise(resolve => {
     let done = false;
     const fallback = () => caches.match(req).then(r => r || caches.match('./index.html'));
     const timer = setTimeout(() => { if (!done) { done = true; resolve(fallback()); } }, 3000);
-    fetch(req).then(res => {
+    fresh(req).then(res => {
       put(req, res);
       if (!done) { done = true; clearTimeout(timer); resolve(res); }
     }).catch(() => {

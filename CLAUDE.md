@@ -535,3 +535,9 @@ python3 browser.test.py        # 需要 playwright 與 Chrome：實際點過每�
 - Claude 分享頁（Artifact）會在 `<html>` 放 `data-theme="light|dark"`，所以我們的模板一律用 `data-skin`（`dataset.skin`），不要再用 data-theme；tests/voice.test.js 會擋。
 - 首頁要測「錯題本有題目」（多一顆按鈕）和寬矮直向視窗（877×760、700×720…），只測文石和手機會漏掉。
 - 線上模擬可在同一頁放 iframe 當第二位玩家（房主＋加入）。
+
+## v1.59.0 新版通知
+- **每次上線除了 APP_VER／APP_DATE，也要改 `APP_NEW`**（一句話更新內容，不可有單引號、換行，句尾不加句號）。舊版 App 的通知卡會從新首頁讀 `APP_VER='…'`、`APP_NEW='…'`，格式不能改。
+- 程式在 index.html「新版通知」段：updCheck（自動）／updAsk（手動）／updTry（每 5 秒看能不能跳）／updBusy（下棋、線上、計時、棋鐘、錄音、拍照、講義時不跳）／updGo（抓新檔→寫進離線快取→帶 ?ver= 開啟）／updDone（localStorage `weiqi-ver`，更新後第一次開顯示完成）。
+- `UPD` 用 var：homeInst 在它之前就會執行。Claude 分享頁不查版本（hasClaude），那裡「檢查更新」整行隱藏。
+- 內建預覽瀏覽器不能註冊 sw.js；要測離線快取用 Chrome headless＋CDP。
