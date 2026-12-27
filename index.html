@@ -3664,7 +3664,7 @@ try{if(!sessionStorage.getItem('weiqi-splash')&&!/^#online-join/.test(location.h
 cloudInit();
 // 新版通知：開啟 5 秒後、回到畫面時（最多 10 分鐘一次）、每 30 分鐘抓首頁比版本號；較新就跳出通知卡（版本＋更新內容＋「立刻更新」）。
 // 正在下棋、比賽、計時、錄音時先不跳（重新載入會丟掉那一盤），結束後才跳。按「稍後」後，首頁右下「版本」會變成更新鈕。
-var UPD={at:0,v:"",nw:"",no:0,ing:0};const UPD_OK=()=>!hasClaude()&&/^https?:$/.test(location.protocol);
+var UPD={at:0,v:"",nw:"",no:0,ing:0};const UPD_OK=()=>!!window.fetch&&!hasClaude()&&/^https?:$/.test(location.protocol);
 function verNum(v){return v.split('.').map(x=>+x||0).reduce((a,b)=>a*1000+b,0)}
 function updGet(q){return fetch('./?ver='+q,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.text()})}
 function updRead(t){const m=/APP_VER='([\d.]+)'/.exec(t||''),n=/APP_NEW='([^'\n]*)'/.exec(t||'');if(!m)throw 0;if(verNum(m[1])<=verNum(APP_VER))return false;UPD.v=m[1];UPD.nw=n?n[1]:'';homeInst();return true}
