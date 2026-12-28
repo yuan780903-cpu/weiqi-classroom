@@ -1,104 +1,11 @@
 {
- "updated": "2026-12-27T01:09:45.619Z",
+ "updated": "2026-12-28T01:55:07.033Z",
  "sources": [
   "中華民國圍棋協會 比賽活動",
   "PlayGo 圍棋賽務雲端平台"
  ],
  "partial": 0,
  "items": [
-  {
-   "name": "115年第22屆風城盃全國圍棋公開賽",
-   "d1": "2026-12-27",
-   "d2": "2026-12-27",
-   "org": "國際獅子會300G1區玉山獅子會",
-   "cert": "中華棋協",
-   "place": "玄奘大學善導活動中心",
-   "addr": "新竹市香山區玄奘路48號",
-   "dl": "2026-12-21",
-   "fee": "600元",
-   "cap": "1100",
-   "full": 0,
-   "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=918c5ce9-8a07-4e14-a7dd-d66da84974f0",
-   "src": [
-    "PlayGo",
-    "中華棋協"
-   ],
-   "doc": "https://drive.google.com/file/d/1ihILP-jIeP_d_bBGpHV0hg8W48vBl0yA/view?usp=drive_link",
-   "wqUrl": "https://www.weiqi.org.tw/Weiqi/Race/RaceDetail?pmSeq=4719",
-   "tbd": 0,
-   "city": "新竹市",
-   "area": "北",
-   "id": "p918c5ce9"
-  },
-  {
-   "name": "115年臺北市理事長盃暨聖誕節圍棋大賽",
-   "d1": "2026-12-27",
-   "d2": "2026-12-27",
-   "org": "台灣智力運動發展協會",
-   "cert": "臺北市體育總會",
-   "place": "小小林圍棋古亭分院",
-   "addr": "台北市中正區羅斯福路二段70號7樓之五",
-   "dl": "2026-12-24",
-   "fee": "500元",
-   "cap": "104",
-   "full": 0,
-   "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=40350a7c-7eb1-4738-a378-131b8e06e5d3",
-   "src": [
-    "PlayGo"
-   ],
-   "doc": "",
-   "wqUrl": "",
-   "tbd": 0,
-   "city": "臺北市",
-   "area": "北",
-   "id": "p40350a7c"
-  },
-  {
-   "name": "黑嘉嘉圍棋公開賽(2026.12.27)",
-   "d1": "2026-12-27",
-   "d2": "2026-12-27",
-   "org": "黑嘉嘉圍棋",
-   "cert": "台灣圍棋協會",
-   "place": "黑嘉嘉圍棋品牌總部",
-   "addr": "科技服務大樓 14 樓 創新廳",
-   "dl": "2026-12-20",
-   "fee": "700元",
-   "cap": "288",
-   "full": 0,
-   "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=67a142a1-0347-4b3f-ba3e-5dc1e55db080",
-   "src": [
-    "PlayGo"
-   ],
-   "doc": "",
-   "wqUrl": "",
-   "tbd": 0,
-   "city": "",
-   "area": "",
-   "id": "p67a142a1"
-  },
-  {
-   "name": "黑嘉嘉圍棋公開賽｜大手合",
-   "d1": "2026-12-27",
-   "d2": "2026-12-27",
-   "org": "台灣圍棋協會",
-   "cert": "台灣圍棋協會",
-   "place": "黑嘉嘉圍棋品牌總部",
-   "addr": "科技服務大樓14樓創新廳",
-   "dl": "2026-12-20",
-   "fee": "700元",
-   "cap": "90",
-   "full": 0,
-   "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=96905c75-b634-4c0a-9189-632821075018",
-   "src": [
-    "PlayGo"
-   ],
-   "doc": "",
-   "wqUrl": "",
-   "tbd": 0,
-   "city": "",
-   "area": "",
-   "id": "p96905c75"
-  },
   {
    "name": "2027全國青少年U15業餘圍棋排名暨中華臺北選手代表權比賽",
    "d1": "2027-01-01",
@@ -124,6 +31,29 @@
    "id": "p5d1bbebd"
   },
   {
+   "name": "民國115年大森盃業餘棋王爭霸賽",
+   "d1": "2027-01-01",
+   "d2": "2027-01-01",
+   "org": "財團法人中國圍棋會、財團法人應昌期圍棋教育基金會",
+   "cert": "中國圍棋會",
+   "place": "財團法人應昌期圍棋教育基金會",
+   "addr": "台北市光復南路35號4樓A座",
+   "dl": "2026-12-31",
+   "fee": "500元",
+   "cap": "沒有限制",
+   "full": 0,
+   "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=acea359c-7625-4425-825a-b70863c8738a",
+   "src": [
+    "PlayGo"
+   ],
+   "doc": "",
+   "wqUrl": "",
+   "tbd": 0,
+   "city": "臺北市",
+   "area": "北",
+   "id": "pacea359c"
+  },
+  {
    "name": "2027全國業餘圍棋排名暨中華臺北選手代表權比賽",
    "d1": "2027-01-02",
    "d2": "2027-01-03",
@@ -146,6 +76,52 @@
    "city": "臺北市",
    "area": "北",
    "id": "p82e8b7e3"
+  },
+  {
+   "name": "2027.01月台北大森盃圍棋公開賽",
+   "d1": "2027-01-03",
+   "d2": "2027-01-03",
+   "org": "財團法人中國圍棋會",
+   "cert": "中國圍棋會",
+   "place": "應昌期圍棋教育基金會",
+   "addr": "台北市光復南路35號4樓A座",
+   "dl": "2027-01-02",
+   "fee": "500元,400元",
+   "cap": "沒有限制",
+   "full": 0,
+   "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=8fe3664d-12c5-4937-9b19-68e27561a107",
+   "src": [
+    "PlayGo"
+   ],
+   "doc": "",
+   "wqUrl": "",
+   "tbd": 0,
+   "city": "臺北市",
+   "area": "北",
+   "id": "p8fe3664d"
+  },
+  {
+   "name": "台灣圍棋協會《黑嘉嘉棋道養成盃》",
+   "d1": "2027-01-17",
+   "d2": "2027-01-17",
+   "org": "黑嘉嘉圍棋-新北汐止分校",
+   "cert": "台灣圍棋協會",
+   "place": "黑嘉嘉圍棋-新北汐止分校",
+   "addr": "新北市汐止區大同路二段240號9樓之1",
+   "dl": "2027-01-09",
+   "fee": "600元",
+   "cap": "沒有限制",
+   "full": 0,
+   "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=146ddf76-b56f-481a-90e2-161d938d75fb",
+   "src": [
+    "PlayGo"
+   ],
+   "doc": "",
+   "wqUrl": "",
+   "tbd": 0,
+   "city": "新北市",
+   "area": "北",
+   "id": "p146ddf76"
   },
   {
    "name": "116年臺北市圍棋晉升段賽-1月場",
