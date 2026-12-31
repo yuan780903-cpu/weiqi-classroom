@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T02:23:48.833Z",
+ "updated": "2026-12-31T02:07:24.838Z",
  "sources": [
   "中華民國圍棋協會 比賽活動",
   "PlayGo 圍棋賽務雲端平台"
@@ -231,14 +231,37 @@
    "full": 0,
    "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=51c6245e-f3a3-4371-9191-460ba0074420",
    "src": [
-    "PlayGo"
+    "PlayGo",
+    "中華棋協"
    ],
-   "doc": "",
-   "wqUrl": "",
+   "doc": "https://drive.google.com/file/d/1bRxRMQ5nH5TvWIPoCKnjYYB9VyVNI0Sl/view?usp=drive_link",
+   "wqUrl": "https://www.weiqi.org.tw/Weiqi/Race/RaceDetail?pmSeq=4743",
    "tbd": 0,
    "city": "臺北市",
    "area": "北",
    "id": "p51c6245e"
+  },
+  {
+   "name": "高雄市第十六屆打狗盃全國圍棋錦標賽",
+   "d1": "2027-02-21",
+   "d2": "2027-02-21",
+   "doc": "https://drive.google.com/file/d/1dlazdX9_ix5ItJPfqEG3e4wYICLdvL5S/view?usp=sharing",
+   "wqUrl": "https://www.weiqi.org.tw/Weiqi/Race/RaceDetail?pmSeq=4747",
+   "org": "",
+   "cert": "中華棋協",
+   "src": [
+    "中華棋協"
+   ],
+   "place": "",
+   "addr": "",
+   "dl": "",
+   "fee": "",
+   "cap": "",
+   "apply": "",
+   "tbd": 0,
+   "city": "高雄市",
+   "area": "南",
+   "id": "w4747"
   },
   {
    "name": "116年「竹林山觀音寺」觀音盃全國圍棋公開賽",
@@ -311,6 +334,28 @@
    "id": "p63067321"
   },
   {
+   "name": "2027台灣健士盃圍棋錦標賽",
+   "d1": "2027-04-25",
+   "d2": "2027-04-25",
+   "doc": "",
+   "wqUrl": "https://www.weiqi.org.tw/Weiqi/Race/RaceDetail?pmSeq=4748",
+   "org": "",
+   "cert": "中華棋協",
+   "src": [
+    "中華棋協"
+   ],
+   "place": "",
+   "addr": "",
+   "dl": "",
+   "fee": "",
+   "cap": "",
+   "apply": "",
+   "tbd": 1,
+   "city": "",
+   "area": "",
+   "id": "w4748"
+  },
+  {
    "name": "2027 年新北市【議長盃】全國圍棋公開賽",
    "d1": "2027-05-02",
    "d2": "2027-05-02",
@@ -368,10 +413,11 @@
    "full": 0,
    "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=c280047f-ea6e-4cc3-9d75-7c296e43922a",
    "src": [
-    "PlayGo"
+    "PlayGo",
+    "中華棋協"
    ],
-   "doc": "",
-   "wqUrl": "",
+   "doc": "https://drive.google.com/file/d/19FJQqKSnhf9lpmbXZzDQJKyaAsqtO8eR/view?usp=drive_link",
+   "wqUrl": "https://www.weiqi.org.tw/Weiqi/Race/RaceDetail?pmSeq=4744",
    "tbd": 0,
    "city": "臺北市",
    "area": "北",
@@ -435,10 +481,11 @@
    "full": 0,
    "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=1ce123b8-33d3-4784-8bcc-c5abf7427036",
    "src": [
-    "PlayGo"
+    "PlayGo",
+    "中華棋協"
    ],
-   "doc": "",
-   "wqUrl": "",
+   "doc": "https://drive.google.com/file/d/1N_lnmuGp9MjiK-TyPbVWmzPWWfxS2SpP/view?usp=drive_link",
+   "wqUrl": "https://www.weiqi.org.tw/Weiqi/Race/RaceDetail?pmSeq=4745",
    "tbd": 0,
    "city": "臺北市",
    "area": "北",
@@ -480,10 +527,11 @@
    "full": 0,
    "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=c7a1ae4e-ae22-41cf-84be-74c1475008c5",
    "src": [
-    "PlayGo"
+    "PlayGo",
+    "中華棋協"
    ],
-   "doc": "",
-   "wqUrl": "",
+   "doc": "https://drive.google.com/file/d/1h8ODZ1do5qJof8zJ_OHuCT0dIu6m2Cuy/view?usp=drive_link",
+   "wqUrl": "https://www.weiqi.org.tw/Weiqi/Race/RaceDetail?pmSeq=4746",
    "tbd": 0,
    "city": "臺北市",
    "area": "北",
