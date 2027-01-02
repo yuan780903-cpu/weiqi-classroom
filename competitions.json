@@ -1,35 +1,11 @@
 {
- "updated": "2027-01-01T02:23:11.719Z",
+ "updated": "2027-01-02T02:23:52.158Z",
  "sources": [
   "中華民國圍棋協會 比賽活動",
   "PlayGo 圍棋賽務雲端平台"
  ],
  "partial": 0,
  "items": [
-  {
-   "name": "2027全國青少年U15業餘圍棋排名暨中華臺北選手代表權比賽",
-   "d1": "2027-01-01",
-   "d2": "2027-01-01",
-   "org": "中華民國圍棋協會",
-   "cert": "中華棋協",
-   "place": "臺北市立大安國中會議室",
-   "addr": "臺北市大安路2段63號",
-   "dl": "2026-12-28",
-   "fee": "",
-   "cap": "沒有限制",
-   "full": 0,
-   "apply": "https://tpego.hyplaygo.com/TPEGo/Active/ResultDetail?pmACMID=5d1bbebd-2b88-4c7f-ba80-0fa1e88d8e39",
-   "src": [
-    "PlayGo",
-    "中華棋協"
-   ],
-   "doc": "https://drive.google.com/file/d/1_UKm9K3vtS_d8sy0pWdELZo0lBNUszj_/view?usp=drive_link",
-   "wqUrl": "https://www.weiqi.org.tw/Weiqi/Race/RaceDetail?pmSeq=4735",
-   "tbd": 0,
-   "city": "臺北市",
-   "area": "北",
-   "id": "p5d1bbebd"
-  },
   {
    "name": "2027全國業餘圍棋排名暨中華臺北選手代表權比賽",
    "d1": "2027-01-02",
